@@ -688,14 +688,12 @@ static inline uint32_t _cc_N(compute_ebt)(_cc_addr_t req_base, _cc_length_t req_
     //    /* Find out whether we have lost significant bits of base and top using a
     //       mask of bits that we will lose (including 3 extra for exp). */
     //    maskLo : bits(65) = zero_extend(replicate_bits(0b1, e + 3));
-    //    z65    : bits(65) = zeros();
-    //    lostSignificantBase = (base65 & maskLo) != z65;
-    //    lostSignificantTop = (top & maskLo) != z65;
-    // TODO: stop using _cc_length_t and just handle bit65 set specially?
-    const _cc_length_t maskLo = (((_cc_length_t)1u) << (E + _CC_EXP_LOW_WIDTH)) - 1;
-    const _cc_length_t zero65 = 0;
-    bool lostSignificantBase = (req_base & maskLo) != zero65;
-    bool lostSignificantTop = (req_top & maskLo) != zero65;
+    //    lostSignificantBase = (base65 & maskLo) != 0;
+    //    lostSignificantTop = (top & maskLo) != 0;
+    _cc_debug_assert(E + _CC_EXP_LOW_WIDTH < _CC_ADDR_WIDTH);
+    const _cc_addr_t maskLo = (((_cc_addr_t)1u) << (E + _CC_EXP_LOW_WIDTH)) - 1;
+    bool lostSignificantBase = (req_base & maskLo) != 0;
+    bool lostSignificantTop = ((_cc_addr_t)req_top & maskLo) != 0;
     //    if lostSignificantTop then {
     //      /* we must increment T to make sure it is still above top even with lost bits.
     //         It might wrap around but if that makes B<T then decoding will compensate. */
