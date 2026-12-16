@@ -270,6 +270,35 @@ static inline uint64_t _cc_N(getbits)(uint64_t src, uint32_t start, uint32_t siz
 static inline uint64_t _cc_N(truncate_addr)(_cc_addr_t value, size_t n) { return value & (((_cc_addr_t)1 << n) - 1); }
 static inline uint64_t _cc_N(truncate64)(uint64_t value, size_t n) { return value & ((UINT64_C(1) << n) - 1); }
 
+// Variable-amount shifts on _cc_length_t where shift < _CC_ADDR_WIDTH.
+// Avoids the bad codegen from full variable 128-bit shifts (out-of-line __ashlti3/__lshrti3
+// libcalls with stack spills on 32-bit targets like wasm32, and shift >= 64 guards on x86_64/AArch64).
+static inline _cc_always_inline _cc_length_t _cc_N(shl_length)(_cc_length_t val, unsigned shift) {
+    _cc_debug_assert(shift < _CC_ADDR_WIDTH);
+#if _CC_ADDR_WIDTH == 32
+    return val << shift;
+#else
+    _cc_addr_t lo = (_cc_addr_t)val;
+    _cc_addr_t hi = (_cc_addr_t)(val >> _CC_ADDR_WIDTH);
+    _cc_addr_t new_lo = lo << shift;
+    _cc_addr_t new_hi = shift == 0 ? hi : (hi << shift) | (lo >> (_CC_ADDR_WIDTH - shift));
+    return ((_cc_length_t)new_hi << _CC_ADDR_WIDTH) | new_lo;
+#endif
+}
+
+static inline _cc_always_inline _cc_length_t _cc_N(shr_length)(_cc_length_t val, unsigned shift) {
+    _cc_debug_assert(shift < _CC_ADDR_WIDTH);
+#if _CC_ADDR_WIDTH == 32
+    return val >> shift;
+#else
+    _cc_addr_t lo = (_cc_addr_t)val;
+    _cc_addr_t hi = (_cc_addr_t)(val >> _CC_ADDR_WIDTH);
+    _cc_addr_t new_hi = hi >> shift;
+    _cc_addr_t new_lo = shift == 0 ? lo : (lo >> shift) | (hi << (_CC_ADDR_WIDTH - shift));
+    return ((_cc_length_t)new_hi << _CC_ADDR_WIDTH) | new_lo;
+#endif
+}
+
 // truncates `value`, keeping only the _most_ significant `n` bits.
 #define TRUNCATE_LSB_FUNC(type_width)                                                                                  \
     static inline uint64_t _CC_CONCAT(_cc_N(truncateLSB_), type_width)(uint64_t value, size_t n) {                     \
@@ -464,14 +493,14 @@ static inline bool _cc_N(compute_base_top)(_cc_bounds_bits bounds, _cc_addr_t cu
     _cc_length_t base = (_cc_addr_t)((int64_t)a_top + correction_base);
     base <<= _CC_MANTISSA_WIDTH;
     base |= bounds.B;
-    base <<= E;
+    base = _cc_N(shl_length)(base, E);
     base &= ((_cc_length_t)1 << _CC_LEN_WIDTH) - 1;
     _cc_debug_assert((_cc_addr_t)(base >> _CC_ADDR_WIDTH) <= 1); // max 65/33 bits
     // top  : truncate((a_top + correction_top)  @ c.T @ zeros(E), cap_len_width);
     _cc_length_t top = (_cc_addr_t)((int64_t)a_top + correction_top);
     top <<= _CC_MANTISSA_WIDTH;
     top |= bounds.T;
-    top <<= E;
+    top = _cc_N(shl_length)(top, E);
     top &= ((_cc_length_t)1 << _CC_LEN_WIDTH) - 1;
     _cc_debug_assert((_cc_addr_t)(top >> _CC_ADDR_WIDTH) <= 1); // max 65 bits
 
@@ -680,22 +709,21 @@ static inline uint32_t _cc_N(compute_ebt)(_cc_addr_t req_base, _cc_length_t req_
     //    B_ie = truncate(base >> (e + 3), 11);
     //    T_ie = truncate(top >> (e + 3), 11);
     //
-    _cc_addr_t bot_ie = _cc_N(truncate64)(req_base >> (E + _CC_EXP_LOW_WIDTH), _CC_BOT_INTERNAL_EXP_WIDTH);
+    const unsigned shift = E + _CC_EXP_LOW_WIDTH;
+    _cc_addr_t bot_ie = _cc_N(truncate64)(req_base >> shift, _CC_BOT_INTERNAL_EXP_WIDTH);
     if (alignment_mask) {
-        *alignment_mask = UINT64_MAX << (E + _CC_EXP_LOW_WIDTH);
+        *alignment_mask = UINT64_MAX << shift;
     }
-    _cc_addr_t top_ie = _cc_N(truncate64)((_cc_addr_t)(req_top >> (E + _CC_EXP_LOW_WIDTH)), _CC_BOT_INTERNAL_EXP_WIDTH);
+    _cc_addr_t top_ie = _cc_N(truncate64)((_cc_addr_t)_cc_N(shr_length)(req_top, shift), _CC_BOT_INTERNAL_EXP_WIDTH);
     //    /* Find out whether we have lost significant bits of base and top using a
     //       mask of bits that we will lose (including 3 extra for exp). */
     //    maskLo : bits(65) = zero_extend(replicate_bits(0b1, e + 3));
-    //    z65    : bits(65) = zeros();
-    //    lostSignificantBase = (base65 & maskLo) != z65;
-    //    lostSignificantTop = (top & maskLo) != z65;
-    // TODO: stop using _cc_length_t and just handle bit65 set specially?
-    const _cc_length_t maskLo = (((_cc_length_t)1u) << (E + _CC_EXP_LOW_WIDTH)) - 1;
-    const _cc_length_t zero65 = 0;
-    bool lostSignificantBase = (req_base & maskLo) != zero65;
-    bool lostSignificantTop = (req_top & maskLo) != zero65;
+    //    lostSignificantBase = (base65 & maskLo) != 0;
+    //    lostSignificantTop = (top & maskLo) != 0;
+    _cc_debug_assert(shift < _CC_ADDR_WIDTH);
+    const _cc_addr_t maskLo = (((_cc_addr_t)1u) << shift) - 1;
+    bool lostSignificantBase = (req_base & maskLo) != 0;
+    bool lostSignificantTop = ((_cc_addr_t)req_top & maskLo) != 0;
     //    if lostSignificantTop then {
     //      /* we must increment T to make sure it is still above top even with lost bits.
     //         It might wrap around but if that makes B<T then decoding will compensate. */
@@ -725,13 +753,14 @@ static inline uint32_t _cc_N(compute_ebt)(_cc_addr_t req_base, _cc_length_t req_
         incE = true;
         lostSignificantBase = lostSignificantBase || _cc_N(getbits)(bot_ie, 0, 1);
         lostSignificantTop = lostSignificantTop || _cc_N(getbits)(top_ie, 0, 1);
-        bot_ie = _cc_N(truncate64)(req_base >> (E + _CC_EXP_LOW_WIDTH + 1), _CC_BOT_INTERNAL_EXP_WIDTH);
+        const unsigned shift1 = shift + 1;
+        bot_ie = _cc_N(truncate64)(req_base >> shift1, _CC_BOT_INTERNAL_EXP_WIDTH);
         // If we had to adjust bot_ie (shift by one more) also update alignment_mask
         if (alignment_mask) {
-            *alignment_mask = UINT64_MAX << (E + _CC_EXP_LOW_WIDTH + 1);
+            *alignment_mask = UINT64_MAX << shift1;
         }
         const bool incT = lostSignificantTop;
-        top_ie = _cc_N(truncate64)((_cc_addr_t)(req_top >> (E + _CC_EXP_LOW_WIDTH + 1)), _CC_BOT_INTERNAL_EXP_WIDTH);
+        top_ie = _cc_N(truncate64)((_cc_addr_t)_cc_N(shr_length)(req_top, shift1), _CC_BOT_INTERNAL_EXP_WIDTH);
         if (incT) {
             top_ie = _cc_N(truncate64)(top_ie + 1, _CC_BOT_INTERNAL_EXP_WIDTH);
         }
