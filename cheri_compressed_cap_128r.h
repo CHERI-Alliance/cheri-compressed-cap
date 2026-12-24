@@ -72,10 +72,13 @@ typedef enum _CC_N(Mode) { _CC_N(MODE_CAP) = 0, _CC_N(MODE_INT) = 1 } _CC_N(Mode
 enum {
     _CC_FIELD(SDP, 127, 124),
     _CC_FIELD(RESERVED1, 123, 117),
-    _CC_FIELD(AP_M, 116, 108), // Combined architectural permissions and mode
+    _CC_FIELD(AP_P, 116, 108), // Combined architectural permissions and pointer mode
+    _CC_DEPRECATED_FIELD_ALIAS(AP_M, AP_P),
     _CC_FIELD(AP, 116, 109),
-    _CC_FIELD(MODE, 108, 108),
-    _CC_FIELD(LEVEL, 107, 107),
+    _CC_FIELD(POINTER_MODE, 108, 108),
+    _CC_DEPRECATED_FIELD_ALIAS(MODE, POINTER_MODE),
+    _CC_FIELD(GLOBAL, 107, 107),
+    _CC_DEPRECATED_FIELD_ALIAS(LEVEL, GLOBAL),
     _CC_FIELD(RESERVED0, 106, 92),
     _CC_FIELD(OTYPE, 91, 91),
     _CC_FIELD(EBT, 90, 64),
@@ -100,10 +103,18 @@ enum {
 
 #define CC128R_PERM_WRITE (1 << 0)
 #define CC128R_PERM_LOAD_MUTABLE (1 << 1)
-#define CC128R_PERM_ELEVATE_LEVEL (1 << 2)
-#define CC128R_PERM_STORE_LEVEL (1 << 3)
-#define CC128R_PERM_LEVEL (1 << 4)
+#define CC128R_PERM_LOAD_GLOBAL (1 << 2)
+#define CC128R_PERM_STORE_LOCAL (1 << 3)
+#define CC128R_PERM_GLOBAL (1 << 4)
 #define CC128R_PERM_CAPABILITY (1 << 5)
+enum {
+    CC128R_PERM_ELEVATE_LEVEL _CC_DEPRECATED("Use CC128R_PERM_LOAD_GLOBAL") = CC128R_PERM_LOAD_GLOBAL,
+    CC128R_PERM_STORE_LEVEL _CC_DEPRECATED("Use CC128R_PERM_STORE_LOCAL") = CC128R_PERM_STORE_LOCAL,
+    CC128R_PERM_LEVEL _CC_DEPRECATED("Use CC128R_PERM_GLOBAL") = CC128R_PERM_GLOBAL,
+};
+#define CC128R_PERM_ELEVATE_LEVEL CC128R_PERM_ELEVATE_LEVEL
+#define CC128R_PERM_STORE_LEVEL CC128R_PERM_STORE_LEVEL
+#define CC128R_PERM_LEVEL CC128R_PERM_LEVEL
 // Software permissions start at bit 6
 #define CC128R_UPERMS_ALL (0xf) /* 4 bits */
 #define CC128R_UPERMS_SHFT (6)
@@ -114,10 +125,10 @@ enum {
 #define CC128R_PERMS_ALL (0x7003f)
 
 _CC_STATIC_ASSERT_SAME(CC128R_UPERMS_ALL, CC128R_FIELD_SDP_MAX_VALUE);
-// Encoded value is 0b00111111 since SL and EL are not supported in sail yet.
+// Encoded value is 0b00111111 since SL and LG are not supported in sail yet.
 #define CC128R_ENCODED_INFINITE_PERMS(lvbits)                                                                          \
     (_CC_ENCODE_FIELD(CC128R_UPERMS_ALL, SDP) | _CC_ENCODE_FIELD(lvbits == 0 ? 0x3f : 0xff, AP) |                      \
-     _CC_ENCODE_FIELD(_CC_BITMASK64(lvbits), LEVEL) | _CC_ENCODE_FIELD(1, MODE))
+     _CC_ENCODE_FIELD(_CC_BITMASK64(lvbits), GLOBAL) | _CC_ENCODE_FIELD(1, POINTER_MODE))
 #define CC128R_PERMS_MASK (CC128R_PERMS_ALL | CC128R_PERM_SW_ALL)
 
 // Currently, only one type (sentry) is defined.
@@ -168,14 +179,14 @@ static inline _cc_addr_t _cc_N(get_all_permissions)(const _cc_cap_t* cap) {
         result |= CC128R_PERM_LOAD_MUTABLE;
     if (cap->cr_lvbits > 0) {
         if (arch_perms & _CC_BIT64(6))
-            result |= CC128R_PERM_ELEVATE_LEVEL;
+            result |= CC128R_PERM_LOAD_GLOBAL;
         if (arch_perms & _CC_BIT64(7))
-            result |= CC128R_PERM_STORE_LEVEL;
-        if (_CC_EXTRACT_FIELD(cap->cr_pesbt, LEVEL))
-            result |= CC128R_PERM_LEVEL;
+            result |= CC128R_PERM_STORE_LOCAL;
+        if (_CC_EXTRACT_FIELD(cap->cr_pesbt, GLOBAL))
+            result |= CC128R_PERM_GLOBAL;
     } else {
         // Levels extension not supported -> treat as reserved one-bits.
-        result |= CC128R_PERM_LEVEL | CC128R_PERM_STORE_LEVEL | CC128R_PERM_ELEVATE_LEVEL;
+        result |= CC128R_PERM_GLOBAL | CC128R_PERM_STORE_LOCAL | CC128R_PERM_LOAD_GLOBAL;
     }
     result |= _CC_N(PERMS_RESERVED_ONES); // Finally include the hardcoded one-bits
     return result;
@@ -186,7 +197,7 @@ static inline bool _cc_N(set_permissions)(_cc_cap_t* cap, _cc_addr_t permissions
                         "invalid permissions");
     // TODO: legalize the remaining permission dependencies or reject invalid requests
     _cc_addr_t sw_perms = (permissions >> _CC_N(UPERMS_SHFT)) & _CC_N(UPERMS_ALL);
-    _cc_mode mode = (_cc_mode)_CC_EXTRACT_FIELD(cap->cr_pesbt, MODE);
+    _cc_mode mode = (_cc_mode)_CC_EXTRACT_FIELD(cap->cr_pesbt, POINTER_MODE);
     // See "Encoding of architectural permissions for MXLEN=64" in the spec
     _cc_addr_t result = 0;
     if (permissions & CC128R_PERM_CAPABILITY)
@@ -202,31 +213,31 @@ static inline bool _cc_N(set_permissions)(_cc_cap_t* cap, _cc_addr_t permissions
     if (permissions & CC128R_PERM_LOAD_MUTABLE)
         result |= _CC_BIT64(5);
     if (cap->cr_lvbits > 0) {
-        if (permissions & CC128R_PERM_ELEVATE_LEVEL)
+        if (permissions & CC128R_PERM_LOAD_GLOBAL)
             result |= _CC_BIT64(6);
-        if (permissions & CC128R_PERM_STORE_LEVEL)
+        if (permissions & CC128R_PERM_STORE_LOCAL)
             result |= _CC_BIT64(7);
-        unsigned new_level = permissions & CC128R_PERM_LEVEL ? 1 : 0;
-        cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, new_level, LEVEL);
+        unsigned new_level = permissions & CC128R_PERM_GLOBAL ? 1 : 0;
+        cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, new_level, GLOBAL);
     }
     cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, result, AP);
     cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, sw_perms, SDP);
     if ((permissions & CC128R_PERM_EXECUTE) == 0 && mode == _CC_N(MODE_INT)) {
-        cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, (unsigned)_CC_N(MODE_CAP), MODE);
+        cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, (unsigned)_CC_N(MODE_CAP), POINTER_MODE);
         return false;
     }
     return true;
 }
 
 static inline _cc_mode _cc_N(get_execution_mode)(const _cc_cap_t* cap) {
-    return (_cc_mode)_CC_EXTRACT_FIELD(cap->cr_pesbt, MODE);
+    return (_cc_mode)_CC_EXTRACT_FIELD(cap->cr_pesbt, POINTER_MODE);
 }
 
 static inline bool _cc_N(set_execution_mode)(_cc_cap_t* cap, _cc_mode new_mode) {
     // While mode could always be set, the spec requires execute permission.
     if (!_cc_N(has_permissions)(cap, _CC_N(PERM_EXECUTE)))
         return false;
-    cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, (unsigned)new_mode, MODE);
+    cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, (unsigned)new_mode, POINTER_MODE);
     return true;
 }
 

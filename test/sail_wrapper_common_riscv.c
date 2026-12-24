@@ -106,8 +106,8 @@ static struct zCapability cap_t_to_sail_cap(const _cc_cap_t* c) {
     result.zap_m = _CC_EXTRACT_FIELD(c->cr_pesbt, AP_M);
     result.zcl = _CC_EXTRACT_FIELD(c->cr_pesbt, LEVEL);
 #else
-    result.zap_p = _CC_EXTRACT_FIELD(c->cr_pesbt, AP_M);
-    result.zg = _CC_EXTRACT_FIELD(c->cr_pesbt, LEVEL);
+    result.zap_p = _CC_EXTRACT_FIELD(c->cr_pesbt, AP_P);
+    result.zg = _CC_EXTRACT_FIELD(c->cr_pesbt, GLOBAL);
 #endif
 
     // Extract E,B,T,IE from the cr_pesbt field:

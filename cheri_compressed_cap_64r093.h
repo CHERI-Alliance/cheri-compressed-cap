@@ -156,6 +156,7 @@ enum _CC_N(OTypes) {
 #define CC64R093_USES_LEN_MSB 1
 
 #include "cheri_compressed_cap_common.h"
+#define _CC_RISCV_IS_093 1
 #include "cheri_compressed_cap_riscv_common.h"
 
 static inline _cc_mode _cc_N(get_execution_mode)(const _cc_cap_t* cap) {

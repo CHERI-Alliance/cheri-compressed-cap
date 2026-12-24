@@ -1,15 +1,25 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
+#ifdef _CC_RISCV_IS_093
+#define _CC_RISCV_EXTRACT_GLOBAL(pesbt) _CC_EXTRACT_FIELD(pesbt, LEVEL)
+#define _CC_RISCV_DEPOSIT_GLOBAL(pesbt, val) _CC_DEPOSIT_FIELD(pesbt, val, LEVEL)
+#define _CC_RISCV_GLOBAL_MASK64 _CC_N(FIELD_LEVEL_MASK64)
+#else
+#define _CC_RISCV_EXTRACT_GLOBAL(pesbt) _CC_EXTRACT_FIELD(pesbt, GLOBAL)
+#define _CC_RISCV_DEPOSIT_GLOBAL(pesbt, val) _CC_DEPOSIT_FIELD(pesbt, val, GLOBAL)
+#define _CC_RISCV_GLOBAL_MASK64 _CC_N(FIELD_GLOBAL_MASK64)
+#endif
+
 static inline _cc_addr_t _cc_N(get_reserved)(const _cc_cap_t* cap) {
     _cc_addr_t reserved = cap->cr_pesbt & (_CC_N(FIELD_RESERVED0_MASK64) | _CC_N(FIELD_RESERVED1_MASK64));
     if (cap->cr_lvbits == 0) {
-        reserved |= cap->cr_pesbt & _CC_N(FIELD_LEVEL_MASK64);
+        reserved |= cap->cr_pesbt & _CC_RISCV_GLOBAL_MASK64;
     }
     return reserved;
 }
 static inline uint32_t _cc_N(get_level)(const _cc_cap_t* cap) {
     // With lvbits==0 we always report global.
-    return cap->cr_lvbits == 0 ? 1 : _CC_EXTRACT_FIELD(cap->cr_pesbt, LEVEL);
+    return cap->cr_lvbits == 0 ? 1 : _CC_RISCV_EXTRACT_GLOBAL(cap->cr_pesbt);
 }
 static inline void _cc_N(update_level)(_cc_cap_t* cap, uint8_t level) {
     _cc_api_requirement(level <= _CC_N(MAX_LEVEL_VALUE), "invalid level");
@@ -17,7 +27,7 @@ static inline void _cc_N(update_level)(_cc_cap_t* cap, uint8_t level) {
         _cc_api_requirement(level == 1, "cannot change level when levels are reserved");
         return;
     }
-    cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, level, LEVEL);
+    cap->cr_pesbt = _CC_RISCV_DEPOSIT_GLOBAL(cap->cr_pesbt, level);
 }
 
 static inline bool _cc_N(bounds_malformed)(_cc_bounds_bits bounds) {
@@ -47,3 +57,8 @@ static inline bool _cc_N(compute_base_top_special_cases)(_cc_bounds_bits bounds,
 // Check that there is no XOR mask for this encoding format (i.e. NULL encodes to all-zeroes in memory).
 _CC_STATIC_ASSERT_SAME(_CC_N(MEM_XOR_MASK), UINT64_C(0));
 enum { _CC_N(PERMS_RESERVED_ONES) = _CC_BITMASK64_RANGE(6 + _CC_N(FIELD_SDP_SIZE), 15) | _CC_BITMASK64_RANGE(19, 23) };
+
+#undef _CC_RISCV_EXTRACT_GLOBAL
+#undef _CC_RISCV_DEPOSIT_GLOBAL
+#undef _CC_RISCV_GLOBAL_MASK64
+#undef _CC_RISCV_IS_093
