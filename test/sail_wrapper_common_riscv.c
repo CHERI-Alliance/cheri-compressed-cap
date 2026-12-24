@@ -32,18 +32,33 @@
 
 #include "contrib/sail.h"
 
+#ifdef SAIL_WRAPPER_CC_IS_RVY093
 #define SAIL_INFINITE_CAP zinfinite_cap
+#else
+#define SAIL_INFINITE_CAP zroot_cap
+#endif
 #define sail_bounds_tuple zoptionzIz8bzCbz9zK
 #define sail_bounds_tuple_base(t) (t).variants.zSomezIz8bzCbz9zK.ztup0
 #define sail_bounds_tuple_top(t) (t).variants.zSomezIz8bzCbz9zK.ztup1
 
 #include "sail_wrapper_common.c"
 
+static inline struct zCapability sail_cap_clear_non_bounds_fields(struct zCapability cap) {
+#ifndef SAIL_WRAPPER_CC_IS_RVY093
+    // In RVY 0.9.10 getCapBoundsBits checks capIsMalformed (reserved bits and AP_P),
+    // whereas cheri-compressed-cap decodes and checks bounds whenever !boundsMalformed.
+    cap.zreserved_0 = 0;
+    cap.zreserved_1 = 0;
+    cap.zap_p = 0;
+#endif
+    return cap;
+}
+
 static inline void set_top_base_from_sail(const struct zCapability* sail, _cc_cap_t* c) {
     // Would be nice to have a stable name for this tuple:
     struct sail_bounds_tuple base_top;
     _CC_CONCAT(create_, sail_bounds_tuple)(&base_top);
-    sailgen_getCapBoundsBits(&base_top, *sail);
+    sailgen_getCapBoundsBits(&base_top, sail_cap_clear_non_bounds_fields(*sail));
     if (base_top.kind == Kind_zNonezIz8bzCbz9zK) {
         c->_cr_top = 0;
         c->cr_base = 0;
@@ -75,14 +90,7 @@ static inline void set_top_base_from_sail(const struct zCapability* sail, _cc_ca
     _CC_CONCAT(kill_, sail_bounds_tuple)(&base_top);
 }
 
-static _cc_addr_t _compress_sailcap_raw(struct zCapability sailcap) {
-    _cc_addr_t raw = sailgen_capToMetadataBits(sailcap).zbits;
-#if _CC_N(CAP_BITS) == 128 && !defined(SAIL_WRAPPER_CC_IS_RVY093)
-    raw = _CC_DEPOSIT_FIELD(raw, sailcap.zsd_perms, SDP);
-    raw = _CC_DEPOSIT_FIELD(raw, sailcap.zreserved_1, RESERVED1);
-#endif
-    return raw;
-}
+static _cc_addr_t _compress_sailcap_raw(struct zCapability sailcap) { return sailgen_capToMetadataBits(sailcap); }
 
 static struct zCapability cap_t_to_sail_cap(const _cc_cap_t* c) {
     struct zCapability result;
@@ -94,8 +102,13 @@ static struct zCapability cap_t_to_sail_cap(const _cc_cap_t* c) {
     result.zaddress = c->_cr_cursor;
     result.zsealed = _cc_N(get_otype)(c) != 0;
     result.zsd_perms = _cc_N(get_uperms)(c);
+#ifdef SAIL_WRAPPER_CC_IS_RVY093
     result.zap_m = _CC_EXTRACT_FIELD(c->cr_pesbt, AP_M);
     result.zcl = _CC_EXTRACT_FIELD(c->cr_pesbt, LEVEL);
+#else
+    result.zap_p = _CC_EXTRACT_FIELD(c->cr_pesbt, AP_P);
+    result.zg = _CC_EXTRACT_FIELD(c->cr_pesbt, GLOBAL);
+#endif
 
     // Extract E,B,T,IE from the cr_pesbt field:
     _cc_addr_t fake_pesbt = c->cr_pesbt;
@@ -129,10 +142,6 @@ static struct zCapability _sail_decode(_cc_addr_t pesbt, _cc_addr_t cursor, bool
     pesbt_and_addr_to_sail_cap_bits(&sail_all_bits, pesbt, cursor);
     struct zCapability sail_result = sailgen_bitsToCap(tag, sail_all_bits);
     KILL(sail_cap_bits)(&sail_all_bits);
-#if _CC_N(CAP_BITS) == 128 && !defined(SAIL_WRAPPER_CC_IS_RVY093)
-    sail_result.zsd_perms = _CC_EXTRACT_FIELD(pesbt, SDP);
-    sail_result.zreserved_1 = _CC_EXTRACT_FIELD(pesbt, RESERVED1);
-#endif
     return sail_result;
 }
 
@@ -148,6 +157,10 @@ _cc_bounds_bits _cc_sail(extract_bounds_bits)(_cc_addr_t pesbt) {
 }
 _cc_addr_t _cc_sail(representable_mask)(_cc_addr_t len) { return sailgen_getRepresentableAlignmentMask(len); }
 _cc_addr_t _cc_sail(representable_length)(_cc_addr_t len) { return sailgen_getRepresentableLength(len); }
+bool _cc_sail(precise_is_representable)(const _cc_cap_t* cap, _cc_addr_t new_addr) {
+    struct zCapability sailcap = sail_cap_clear_non_bounds_fields(cap_t_to_sail_cap(cap));
+    return sailgen_setCapAddr(sailcap, new_addr).ztup0;
+}
 bool _cc_sail(fast_is_representable)(const _cc_cap_t* cap, _cc_addr_t new_addr) {
     // The RISC-V standard version no longer uses the fast representability check.
     return _cc_sail(precise_is_representable)(cap, new_addr);

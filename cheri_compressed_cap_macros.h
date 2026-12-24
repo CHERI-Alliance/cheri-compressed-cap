@@ -98,6 +98,25 @@
     _CC_N(FIELD_##name##_MASK64) = (uint64_t)_CC_N(FIELD_##name##_MASK_NOT_SHIFTED) << _CC_N(FIELD_##name##_START),    \
     _CC_N(FIELD_##name##_MAX_VALUE) = _CC_N(FIELD_##name##_MASK_NOT_SHIFTED)
 
+#define _CC_DEPRECATED_FIELD_ALIAS(old_name, new_name)                                                                 \
+    _CC_N(FIELD_##old_name##_START)                                                                                    \
+    _CC_DEPRECATED("Use " _CC_STRINGIFY(_CC_N(FIELD_##new_name##_START))) = _CC_N(FIELD_##new_name##_START),           \
+                          _CC_N(FIELD_##old_name##_LAST)                                                               \
+                              _CC_DEPRECATED("Use " _CC_STRINGIFY(_CC_N(FIELD_##new_name##_LAST))) =                   \
+                                  _CC_N(FIELD_##new_name##_LAST),                                                      \
+                          _CC_N(FIELD_##old_name##_SIZE)                                                               \
+                              _CC_DEPRECATED("Use " _CC_STRINGIFY(_CC_N(FIELD_##new_name##_SIZE))) =                   \
+                                  _CC_N(FIELD_##new_name##_SIZE),                                                      \
+                          _CC_N(FIELD_##old_name##_MASK_NOT_SHIFTED)                                                   \
+                              _CC_DEPRECATED("Use " _CC_STRINGIFY(_CC_N(FIELD_##new_name##_MASK_NOT_SHIFTED))) =       \
+                                  _CC_N(FIELD_##new_name##_MASK_NOT_SHIFTED),                                          \
+                          _CC_N(FIELD_##old_name##_MASK64)                                                             \
+                              _CC_DEPRECATED("Use " _CC_STRINGIFY(_CC_N(FIELD_##new_name##_MASK64))) =                 \
+                                  _CC_N(FIELD_##new_name##_MASK64),                                                    \
+                          _CC_N(FIELD_##old_name##_MAX_VALUE)                                                          \
+                              _CC_DEPRECATED("Use " _CC_STRINGIFY(_CC_N(FIELD_##new_name##_MAX_VALUE))) =              \
+                                  _CC_N(FIELD_##new_name##_MAX_VALUE)
+
 #define _CC_ENCODE_FIELD(value, name)                                                                                  \
     ((uint64_t)((value) & _CC_N(FIELD_##name##_MAX_VALUE)) << _CC_N(FIELD_##name##_START))
 

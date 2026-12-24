@@ -6,8 +6,17 @@
 #define CAP_AP_X _CC_N(PERM_EXECUTE)
 #define CAP_AP_ASR _CC_N(PERM_ACCESS_SYS_REGS)
 #define CAP_AP_LM _CC_N(PERM_LOAD_MUTABLE)
+#ifdef TEST_CC_IS_RVY093
 #define CAP_AP_EL _CC_N(PERM_ELEVATE_LEVEL)
 #define CAP_AP_SL _CC_N(PERM_STORE_LEVEL)
+#define EXTRACT_AP_FIELD(pesbt) _CC_EXTRACT_FIELD(pesbt, AP_M)
+#define DEPOSIT_AP_FIELD(pesbt, value) _CC_DEPOSIT_FIELD(pesbt, value, AP_M)
+#else
+#define CAP_AP_EL _CC_N(PERM_LOAD_GLOBAL)
+#define CAP_AP_SL _CC_N(PERM_STORE_LOCAL)
+#define EXTRACT_AP_FIELD(pesbt) _CC_EXTRACT_FIELD(pesbt, AP_P)
+#define DEPOSIT_AP_FIELD(pesbt, value) _CC_DEPOSIT_FIELD(pesbt, value, AP_P)
+#endif
 
 #define LVB_0 0
 #define LVB_1 1
@@ -26,7 +35,7 @@ static void testCompression(unsigned level_bits, _cc_mode mode, _cc_addr_t permi
     REQUIRE(level_bits <= 1);
     _cc_cap_t cap = TestAPICC::make_null_derived_cap(0);
     cap.cr_lvbits = level_bits;
-    CHECK(_CC_EXTRACT_FIELD(cap.cr_pesbt, AP_M) == 0);
+    CHECK(EXTRACT_AP_FIELD(cap.cr_pesbt) == 0);
     CHECK(_CC_EXTRACT_FIELD(cap.cr_pesbt, SDP) == 0);
     CHECK(_cc_N(set_permissions)(&cap, permissions) == valid_permissions_set);
     const bool has_x = cap.has_permissions(_CC_N(PERM_EXECUTE));
@@ -39,7 +48,7 @@ static void testCompression(unsigned level_bits, _cc_mode mode, _cc_addr_t permi
     if (!valid_mode) {
         CHECK(_cc_N(get_execution_mode)(&cap) != mode);
     }
-    CHECK(_CC_EXTRACT_FIELD(cap.cr_pesbt, AP_M) == expected_encoding);
+    CHECK(EXTRACT_AP_FIELD(cap.cr_pesbt) == expected_encoding);
     CHECK(_CC_EXTRACT_FIELD(cap.cr_pesbt, SDP) == 0);
 }
 
@@ -51,13 +60,13 @@ static void testDecompression(unsigned level_bits, _cc_addr_t ap_m_encoding, _cc
     REQUIRE(level_bits <= 1);
     _cc_cap_t cap = TestAPICC::make_null_derived_cap(0);
     cap.cr_lvbits = level_bits;
-    CHECK(_CC_EXTRACT_FIELD(cap.cr_pesbt, AP_M) == 0);
+    CHECK(EXTRACT_AP_FIELD(cap.cr_pesbt) == 0);
     CHECK(_CC_EXTRACT_FIELD(cap.cr_pesbt, SDP) == 0);
-    cap.cr_pesbt = _CC_DEPOSIT_FIELD(cap.cr_pesbt, ap_m_encoding, AP_M);
+    cap.cr_pesbt = DEPOSIT_AP_FIELD(cap.cr_pesbt, ap_m_encoding);
     CHECK(cap.has_permissions(expected_permissions));
     CHECK((cap.all_permissions() & supported_permissions) == expected_permissions); // ignore reserved-one bits
     CHECK(_cc_N(get_execution_mode)(&cap) == expected_mode);
-    CHECK(_CC_EXTRACT_FIELD(cap.cr_pesbt, AP_M) == ap_m_encoding);
+    CHECK(EXTRACT_AP_FIELD(cap.cr_pesbt) == ap_m_encoding);
     CHECK(cap.software_permissions() == 0); // should not have been set
 }
 

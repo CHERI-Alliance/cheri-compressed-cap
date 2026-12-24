@@ -146,6 +146,7 @@ enum _CC_N(OTypes) {
 #define CC128R093_USES_LEN_MSB 0
 
 #include "cheri_compressed_cap_common.h"
+#define _CC_RISCV_IS_093 1
 #include "cheri_compressed_cap_riscv_common.h"
 
 // The 64-bit format uses one bit per permission but we have to move them to the correct offset in the final result.

@@ -72,9 +72,12 @@ typedef enum _CC_N(Mode) { _CC_N(MODE_CAP) = 0, _CC_N(MODE_INT) = 1 } _CC_N(Mode
 #pragma GCC diagnostic ignored "-Wpedantic"
 enum {
     _CC_FIELD(SDP, 63, 62),
-    _CC_FIELD(AP_M, 61, 57), // combined architectural permissions and mode
-    _CC_FIELD(MODE, 57, 57), // Only valid if AP_M grant execute (quadrant 1)
-    _CC_FIELD(LEVEL, 56, 56),
+    _CC_FIELD(AP_P, 61, 57), // combined architectural permissions and pointer mode
+    _CC_DEPRECATED_FIELD_ALIAS(AP_M, AP_P),
+    _CC_FIELD(POINTER_MODE, 57, 57), // Only valid if AP_P grants execute (quadrant 1)
+    _CC_DEPRECATED_FIELD_ALIAS(MODE, POINTER_MODE),
+    _CC_FIELD(GLOBAL, 56, 56),
+    _CC_DEPRECATED_FIELD_ALIAS(LEVEL, GLOBAL),
     _CC_FIELD(RESERVED1, 55, 55),
     _CC_FIELD(RESERVED0, 54, 53),
     _CC_FIELD(OTYPE, 52, 52),
@@ -101,10 +104,18 @@ enum {
 
 #define CC64R_PERM_WRITE (1 << 0)
 #define CC64R_PERM_LOAD_MUTABLE (1 << 1)
-#define CC64R_PERM_ELEVATE_LEVEL (1 << 2)
-#define CC64R_PERM_STORE_LEVEL (1 << 3)
-#define CC64R_PERM_LEVEL (1 << 4)
+#define CC64R_PERM_LOAD_GLOBAL (1 << 2)
+#define CC64R_PERM_STORE_LOCAL (1 << 3)
+#define CC64R_PERM_GLOBAL (1 << 4)
 #define CC64R_PERM_CAPABILITY (1 << 5)
+enum {
+    CC64R_PERM_ELEVATE_LEVEL _CC_DEPRECATED("Use CC64R_PERM_LOAD_GLOBAL") = CC64R_PERM_LOAD_GLOBAL,
+    CC64R_PERM_STORE_LEVEL _CC_DEPRECATED("Use CC64R_PERM_STORE_LOCAL") = CC64R_PERM_STORE_LOCAL,
+    CC64R_PERM_LEVEL _CC_DEPRECATED("Use CC64R_PERM_GLOBAL") = CC64R_PERM_GLOBAL,
+};
+#define CC64R_PERM_ELEVATE_LEVEL CC64R_PERM_ELEVATE_LEVEL
+#define CC64R_PERM_STORE_LEVEL CC64R_PERM_STORE_LEVEL
+#define CC64R_PERM_LEVEL CC64R_PERM_LEVEL
 // Software permissions start at bit 6
 #define CC64R_UPERMS_ALL (0x3) // 2 bits
 #define CC64R_UPERMS_SHFT (6)
@@ -122,8 +133,8 @@ _CC_STATIC_ASSERT_SAME(CC64R_UPERMS_ALL, CC64R_FIELD_SDP_MAX_VALUE);
 #define CC64R_AP_Q3 ((uint8_t)(3 << 3))
 // The infinite cap has mode = 1 (if hybrid is supported) and is the first value in quadrant 1 (0x8 or 0x9)
 #define CC64R_ENCODED_INFINITE_PERMS(lvbits)                                                                           \
-    (_CC_ENCODE_FIELD(CC64R_UPERMS_ALL, SDP) | _CC_ENCODE_FIELD((CC64R_AP_Q1 | 1), AP_M) |                             \
-     _CC_ENCODE_FIELD(_CC_BITMASK64(lvbits), LEVEL))
+    (_CC_ENCODE_FIELD(CC64R_UPERMS_ALL, SDP) | _CC_ENCODE_FIELD((CC64R_AP_Q1 | 1), AP_P) |                             \
+     _CC_ENCODE_FIELD(_CC_BITMASK64(lvbits), GLOBAL))
 #define CC64R_PERMS_MASK (CC64R_PERMS_ALL | CC64R_PERM_SW_ALL)
 
 // Currently, only one type (sentry) is defined.
@@ -158,7 +169,7 @@ enum _CC_N(OTypes) {
 #include "cheri_compressed_cap_riscv_common.h"
 
 static inline _cc_mode _cc_N(get_execution_mode)(const _cc_cap_t* cap) {
-    _cc_addr_t raw_perms = _CC_EXTRACT_FIELD(cap->cr_pesbt, AP_M);
+    _cc_addr_t raw_perms = _CC_EXTRACT_FIELD(cap->cr_pesbt, AP_P);
     // Mode is only encodable quandrant 1 (executable caps), where it is stored as the LSB
     if ((raw_perms & CC64R_AP_Q_MASK) == CC64R_AP_Q1)
         return (_cc_mode)(raw_perms & 1);
@@ -166,10 +177,10 @@ static inline _cc_mode _cc_N(get_execution_mode)(const _cc_cap_t* cap) {
 }
 static inline bool _cc_N(set_execution_mode)(_cc_cap_t* cap, _cc_mode new_mode) {
     // Mode is only encodable quandrant 1 (executable caps), where it is stored as the LSB
-    _cc_addr_t raw_perms = _CC_EXTRACT_FIELD(cap->cr_pesbt, AP_M);
+    _cc_addr_t raw_perms = _CC_EXTRACT_FIELD(cap->cr_pesbt, AP_P);
     if ((raw_perms & CC64R_AP_Q_MASK) == CC64R_AP_Q1) {
         _cc_debug_assert(_cc_N(has_permissions)(cap, _CC_N(PERM_EXECUTE)));
-        cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, (unsigned)new_mode, MODE);
+        cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, (unsigned)new_mode, POINTER_MODE);
         return true;
     }
     _cc_debug_assert(!_cc_N(has_permissions)(cap, _CC_N(PERM_EXECUTE)));
@@ -177,7 +188,7 @@ static inline bool _cc_N(set_execution_mode)(_cc_cap_t* cap, _cc_mode new_mode) 
 }
 
 static inline _cc_addr_t _cc_N(get_all_permissions)(const _cc_cap_t* cap) {
-    _cc_addr_t raw_perms = _CC_EXTRACT_FIELD(cap->cr_pesbt, AP_M);
+    _cc_addr_t raw_perms = _CC_EXTRACT_FIELD(cap->cr_pesbt, AP_P);
     _cc_addr_t res = 0;
 
     // If levels are not supported the encodings with levels are reserved and we return an invalid result.
@@ -211,14 +222,14 @@ static inline _cc_addr_t _cc_N(get_all_permissions)(const _cc_cap_t* cap) {
         switch ((raw_perms & ~CC64R_AP_Q_MASK) >> 1) {
         case 0: // Infinite
             res |= CC64R_PERM_WRITE | CC64R_PERM_CAPABILITY | CC64R_PERM_LOAD_MUTABLE | CC64R_PERM_ACCESS_SYS_REGS |
-                   CC64R_PERM_ELEVATE_LEVEL | CC64R_PERM_STORE_LEVEL;
+                   CC64R_PERM_LOAD_GLOBAL | CC64R_PERM_STORE_LOCAL;
             break;
         case 1: // Execute + Data & Cap RO
-            res |= CC64R_PERM_CAPABILITY | CC64R_PERM_LOAD_MUTABLE | CC64R_PERM_ELEVATE_LEVEL;
+            res |= CC64R_PERM_CAPABILITY | CC64R_PERM_LOAD_MUTABLE | CC64R_PERM_LOAD_GLOBAL;
             break;
         case 2: // Execute + Data & Cap RW
-            res |= CC64R_PERM_WRITE | CC64R_PERM_CAPABILITY | CC64R_PERM_LOAD_MUTABLE | CC64R_PERM_ELEVATE_LEVEL |
-                   CC64R_PERM_STORE_LEVEL;
+            res |= CC64R_PERM_WRITE | CC64R_PERM_CAPABILITY | CC64R_PERM_LOAD_MUTABLE | CC64R_PERM_LOAD_GLOBAL |
+                   CC64R_PERM_STORE_LOCAL;
             break;
         case 3: // Execute + Data RW
             res |= CC64R_PERM_WRITE;
@@ -235,14 +246,14 @@ static inline _cc_addr_t _cc_N(get_all_permissions)(const _cc_cap_t* cap) {
         case 3: // Data & Cap R0 (without LM-permission)
             break;
         // 4, 5 reserved for LVLBITS>1, we don't support this yet
-        case 6: // Data & Cap RW (with store local, no EL-permission)
+        case 6: // Data & Cap RW (with store local, no LG-permission)
             if (level_bits > 0) {
-                res |= CC64R_PERM_WRITE | CC64R_PERM_LOAD_MUTABLE | CC64R_PERM_STORE_LEVEL;
+                res |= CC64R_PERM_WRITE | CC64R_PERM_LOAD_MUTABLE | CC64R_PERM_STORE_LOCAL;
             } else {
                 res = 0; // reserved encoding if levels are not supported
             }
             break;
-        case 7: // Data & Cap RW (no store local, no EL-permission)
+        case 7: // Data & Cap RW (no store local, no LG-permission)
             if (level_bits > 0) {
                 res |= CC64R_PERM_WRITE | CC64R_PERM_LOAD_MUTABLE;
             } else {
@@ -256,8 +267,8 @@ static inline _cc_addr_t _cc_N(get_all_permissions)(const _cc_cap_t* cap) {
         }
         break;
     case CC64R_AP_Q3: // Capability data read/write
-        // All encodings in this quadrant grant R+C+EL+LM
-        res |= CC64R_PERM_READ | CC64R_PERM_CAPABILITY | CC64R_PERM_LOAD_MUTABLE | CC64R_PERM_ELEVATE_LEVEL;
+        // All encodings in this quadrant grant R+C+LG+LM
+        res |= CC64R_PERM_READ | CC64R_PERM_CAPABILITY | CC64R_PERM_LOAD_MUTABLE | CC64R_PERM_LOAD_GLOBAL;
         switch (raw_perms & ~CC64R_AP_Q_MASK) {
         // 0-2 reserved
         case 3: // Data & Cap R0
@@ -265,7 +276,7 @@ static inline _cc_addr_t _cc_N(get_all_permissions)(const _cc_cap_t* cap) {
         // 4, 5 reserved for LVLBITS>1, we don't support this yet
         case 6: // Data & Cap RW (with store local)
             if (level_bits > 0) {
-                res |= CC64R_PERM_WRITE | CC64R_PERM_STORE_LEVEL;
+                res |= CC64R_PERM_WRITE | CC64R_PERM_STORE_LOCAL;
             } else {
                 res = 0; // reserved encoding if levels are not supported
             }
@@ -282,11 +293,11 @@ static inline _cc_addr_t _cc_N(get_all_permissions)(const _cc_cap_t* cap) {
     }
 
     if (level_bits > 0) {
-        if (_CC_EXTRACT_FIELD(cap->cr_pesbt, LEVEL))
-            res |= CC64R_PERM_LEVEL;
+        if (_CC_EXTRACT_FIELD(cap->cr_pesbt, GLOBAL))
+            res |= CC64R_PERM_GLOBAL;
     } else {
         // Levels extension not supported -> treat as reserved one-bits.
-        res |= CC64R_PERM_ELEVATE_LEVEL | CC64R_PERM_STORE_LEVEL | CC64R_PERM_LEVEL;
+        res |= CC64R_PERM_LOAD_GLOBAL | CC64R_PERM_STORE_LOCAL | CC64R_PERM_GLOBAL;
     }
     res |= _CC_EXTRACT_FIELD(cap->cr_pesbt, SDP) << _CC_N(UPERMS_SHFT); // Add the software permissions
     res |= _CC_N(PERMS_RESERVED_ONES);                                  // Finally include the hardcoded one-bits
@@ -302,11 +313,11 @@ static inline bool _cc_N(set_permissions)(_cc_cap_t* cap, _cc_addr_t permissions
     bool valid = true;
     _cc_addr_t sw_perms = (permissions >> _CC_N(UPERMS_SHFT)) & _CC_N(UPERMS_ALL);
     // TODO: legalize
-    const _cc_addr_t maybe_el = level_bits > 0 ? CC64R_PERM_ELEVATE_LEVEL : 0;
-    const _cc_addr_t maybe_sl = level_bits > 0 ? CC64R_PERM_STORE_LEVEL : 0;
+    const _cc_addr_t maybe_el = level_bits > 0 ? CC64R_PERM_LOAD_GLOBAL : 0;
+    const _cc_addr_t maybe_sl = level_bits > 0 ? CC64R_PERM_STORE_LOCAL : 0;
     if (level_bits == 0) {
         // Levels extension not supported -> clear the level related permissions
-        permissions &= ~(CC64R_PERM_STORE_LEVEL | CC64R_PERM_ELEVATE_LEVEL | CC64R_PERM_LEVEL);
+        permissions &= ~(CC64R_PERM_STORE_LOCAL | CC64R_PERM_LOAD_GLOBAL | CC64R_PERM_GLOBAL);
     }
     if (permissions & CC64R_PERM_EXECUTE) {
         res |= CC64R_AP_Q1;
@@ -335,7 +346,7 @@ static inline bool _cc_N(set_permissions)(_cc_cap_t* cap, _cc_addr_t permissions
         // 0-2 are reserved
         case 0: res |= 3; break;
         // 4, 5 reserved for LVLBITS>1, we don't support this yet
-        case CC64R_PERM_WRITE | CC64R_PERM_STORE_LEVEL: res |= 6; break;
+        case CC64R_PERM_WRITE | CC64R_PERM_STORE_LOCAL: res |= 6; break;
         case CC64R_PERM_WRITE: res |= 7; break;
         default: valid = false;
         }
@@ -346,7 +357,7 @@ static inline bool _cc_N(set_permissions)(_cc_cap_t* cap, _cc_addr_t permissions
         // 0-2 are reserved
         case 0: res |= 3; break;
         // 4, 5 reserved for LVLBITS>1, we don't support this yet
-        case CC64R_PERM_WRITE | CC64R_PERM_LOAD_MUTABLE | CC64R_PERM_STORE_LEVEL: res |= 6; break;
+        case CC64R_PERM_WRITE | CC64R_PERM_LOAD_MUTABLE | CC64R_PERM_STORE_LOCAL: res |= 6; break;
         case CC64R_PERM_WRITE | CC64R_PERM_LOAD_MUTABLE: res |= 7; break;
         default: valid = false;
         }
@@ -373,10 +384,10 @@ static inline bool _cc_N(set_permissions)(_cc_cap_t* cap, _cc_addr_t permissions
         res = 0; // Exact match not found -> set to no permissions
     }
     if (level_bits > 0) {
-        unsigned new_level = permissions & CC64R_PERM_LEVEL ? 1 : 0;
-        cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, new_level, LEVEL);
+        unsigned new_level = permissions & CC64R_PERM_GLOBAL ? 1 : 0;
+        cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, new_level, GLOBAL);
     }
-    cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, res, AP_M);
+    cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, res, AP_P);
     cap->cr_pesbt = _CC_DEPOSIT_FIELD(cap->cr_pesbt, sw_perms, SDP);
     return valid;
 }
