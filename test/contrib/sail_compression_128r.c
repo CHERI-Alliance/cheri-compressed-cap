@@ -6,20 +6,7 @@
 extern "C" {
 #endif
 void (*sail_rts_set_coverage_file)(const char *) = NULL;
-
-// type abbreviation xlenbits
-typedef uint64_t zxlenbits;
-
-// union option<o>
-enum kind_zoptionzIozK { Kind_zNonezIozK, Kind_zSomezIozK };
-
-struct zoptionzIozK {
-  enum kind_zoptionzIozK kind;
-  union {
-    struct { unit zNonezIozK; };
-    struct { bool zSomezIozK; };
-  } variants;
-};
+#include "sail_compression_128r.h"
 
 static void CREATE(zoptionzIozK)(struct zoptionzIozK *op) {
   op->kind = Kind_zNonezIozK;
@@ -30,44 +17,52 @@ static void RECREATE(zoptionzIozK)(struct zoptionzIozK *op) {
 }
 
 static void KILL(zoptionzIozK)(struct zoptionzIozK *op) {
-  {}
+
 }
 
 static void COPY(zoptionzIozK)(struct zoptionzIozK *rop, struct zoptionzIozK op) {
-  {};
+  ;
   rop->kind = op.kind;
-  if (op.kind == Kind_zNonezIozK) {
+  switch (op.kind) {
+  case Kind_zNonezIozK: {
     rop->variants.zNonezIozK = op.variants.zNonezIozK;
-  } else if (op.kind == Kind_zSomezIozK) {
+    break;
+  }
+  case Kind_zSomezIozK: {
     rop->variants.zSomezIozK = op.variants.zSomezIozK;
+    break;
+  }
   }
 }
 
 static bool EQUAL(zoptionzIozK)(struct zoptionzIozK op1, struct zoptionzIozK op2) {
-  if (op1.kind == Kind_zNonezIozK && op2.kind == Kind_zNonezIozK) {
+  if (op1.kind != op2.kind) {
+    return false;
+  }
+  switch (op1.kind) {
+  case Kind_zNonezIozK: {
     return EQUAL(unit)(op1.variants.zNonezIozK, op2.variants.zNonezIozK);
-  } else if (op1.kind == Kind_zSomezIozK && op2.kind == Kind_zSomezIozK) {
+    break;
+  }
+  case Kind_zSomezIozK: {
     return EQUAL(bool)(op1.variants.zSomezIozK, op2.variants.zSomezIozK);
-  } else return false;
+    break;
+  }
+  }
+  return false;
 }
 
 static void sailgen_NonezIozK(struct zoptionzIozK *rop, unit op) {
-  {}
+
   rop->kind = Kind_zNonezIozK;
   rop->variants.zNonezIozK = op;
 }
 
 static void sailgen_SomezIozK(struct zoptionzIozK *rop, bool op) {
-  {}
+
   rop->kind = Kind_zSomezIozK;
   rop->variants.zSomezIozK = op;
 }
-
-// struct tuple_(%i, %i)
-struct ztuple_z8z5izCz0z5iz9 {
-  sail_int ztup0;
-  sail_int ztup1;
-};
 
 static void COPY(ztuple_z8z5izCz0z5iz9)(struct ztuple_z8z5izCz0z5iz9 *rop, const struct ztuple_z8z5izCz0z5iz9 op) {
   COPY(sail_int)(&rop->ztup0, op.ztup0);
@@ -93,17 +88,6 @@ static bool EQUAL(ztuple_z8z5izCz0z5iz9)(struct ztuple_z8z5izCz0z5iz9 op1, struc
   return EQUAL(sail_int)(op1.ztup0, op2.ztup0) && EQUAL(sail_int)(op1.ztup1, op2.ztup1);
 }
 
-// union option<(i,i)>
-enum kind_zoptionzIz8izCiz9zK { Kind_zNonezIz8izCiz9zK, Kind_zSomezIz8izCiz9zK };
-
-struct zoptionzIz8izCiz9zK {
-  enum kind_zoptionzIz8izCiz9zK kind;
-  union {
-    struct { unit zNonezIz8izCiz9zK; };
-    struct { struct ztuple_z8z5izCz0z5iz9 zSomezIz8izCiz9zK; };
-  } variants;
-};
-
 static void CREATE(zoptionzIz8izCiz9zK)(struct zoptionzIz8izCiz9zK *op) {
   op->kind = Kind_zNonezIz8izCiz9zK;
 }
@@ -113,53 +97,77 @@ static void RECREATE(zoptionzIz8izCiz9zK)(struct zoptionzIz8izCiz9zK *op) {
 }
 
 static void KILL(zoptionzIz8izCiz9zK)(struct zoptionzIz8izCiz9zK *op) {
-  if (op->kind == Kind_zSomezIz8izCiz9zK) {
+  switch (op->kind) {
+  case Kind_zSomezIz8izCiz9zK: {
     KILL(ztuple_z8z5izCz0z5iz9)(&op->variants.zSomezIz8izCiz9zK);
+    break;
+  }
+  default: break;
   }
 }
 
 static void COPY(zoptionzIz8izCiz9zK)(struct zoptionzIz8izCiz9zK *rop, struct zoptionzIz8izCiz9zK op) {
-  if (rop->kind == Kind_zSomezIz8izCiz9zK) {
+  switch (rop->kind) {
+  case Kind_zSomezIz8izCiz9zK: {
     KILL(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK);
+    break;
+  }
+  default: break;
   };
   rop->kind = op.kind;
-  if (op.kind == Kind_zNonezIz8izCiz9zK) {
+  switch (op.kind) {
+  case Kind_zNonezIz8izCiz9zK: {
     rop->variants.zNonezIz8izCiz9zK = op.variants.zNonezIz8izCiz9zK;
-  } else if (op.kind == Kind_zSomezIz8izCiz9zK) {
+    break;
+  }
+  case Kind_zSomezIz8izCiz9zK: {
     CREATE(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK); COPY(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK, op.variants.zSomezIz8izCiz9zK);
+    break;
+  }
   }
 }
 
 static bool EQUAL(zoptionzIz8izCiz9zK)(struct zoptionzIz8izCiz9zK op1, struct zoptionzIz8izCiz9zK op2) {
-  if (op1.kind == Kind_zNonezIz8izCiz9zK && op2.kind == Kind_zNonezIz8izCiz9zK) {
+  if (op1.kind != op2.kind) {
+    return false;
+  }
+  switch (op1.kind) {
+  case Kind_zNonezIz8izCiz9zK: {
     return EQUAL(unit)(op1.variants.zNonezIz8izCiz9zK, op2.variants.zNonezIz8izCiz9zK);
-  } else if (op1.kind == Kind_zSomezIz8izCiz9zK && op2.kind == Kind_zSomezIz8izCiz9zK) {
+    break;
+  }
+  case Kind_zSomezIz8izCiz9zK: {
     return EQUAL(ztuple_z8z5izCz0z5iz9)(op1.variants.zSomezIz8izCiz9zK, op2.variants.zSomezIz8izCiz9zK);
-  } else return false;
+    break;
+  }
+  }
+  return false;
 }
 
 static void sailgen_NonezIz8izCiz9zK(struct zoptionzIz8izCiz9zK *rop, unit op) {
-  if (rop->kind == Kind_zSomezIz8izCiz9zK) {
+  switch (rop->kind) {
+  case Kind_zSomezIz8izCiz9zK: {
     KILL(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK);
+    break;
+  }
+  default: break;
   }
   rop->kind = Kind_zNonezIz8izCiz9zK;
   rop->variants.zNonezIz8izCiz9zK = op;
 }
 
 static void sailgen_SomezIz8izCiz9zK(struct zoptionzIz8izCiz9zK *rop, struct ztuple_z8z5izCz0z5iz9 op) {
-  if (rop->kind == Kind_zSomezIz8izCiz9zK) {
+  switch (rop->kind) {
+  case Kind_zSomezIz8izCiz9zK: {
     KILL(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK);
+    break;
+  }
+  default: break;
   }
   rop->kind = Kind_zSomezIz8izCiz9zK;
   CREATE(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK);
   COPY(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK, op);
 }
-
-// struct tuple_(%bv, %bv)
-struct ztuple_z8z5bvzCz0z5bvz9 {
-  lbits ztup0;
-  lbits ztup1;
-};
 
 static void COPY(ztuple_z8z5bvzCz0z5bvz9)(struct ztuple_z8z5bvzCz0z5bvz9 *rop, const struct ztuple_z8z5bvzCz0z5bvz9 op) {
   COPY(lbits)(&rop->ztup0, op.ztup0);
@@ -185,17 +193,6 @@ static bool EQUAL(ztuple_z8z5bvzCz0z5bvz9)(struct ztuple_z8z5bvzCz0z5bvz9 op1, s
   return EQUAL(lbits)(op1.ztup0, op2.ztup0) && EQUAL(lbits)(op1.ztup1, op2.ztup1);
 }
 
-// union option<(b,b)>
-enum kind_zoptionzIz8bzCbz9zK { Kind_zNonezIz8bzCbz9zK, Kind_zSomezIz8bzCbz9zK };
-
-struct zoptionzIz8bzCbz9zK {
-  enum kind_zoptionzIz8bzCbz9zK kind;
-  union {
-    struct { unit zNonezIz8bzCbz9zK; };
-    struct { struct ztuple_z8z5bvzCz0z5bvz9 zSomezIz8bzCbz9zK; };
-  } variants;
-};
-
 static void CREATE(zoptionzIz8bzCbz9zK)(struct zoptionzIz8bzCbz9zK *op) {
   op->kind = Kind_zNonezIz8bzCbz9zK;
 }
@@ -205,55 +202,77 @@ static void RECREATE(zoptionzIz8bzCbz9zK)(struct zoptionzIz8bzCbz9zK *op) {
 }
 
 static void KILL(zoptionzIz8bzCbz9zK)(struct zoptionzIz8bzCbz9zK *op) {
-  if (op->kind == Kind_zSomezIz8bzCbz9zK) {
+  switch (op->kind) {
+  case Kind_zSomezIz8bzCbz9zK: {
     KILL(ztuple_z8z5bvzCz0z5bvz9)(&op->variants.zSomezIz8bzCbz9zK);
+    break;
+  }
+  default: break;
   }
 }
 
 static void COPY(zoptionzIz8bzCbz9zK)(struct zoptionzIz8bzCbz9zK *rop, struct zoptionzIz8bzCbz9zK op) {
-  if (rop->kind == Kind_zSomezIz8bzCbz9zK) {
+  switch (rop->kind) {
+  case Kind_zSomezIz8bzCbz9zK: {
     KILL(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK);
+    break;
+  }
+  default: break;
   };
   rop->kind = op.kind;
-  if (op.kind == Kind_zNonezIz8bzCbz9zK) {
+  switch (op.kind) {
+  case Kind_zNonezIz8bzCbz9zK: {
     rop->variants.zNonezIz8bzCbz9zK = op.variants.zNonezIz8bzCbz9zK;
-  } else if (op.kind == Kind_zSomezIz8bzCbz9zK) {
+    break;
+  }
+  case Kind_zSomezIz8bzCbz9zK: {
     CREATE(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK); COPY(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK, op.variants.zSomezIz8bzCbz9zK);
+    break;
+  }
   }
 }
 
 static bool EQUAL(zoptionzIz8bzCbz9zK)(struct zoptionzIz8bzCbz9zK op1, struct zoptionzIz8bzCbz9zK op2) {
-  if (op1.kind == Kind_zNonezIz8bzCbz9zK && op2.kind == Kind_zNonezIz8bzCbz9zK) {
+  if (op1.kind != op2.kind) {
+    return false;
+  }
+  switch (op1.kind) {
+  case Kind_zNonezIz8bzCbz9zK: {
     return EQUAL(unit)(op1.variants.zNonezIz8bzCbz9zK, op2.variants.zNonezIz8bzCbz9zK);
-  } else if (op1.kind == Kind_zSomezIz8bzCbz9zK && op2.kind == Kind_zSomezIz8bzCbz9zK) {
+    break;
+  }
+  case Kind_zSomezIz8bzCbz9zK: {
     return EQUAL(ztuple_z8z5bvzCz0z5bvz9)(op1.variants.zSomezIz8bzCbz9zK, op2.variants.zSomezIz8bzCbz9zK);
-  } else return false;
+    break;
+  }
+  }
+  return false;
 }
 
 static void sailgen_NonezIz8bzCbz9zK(struct zoptionzIz8bzCbz9zK *rop, unit op) {
-  if (rop->kind == Kind_zSomezIz8bzCbz9zK) {
+  switch (rop->kind) {
+  case Kind_zSomezIz8bzCbz9zK: {
     KILL(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK);
+    break;
+  }
+  default: break;
   }
   rop->kind = Kind_zNonezIz8bzCbz9zK;
   rop->variants.zNonezIz8bzCbz9zK = op;
 }
 
 static void sailgen_SomezIz8bzCbz9zK(struct zoptionzIz8bzCbz9zK *rop, struct ztuple_z8z5bvzCz0z5bvz9 op) {
-  if (rop->kind == Kind_zSomezIz8bzCbz9zK) {
+  switch (rop->kind) {
+  case Kind_zSomezIz8bzCbz9zK: {
     KILL(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK);
+    break;
+  }
+  default: break;
   }
   rop->kind = Kind_zSomezIz8bzCbz9zK;
   CREATE(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK);
   COPY(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK, op);
 }
-
-// union exception
-enum kind_zexception { Kind_z__dummy_exnz3 };
-
-struct zexception {
-  enum kind_zexception kind;
-  union {struct { unit z__dummy_exnz3; };} variants;
-};
 
 static void CREATE(zexception)(struct zexception *op) {
   op->kind = Kind_z__dummy_exnz3;
@@ -264,46 +283,44 @@ static void RECREATE(zexception)(struct zexception *op) {
 }
 
 static void KILL(zexception)(struct zexception *op) {
-  {}
+
 }
 
 static void COPY(zexception)(struct zexception *rop, struct zexception op) {
-  {};
+  ;
   rop->kind = op.kind;
-  if (op.kind == Kind_z__dummy_exnz3) {
+  switch (op.kind) {
+  case Kind_z__dummy_exnz3: {
     rop->variants.z__dummy_exnz3 = op.variants.z__dummy_exnz3;
+    break;
+  }
   }
 }
 
 static bool EQUAL(zexception)(struct zexception op1, struct zexception op2) {
-  if (op1.kind == Kind_z__dummy_exnz3 && op2.kind == Kind_z__dummy_exnz3) {
+  if (op1.kind != op2.kind) {
+    return false;
+  }
+  switch (op1.kind) {
+  case Kind_z__dummy_exnz3: {
     return EQUAL(unit)(op1.variants.z__dummy_exnz3, op2.variants.z__dummy_exnz3);
-  } else return false;
+    break;
+  }
+  }
+  return false;
 }
 
 static void sailgen___dummy_exnz3(struct zexception *rop, unit op) {
-  {}
+
   rop->kind = Kind_z__dummy_exnz3;
   rop->variants.z__dummy_exnz3 = op;
 }
-
-struct zexception *current_exception = NULL;
-
-bool have_exception = false;
-
-sail_string *throw_location = NULL;
-
-// enum ExecutionMode
-enum zExecutionMode { zIntPtrMode, zCapPtrMode };
 
 static bool EQUAL(zExecutionMode)(enum zExecutionMode op1, enum zExecutionMode op2) {
   return op1 == op2;
 }
 
 static enum zExecutionMode UNDEFINED(zExecutionMode)(unit u) { return zIntPtrMode; }
-
-// struct EncMetadata
-struct zEncMetadata {uint64_t zbits;};
 
 static void COPY(zEncMetadata)(struct zEncMetadata *rop, const struct zEncMetadata op) {
   rop->zbits = op.zbits;
@@ -313,30 +330,11 @@ static bool EQUAL(zEncMetadata)(struct zEncMetadata op1, struct zEncMetadata op2
   return EQUAL(fbits)(op1.zbits, op2.zbits);
 }
 
-// enum ClearRegSet
-enum zClearRegSet { zGPRegs, zFPRegs };
-
 static bool EQUAL(zClearRegSet)(enum zClearRegSet op1, enum zClearRegSet op2) {
   return op1 == op2;
 }
 
 static enum zClearRegSet UNDEFINED(zClearRegSet)(unit u) { return zGPRegs; }
-
-// struct Capability
-struct zCapability {
-  uint64_t zB;
-  int64_t zE;
-  uint64_t zT;
-  uint64_t zaddress;
-  uint64_t zap_m;
-  uint64_t zcl;
-  bool zinternal_exponent;
-  uint64_t zreserved_0;
-  uint64_t zreserved_1;
-  uint64_t zsd_perms;
-  bool zsealed;
-  bool ztag;
-};
 
 static void COPY(zCapability)(struct zCapability *rop, const struct zCapability op) {
   rop->zB = op.zB;
@@ -357,26 +355,11 @@ static bool EQUAL(zCapability)(struct zCapability op1, struct zCapability op2) {
   return EQUAL(fbits)(op1.zB, op2.zB) && EQUAL(mach_int)(op1.zE, op2.zE) && EQUAL(fbits)(op1.zT, op2.zT) && EQUAL(fbits)(op1.zaddress, op2.zaddress) && EQUAL(fbits)(op1.zap_m, op2.zap_m) && EQUAL(fbits)(op1.zcl, op2.zcl) && EQUAL(bool)(op1.zinternal_exponent, op2.zinternal_exponent) && EQUAL(fbits)(op1.zreserved_0, op2.zreserved_0) && EQUAL(fbits)(op1.zreserved_1, op2.zreserved_1) && EQUAL(fbits)(op1.zsd_perms, op2.zsd_perms) && EQUAL(bool)(op1.zsealed, op2.zsealed) && EQUAL(bool)(op1.ztag, op2.ztag);
 }
 
-// type abbreviation CapLenInt
-typedef sail_int zCapLenInt;
-
-// type abbreviation CapLenBits
-typedef lbits zCapLenBits;
-
-// type abbreviation CapExponent
-typedef int64_t zCapExponent;
-
-// enum CapEx
-enum zCapEx { zCapEx_TagViolation, zCapEx_SealViolation, zCapEx_PermissionViolation, zCapEx_InvalidAddressViolation, zCapEx_LengthViolation };
-
 static bool EQUAL(zCapEx)(enum zCapEx op1, enum zCapEx op2) {
   return op1 == op2;
 }
 
 static enum zCapEx UNDEFINED(zCapEx)(unit u) { return zCapEx_TagViolation; }
-
-// enum CapCheckType
-enum zCapCheckType { zCapCheckType_Inst, zCapCheckType_Data, zCapCheckType_JBr };
 
 static bool EQUAL(zCapCheckType)(enum zCapCheckType op1, enum zCapCheckType op2) {
   return op1 == op2;
@@ -384,32 +367,11 @@ static bool EQUAL(zCapCheckType)(enum zCapCheckType op1, enum zCapCheckType op2)
 
 static enum zCapCheckType UNDEFINED(zCapCheckType)(unit u) { return zCapCheckType_Inst; }
 
-// type abbreviation CapBits
-typedef lbits zCapBits;
-
-// type abbreviation CapAddrBits
-typedef uint64_t zCapAddrBits;
-
-// enum CPtrCmpOp
-enum zCPtrCmpOp { zCEQ, zCNE, zCLT, zCLE, zCLTU, zCLEU, zCEXEQ, zCNEXEQ };
-
 static bool EQUAL(zCPtrCmpOp)(enum zCPtrCmpOp op1, enum zCPtrCmpOp op2) {
   return op1 == op2;
 }
 
 static enum zCPtrCmpOp UNDEFINED(zCPtrCmpOp)(unit u) { return zCEQ; }
-
-// struct ArchPerms
-struct zArchPerms {
-  bool zASR;
-  bool zC;
-  bool zEL;
-  bool zLM;
-  bool zR;
-  bool zSL;
-  bool zW;
-  bool zX;
-};
 
 static void COPY(zArchPerms)(struct zArchPerms *rop, const struct zArchPerms op) {
   rop->zASR = op.zASR;
@@ -426,17 +388,6 @@ static bool EQUAL(zArchPerms)(struct zArchPerms op1, struct zArchPerms op2) {
   return EQUAL(bool)(op1.zASR, op2.zASR) && EQUAL(bool)(op1.zC, op2.zC) && EQUAL(bool)(op1.zEL, op2.zEL) && EQUAL(bool)(op1.zLM, op2.zLM) && EQUAL(bool)(op1.zR, op2.zR) && EQUAL(bool)(op1.zSL, op2.zSL) && EQUAL(bool)(op1.zW, op2.zW) && EQUAL(bool)(op1.zX, op2.zX);
 }
 
-// union option<RArchPerms>
-enum kind_zoptionzIRArchPermszK { Kind_zNonezIRArchPermszK, Kind_zSomezIRArchPermszK };
-
-struct zoptionzIRArchPermszK {
-  enum kind_zoptionzIRArchPermszK kind;
-  union {
-    struct { unit zNonezIRArchPermszK; };
-    struct { struct zArchPerms zSomezIRArchPermszK; };
-  } variants;
-};
-
 static void CREATE(zoptionzIRArchPermszK)(struct zoptionzIRArchPermszK *op) {
   op->kind = Kind_zNonezIRArchPermszK;
 }
@@ -446,44 +397,52 @@ static void RECREATE(zoptionzIRArchPermszK)(struct zoptionzIRArchPermszK *op) {
 }
 
 static void KILL(zoptionzIRArchPermszK)(struct zoptionzIRArchPermszK *op) {
-  {}
+
 }
 
 static void COPY(zoptionzIRArchPermszK)(struct zoptionzIRArchPermszK *rop, struct zoptionzIRArchPermszK op) {
-  {};
+  ;
   rop->kind = op.kind;
-  if (op.kind == Kind_zNonezIRArchPermszK) {
+  switch (op.kind) {
+  case Kind_zNonezIRArchPermszK: {
     rop->variants.zNonezIRArchPermszK = op.variants.zNonezIRArchPermszK;
-  } else if (op.kind == Kind_zSomezIRArchPermszK) {
+    break;
+  }
+  case Kind_zSomezIRArchPermszK: {
     rop->variants.zSomezIRArchPermszK = op.variants.zSomezIRArchPermszK;
+    break;
+  }
   }
 }
 
 static bool EQUAL(zoptionzIRArchPermszK)(struct zoptionzIRArchPermszK op1, struct zoptionzIRArchPermszK op2) {
-  if (op1.kind == Kind_zNonezIRArchPermszK && op2.kind == Kind_zNonezIRArchPermszK) {
+  if (op1.kind != op2.kind) {
+    return false;
+  }
+  switch (op1.kind) {
+  case Kind_zNonezIRArchPermszK: {
     return EQUAL(unit)(op1.variants.zNonezIRArchPermszK, op2.variants.zNonezIRArchPermszK);
-  } else if (op1.kind == Kind_zSomezIRArchPermszK && op2.kind == Kind_zSomezIRArchPermszK) {
+    break;
+  }
+  case Kind_zSomezIRArchPermszK: {
     return EQUAL(zArchPerms)(op1.variants.zSomezIRArchPermszK, op2.variants.zSomezIRArchPermszK);
-  } else return false;
+    break;
+  }
+  }
+  return false;
 }
 
 static void sailgen_NonezIRArchPermszK(struct zoptionzIRArchPermszK *rop, unit op) {
-  {}
+
   rop->kind = Kind_zNonezIRArchPermszK;
   rop->variants.zNonezIRArchPermszK = op;
 }
 
 static void sailgen_SomezIRArchPermszK(struct zoptionzIRArchPermszK *rop, struct zArchPerms op) {
-  {}
+
   rop->kind = Kind_zSomezIRArchPermszK;
   rop->variants.zSomezIRArchPermszK = op;
 }
-
-// struct tuple_(%struct zArchPerms, %enum zExecutionMode)
-struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 {
-  struct zArchPerms ztup0;
-  enum zExecutionMode ztup1;
-};
 
 static void COPY(ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9)(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 *rop, const struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 op) {
   rop->ztup0 = op.ztup0;
@@ -494,17 +453,6 @@ static bool EQUAL(ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9)(s
   return EQUAL(zArchPerms)(op1.ztup0, op2.ztup0) && EQUAL(zExecutionMode)(op1.ztup1, op2.ztup1);
 }
 
-// union option<(RArchPerms,EExecutionMode%)>
-enum kind_zoptionzIz8RArchPermszCEExecutionModez5z9zK { Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK, Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK };
-
-struct zoptionzIz8RArchPermszCEExecutionModez5z9zK {
-  enum kind_zoptionzIz8RArchPermszCEExecutionModez5z9zK kind;
-  union {
-    struct { unit zNonezIz8RArchPermszCEExecutionModez5z9zK; };
-    struct { struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zSomezIz8RArchPermszCEExecutionModez5z9zK; };
-  } variants;
-};
-
 static void CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *op) {
   op->kind = Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK;
 }
@@ -514,1750 +462,52 @@ static void RECREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(struct zoption
 }
 
 static void KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *op) {
-  {}
+
 }
 
 static void COPY(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *rop, struct zoptionzIz8RArchPermszCEExecutionModez5z9zK op) {
-  {};
+  ;
   rop->kind = op.kind;
-  if (op.kind == Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK) {
+  switch (op.kind) {
+  case Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK: {
     rop->variants.zNonezIz8RArchPermszCEExecutionModez5z9zK = op.variants.zNonezIz8RArchPermszCEExecutionModez5z9zK;
-  } else if (op.kind == Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK) {
+    break;
+  }
+  case Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK: {
     rop->variants.zSomezIz8RArchPermszCEExecutionModez5z9zK = op.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK;
+    break;
+  }
   }
 }
 
 static bool EQUAL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK op1, struct zoptionzIz8RArchPermszCEExecutionModez5z9zK op2) {
-  if (op1.kind == Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK && op2.kind == Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK) {
+  if (op1.kind != op2.kind) {
+    return false;
+  }
+  switch (op1.kind) {
+  case Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK: {
     return EQUAL(unit)(op1.variants.zNonezIz8RArchPermszCEExecutionModez5z9zK, op2.variants.zNonezIz8RArchPermszCEExecutionModez5z9zK);
-  } else if (op1.kind == Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK && op2.kind == Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK) {
+    break;
+  }
+  case Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK: {
     return EQUAL(ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9)(op1.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK, op2.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK);
-  } else return false;
+    break;
+  }
+  }
+  return false;
 }
 
 static void sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *rop, unit op) {
-  {}
+
   rop->kind = Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK;
   rop->variants.zNonezIz8RArchPermszCEExecutionModez5z9zK = op;
 }
 
 static void sailgen_SomezIz8RArchPermszCEExecutionModez5z9zK(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *rop, struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 op) {
-  {}
+
   rop->kind = Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK;
   rop->variants.zSomezIz8RArchPermszCEExecutionModez5z9zK = op;
 }
-
-static bool sailgen_neq_int(sail_int, sail_int);
-
-static bool sailgen_neq_int(sail_int zx, sail_int zy)
-{
-  __label__ end_function_1, end_block_exception_2;
-
-  bool zcbz30;
-  bool zgaz30;
-  zgaz30 = eq_int(zx, zy);
-  zcbz30 = not(zgaz30);
-end_function_1: ;
-  return zcbz30;
-end_block_exception_2: ;
-
-  return false;
-}
-
-static bool sailgen_neq_bits(lbits zx, lbits zy)
-{
-  __label__ end_function_4, end_block_exception_5;
-
-  bool zcbz31;
-  bool zgaz31;
-  zgaz31 = eq_bits(zx, zy);
-  zcbz31 = not(zgaz31);
-end_function_4: ;
-  return zcbz31;
-end_block_exception_5: ;
-
-  return false;
-}
-
-static void sailgen_sail_ones(lbits *rop, sail_int);
-
-lbits zghz30;
-
-static void startup_sailgen_sail_ones(void)
-{    CREATE(lbits)(&zghz30);
-}
-
-static void sailgen_sail_ones(lbits *zcbz32, sail_int zn)
-{
-  __label__ end_function_7, end_block_exception_8, end_function_414;
-
-  RECREATE(lbits)(&zghz30);
-  zeros(&zghz30, zn);
-  not_bits((*(&zcbz32)), zghz30);
-end_function_7: ;
-  goto end_function_414;
-end_block_exception_8: ;
-  goto end_function_414;
-end_function_414: ;
-}
-
-
-
-static void finish_sailgen_sail_ones(void)
-{    KILL(lbits)(&zghz30);
-}
-
-static bool sailgen_neq_anythingzItzK(fbits, fbits);
-
-static bool sailgen_neq_anythingzItzK(fbits zx, fbits zy)
-{
-  __label__ end_function_10, end_block_exception_11;
-
-  bool zcbz33;
-  bool zgaz33;
-  zgaz33 = eq_fbits(zy, zx);
-  zcbz33 = not(zgaz33);
-end_function_10: ;
-  return zcbz33;
-end_block_exception_11: ;
-
-  return false;
-}
-
-static fbits sailgen_not_bit(fbits);
-
-static fbits sailgen_not_bit(fbits zb)
-{
-  __label__ end_function_13, end_block_exception_14;
-
-  fbits zcbz34;
-  bool zgaz34;
-  zgaz34 = eq_bit(zb, UINT64_C(1));
-  if (zgaz34) {  zcbz34 = UINT64_C(0);  } else {  zcbz34 = UINT64_C(1);  }
-end_function_13: ;
-  return zcbz34;
-end_block_exception_14: ;
-
-  return UINT64_C(0);
-}
-
-static bool sailgen_not(bool);
-
-static bool sailgen_not(bool zb)
-{
-  __label__ end_function_16, end_block_exception_17;
-
-  bool zcbz35;
-  zcbz35 = not(zb);
-end_function_16: ;
-  return zcbz35;
-end_block_exception_17: ;
-
-  return false;
-}
-
-static void sailgen_zzero_extend(lbits *rop, sail_int, lbits);
-
-static void sailgen_zzero_extend(lbits *zcbz36, sail_int zm, lbits zv)
-{
-  __label__ end_function_19, end_block_exception_20, end_function_413;
-
-  zero_extend((*(&zcbz36)), zv, zm);
-end_function_19: ;
-  goto end_function_413;
-end_block_exception_20: ;
-  goto end_function_413;
-end_function_413: ;
-}
-
-static void sailgen_zzeros_implicit(lbits *rop, sail_int);
-
-static void sailgen_zzeros_implicit(lbits *zcbz37, sail_int zn)
-{
-  __label__ end_function_22, end_block_exception_23, end_function_412;
-
-  zeros((*(&zcbz37)), zn);
-end_function_22: ;
-  goto end_function_412;
-end_block_exception_23: ;
-  goto end_function_412;
-end_function_412: ;
-}
-
-static void sailgen_ones(lbits *rop, sail_int);
-
-static void sailgen_ones(lbits *zcbz38, sail_int zn)
-{
-  __label__ end_function_25, end_block_exception_26, end_function_411;
-
-  sailgen_sail_ones((*(&zcbz38)), zn);
-end_function_25: ;
-  goto end_function_411;
-end_block_exception_26: ;
-  goto end_function_411;
-end_function_411: ;
-}
-
-static uint64_t sailgen_bool_bits_forwards(bool);
-
-static bool sailgen_bool_bits_backwards(uint64_t);
-
-static bool sailgen_bool_bits_backwards_matches(uint64_t);
-
-static uint64_t sailgen_bool_bits_forwards(bool zargz3)
-{
-  __label__ case_30, case_29, finish_match_28, end_function_31, end_block_exception_32;
-
-  uint64_t zcbz39;
-  {
-    bool zp0z3;
-    zp0z3 = zargz3;
-    bool zgsz32;
-    zgsz32 = eq_bool(zp0z3, true);
-    if (!(zgsz32)) {  goto case_30;  }
-    zcbz39 = UINT64_C(0b1);
-    goto finish_match_28;
-  }
-case_30: ;
-  {
-    bool zuz30;
-    zuz30 = zargz3;
-    bool zgsz31;
-    zgsz31 = eq_bool(zuz30, false);
-    if (!(zgsz31)) {  goto case_29;  }
-    zcbz39 = UINT64_C(0b0);
-    goto finish_match_28;
-  }
-case_29: ;
-finish_match_28: ;
-end_function_31: ;
-  return zcbz39;
-end_block_exception_32: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static uint64_t sailgen_bool_bits_forwards_infallible(bool);
-
-static uint64_t sailgen_bool_bits_forwards_infallible(bool zargz3)
-{
-  __label__ case_35, case_34, finish_match_33, end_function_36, end_block_exception_37;
-
-  uint64_t zcbz310;
-  {
-    bool zp0z3;
-    zp0z3 = zargz3;
-    bool zgsz35;
-    zgsz35 = eq_bool(zp0z3, true);
-    if (!(zgsz35)) {  goto case_35;  }
-    zcbz310 = UINT64_C(0b1);
-    goto finish_match_33;
-  }
-case_35: ;
-  {
-    bool zuz31;
-    zuz31 = zargz3;
-    bool zgsz34;
-    zgsz34 = eq_bool(zuz31, false);
-    if (!(zgsz34)) {  goto case_34;  }
-    zcbz310 = UINT64_C(0b0);
-    goto finish_match_33;
-  }
-case_34: ;
-finish_match_33: ;
-end_function_36: ;
-  return zcbz310;
-end_block_exception_37: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static bool sailgen_bool_bits_backwards(uint64_t zargz3)
-{
-  __label__ case_41, case_40, finish_match_39, end_function_42, end_block_exception_43;
-
-  bool zcbz311;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz38;
-    zgsz38 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz38)) {  goto case_41;  }
-    zcbz311 = true;
-    goto finish_match_39;
-  }
-case_41: ;
-  {
-    zcbz311 = false;
-    goto finish_match_39;
-  }
-case_40: ;
-finish_match_39: ;
-end_function_42: ;
-  return zcbz311;
-end_block_exception_43: ;
-
-  return false;
-}
-
-static bool sailgen_bool_bits_backwards_infallible(uint64_t);
-
-static bool sailgen_bool_bits_backwards_infallible(uint64_t zargz3)
-{
-  __label__ case_46, case_45, finish_match_44, end_function_47, end_block_exception_48;
-
-  bool zcbz312;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz311;
-    zgsz311 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz311)) {  goto case_46;  }
-    zcbz312 = true;
-    goto finish_match_44;
-  }
-case_46: ;
-  {
-    zcbz312 = false;
-    goto finish_match_44;
-  }
-case_45: ;
-finish_match_44: ;
-end_function_47: ;
-  return zcbz312;
-end_block_exception_48: ;
-
-  return false;
-}
-
-static bool sailgen_bool_bits_backwards_matches(uint64_t zargz3)
-{
-  __label__ case_53, case_52, case_51, finish_match_50, end_function_54, end_block_exception_55;
-
-  bool zcbz313;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz315;
-    zgsz315 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz315)) {  goto case_53;  }
-    zcbz313 = true;
-    goto finish_match_50;
-  }
-case_53: ;
-  {
-    uint64_t zb__1;
-    zb__1 = zargz3;
-    bool zgsz314;
-    zgsz314 = (zb__1 == UINT64_C(0b0));
-    if (!(zgsz314)) {  goto case_52;  }
-    zcbz313 = true;
-    goto finish_match_50;
-  }
-case_52: ;
-  {
-    zcbz313 = false;
-    goto finish_match_50;
-  }
-case_51: ;
-finish_match_50: ;
-end_function_54: ;
-  return zcbz313;
-end_block_exception_55: ;
-
-  return false;
-}
-
-static void sailgen_to_bits(lbits *rop, sail_int, sail_int);
-
-sail_int zghz31;
-
-static void startup_sailgen_to_bits(void)
-{    CREATE(sail_int)(&zghz31);
-}
-
-static void sailgen_to_bits(lbits *zcbz314, sail_int zl, sail_int zn)
-{
-  __label__ end_function_57, end_block_exception_58, end_function_410;
-
-  {
-    RECREATE(sail_int)(&zghz31);
-    CONVERT_OF(sail_int, mach_int)(&zghz31, INT64_C(0));
-    get_slice_int((*(&zcbz314)), zl, zn, zghz31);
-  }
-end_function_57: ;
-  goto end_function_410;
-end_block_exception_58: ;
-  goto end_function_410;
-end_function_410: ;
-}
-
-
-
-static void finish_sailgen_to_bits(void)
-{    KILL(sail_int)(&zghz31);
-}
-
-static bool sailgen_z8operatorz0zI_uz9(lbits, lbits);
-
-static bool sailgen_z8operatorz0zK_uz9(lbits, lbits);
-
-sail_int zghz32;
-sail_int zghz33;
-
-static void startup_sailgen_z8operatorz0zI_uz9(void)
-{
-  CREATE(sail_int)(&zghz32);
-  CREATE(sail_int)(&zghz33);
-}
-
-static bool sailgen_z8operatorz0zI_uz9(lbits zx, lbits zy)
-{
-  __label__ end_function_60, end_block_exception_61;
-
-  bool zcbz315;
-  RECREATE(sail_int)(&zghz32);
-  sail_unsigned(&zghz32, zx);
-  RECREATE(sail_int)(&zghz33);
-  sail_unsigned(&zghz33, zy);
-  zcbz315 = lt(zghz32, zghz33);
-end_function_60: ;
-  return zcbz315;
-end_block_exception_61: ;
-
-  return false;
-}
-
-
-
-static void finish_sailgen_z8operatorz0zI_uz9(void)
-{
-  KILL(sail_int)(&zghz33);
-  KILL(sail_int)(&zghz32);
-}
-
-sail_int zghz34;
-sail_int zghz35;
-
-static void startup_sailgen_z8operatorz0zK_uz9(void)
-{
-  CREATE(sail_int)(&zghz34);
-  CREATE(sail_int)(&zghz35);
-}
-
-static bool sailgen_z8operatorz0zK_uz9(lbits zx, lbits zy)
-{
-  __label__ end_function_63, end_block_exception_64;
-
-  bool zcbz316;
-  RECREATE(sail_int)(&zghz34);
-  sail_unsigned(&zghz34, zx);
-  RECREATE(sail_int)(&zghz35);
-  sail_unsigned(&zghz35, zy);
-  zcbz316 = gt(zghz34, zghz35);
-end_function_63: ;
-  return zcbz316;
-end_block_exception_64: ;
-
-  return false;
-}
-
-
-
-static void finish_sailgen_z8operatorz0zK_uz9(void)
-{
-  KILL(sail_int)(&zghz35);
-  KILL(sail_int)(&zghz34);
-}
-
-static int64_t zlog2_xlen;
-static void create_letbind_0(void) {
-
-
-  int64_t zgsz316;
-  zgsz316 = INT64_C(6);
-  zlog2_xlen = zgsz316;
-let_end_65: ;
-}
-static void kill_letbind_0(void) {
-}
-
-static int64_t zlog2_xlen_bytes;
-static void create_letbind_1(void) {
-
-
-  int64_t zgsz317;
-  zgsz317 = INT64_C(3);
-  zlog2_xlen_bytes = zgsz317;
-let_end_66: ;
-}
-static void kill_letbind_1(void) {
-}
-
-static int64_t zxlen_bytes;
-static void create_letbind_2(void) {
-
-
-  int64_t zgsz318;
-  zgsz318 = INT64_C(8);
-  zxlen_bytes = zgsz318;
-let_end_67: ;
-}
-static void kill_letbind_2(void) {
-}
-
-static int64_t zxlen;
-static void create_letbind_3(void) {
-
-
-  int64_t zgsz319;
-  zgsz319 = INT64_C(64);
-  zxlen = zgsz319;
-let_end_68: ;
-}
-static void kill_letbind_3(void) {
-}
-
-static int64_t zasidlen;
-static void create_letbind_4(void) {
-
-
-  int64_t zgsz320;
-  zgsz320 = INT64_C(16);
-  zasidlen = zgsz320;
-let_end_69: ;
-}
-static void kill_letbind_4(void) {
-}
-
-static void sailgen_MAX(sail_int *rop, sail_int);
-
-sail_int zghz36;
-sail_int zghz37;
-
-static void startup_sailgen_MAX(void)
-{
-  CREATE(sail_int)(&zghz36);
-  CREATE(sail_int)(&zghz37);
-}
-
-static void sailgen_MAX(sail_int *zcbz317, sail_int zn)
-{
-  __label__ end_function_71, end_block_exception_72, end_function_409;
-
-  RECREATE(sail_int)(&zghz36);
-  pow2(&zghz36, zn);
-  {
-    RECREATE(sail_int)(&zghz37);
-    CONVERT_OF(sail_int, mach_int)(&zghz37, INT64_C(1));
-    sub_int((*(&zcbz317)), zghz36, zghz37);
-  }
-end_function_71: ;
-  goto end_function_409;
-end_block_exception_72: ;
-  goto end_function_409;
-end_function_409: ;
-}
-
-
-
-static void finish_sailgen_MAX(void)
-{
-  KILL(sail_int)(&zghz37);
-  KILL(sail_int)(&zghz36);
-}
-
-static uint64_t sailgen_execution_mode_encdec_forwards(enum zExecutionMode);
-
-static enum zExecutionMode sailgen_execution_mode_encdec_backwards(uint64_t);
-
-static bool sailgen_execution_mode_encdec_backwards_matches(uint64_t);
-
-static uint64_t sailgen_execution_mode_encdec_forwards(enum zExecutionMode zargz3)
-{
-  __label__ case_76, case_75, finish_match_74, end_function_77, end_block_exception_78;
-
-  uint64_t zcbz318;
-  {
-    if ((zIntPtrMode != zargz3)) goto case_76;
-    zcbz318 = UINT64_C(0b1);
-    goto finish_match_74;
-  }
-case_76: ;
-  {
-    /* complete */
-    zcbz318 = UINT64_C(0b0);
-    goto finish_match_74;
-  }
-case_75: ;
-finish_match_74: ;
-end_function_77: ;
-  return zcbz318;
-end_block_exception_78: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static uint64_t sailgen_execution_mode_encdec_forwards_infallible(enum zExecutionMode);
-
-static uint64_t sailgen_execution_mode_encdec_forwards_infallible(enum zExecutionMode zargz3)
-{
-  __label__ case_81, case_80, finish_match_79, end_function_82, end_block_exception_83;
-
-  uint64_t zcbz319;
-  {
-    if ((zIntPtrMode != zargz3)) goto case_81;
-    zcbz319 = UINT64_C(0b1);
-    goto finish_match_79;
-  }
-case_81: ;
-  {
-    /* complete */
-    zcbz319 = UINT64_C(0b0);
-    goto finish_match_79;
-  }
-case_80: ;
-finish_match_79: ;
-end_function_82: ;
-  return zcbz319;
-end_block_exception_83: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static enum zExecutionMode sailgen_execution_mode_encdec_backwards(uint64_t zargz3)
-{
-  __label__ case_87, case_86, finish_match_85, end_function_88, end_block_exception_89;
-
-  enum zExecutionMode zcbz320;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz329;
-    zgsz329 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz329)) {  goto case_87;  }
-    zcbz320 = zIntPtrMode;
-    goto finish_match_85;
-  }
-case_87: ;
-  {
-    zcbz320 = zCapPtrMode;
-    goto finish_match_85;
-  }
-case_86: ;
-finish_match_85: ;
-end_function_88: ;
-  return zcbz320;
-end_block_exception_89: ;
-
-  return zCapPtrMode;
-}
-
-static enum zExecutionMode sailgen_execution_mode_encdec_backwards_infallible(uint64_t);
-
-static enum zExecutionMode sailgen_execution_mode_encdec_backwards_infallible(uint64_t zargz3)
-{
-  __label__ case_92, case_91, finish_match_90, end_function_93, end_block_exception_94;
-
-  enum zExecutionMode zcbz321;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz332;
-    zgsz332 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz332)) {  goto case_92;  }
-    zcbz321 = zIntPtrMode;
-    goto finish_match_90;
-  }
-case_92: ;
-  {
-    zcbz321 = zCapPtrMode;
-    goto finish_match_90;
-  }
-case_91: ;
-finish_match_90: ;
-end_function_93: ;
-  return zcbz321;
-end_block_exception_94: ;
-
-  return zCapPtrMode;
-}
-
-static bool sailgen_execution_mode_encdec_backwards_matches(uint64_t zargz3)
-{
-  __label__ case_99, case_98, case_97, finish_match_96, end_function_100, end_block_exception_101;
-
-  bool zcbz322;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz336;
-    zgsz336 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz336)) {  goto case_99;  }
-    zcbz322 = true;
-    goto finish_match_96;
-  }
-case_99: ;
-  {
-    uint64_t zb__1;
-    zb__1 = zargz3;
-    bool zgsz335;
-    zgsz335 = (zb__1 == UINT64_C(0b0));
-    if (!(zgsz335)) {  goto case_98;  }
-    zcbz322 = true;
-    goto finish_match_96;
-  }
-case_98: ;
-  {
-    zcbz322 = false;
-    goto finish_match_96;
-  }
-case_97: ;
-finish_match_96: ;
-end_function_100: ;
-  return zcbz322;
-end_block_exception_101: ;
-
-  return false;
-}
-
-static struct zArchPerms znull_perms;
-static void create_letbind_5(void) {
-
-
-  struct zArchPerms zgsz338;
-  struct zArchPerms zgsz337;
-  zgsz337.zASR = false;
-  zgsz337.zC = false;
-  zgsz337.zEL = false;
-  zgsz337.zLM = false;
-  zgsz337.zR = false;
-  zgsz337.zSL = false;
-  zgsz337.zW = false;
-  zgsz337.zX = false;
-  zgsz338 = zgsz337;
-  znull_perms = zgsz338;
-let_end_102: ;
-}
-static void kill_letbind_5(void) {
-}
-
-static int64_t zlog2_cap_sizze;
-static void create_letbind_6(void) {
-
-
-  int64_t zgsz339;
-  zgsz339 = INT64_C(4);
-  zlog2_cap_sizze = zgsz339;
-let_end_103: ;
-}
-static void kill_letbind_6(void) {
-}
-
-static int64_t zcap_sd_perms_width;
-static void create_letbind_7(void) {
-
-
-  int64_t zgsz340;
-  zgsz340 = INT64_C(4);
-  zcap_sd_perms_width = zgsz340;
-let_end_104: ;
-}
-static void kill_letbind_7(void) {
-}
-
-static int64_t zcap_reserved_1_width;
-static void create_letbind_8(void) {
-
-
-  int64_t zgsz341;
-  zgsz341 = INT64_C(7);
-  zcap_reserved_1_width = zgsz341;
-let_end_105: ;
-}
-static void kill_letbind_8(void) {
-}
-
-static int64_t zcap_reserved_0_width;
-static void create_letbind_9(void) {
-
-
-  int64_t zgsz342;
-  zgsz342 = INT64_C(15);
-  zcap_reserved_0_width = zgsz342;
-let_end_106: ;
-}
-static void kill_letbind_9(void) {
-}
-
-static int64_t zcap_mantissa_width;
-static void create_letbind_10(void) {
-
-
-  int64_t zgsz343;
-  zgsz343 = INT64_C(14);
-  zcap_mantissa_width = zgsz343;
-let_end_107: ;
-}
-static void kill_letbind_10(void) {
-}
-
-static int64_t zcap_E_width;
-static void create_letbind_11(void) {
-
-
-  int64_t zgsz344;
-  zgsz344 = INT64_C(6);
-  zcap_E_width = zgsz344;
-let_end_108: ;
-}
-static void kill_letbind_11(void) {
-}
-
-static int64_t zcap_AP_M_width;
-static void create_letbind_12(void) {
-
-
-  int64_t zgsz345;
-  zgsz345 = INT64_C(9);
-  zcap_AP_M_width = zgsz345;
-let_end_109: ;
-}
-static void kill_letbind_12(void) {
-}
-
-static bool zcap_use_L8;
-static void create_letbind_13(void) {
-
-
-  bool zgsz346;
-  zgsz346 = false;
-  zcap_use_L8 = zgsz346;
-let_end_110: ;
-}
-static void kill_letbind_13(void) {
-}
-
-static struct zEncMetadata sailgen_Mk_EncMetadata(uint64_t);
-
-struct zEncMetadata zghz38;
-
-static void startup_sailgen_Mk_EncMetadata(void)
-{
-}
-
-static struct zEncMetadata sailgen_Mk_EncMetadata(uint64_t zv)
-{
-  __label__ end_function_112, end_block_exception_113;
-
-  struct zEncMetadata zghz38;
-  zghz38.zbits = zv;
-end_function_112: ;
-  return zghz38;
-end_block_exception_113: ;
-  struct zEncMetadata zcbz385 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz385;
-}
-
-
-
-static void finish_sailgen_Mk_EncMetadata(void)
-{
-}
-
-static uint64_t sailgen__get_EncMetadata_AP_M(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_AP_M(struct zEncMetadata zv)
-{
-  __label__ end_function_115, end_block_exception_116;
-
-  uint64_t zcbz324;
-  uint64_t zgaz310;
-  zgaz310 = zv.zbits;
-  zcbz324 = (safe_rshift(UINT64_MAX, 64 - 9) & (zgaz310 >> INT64_C(44)));
-end_function_115: ;
-  return zcbz324;
-end_block_exception_116: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_AP_M(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz39;
-lbits zghz310;
-sail_int zghz311;
-sail_int zghz312;
-lbits zghz313;
-lbits zghz314;
-
-static void startup_sailgen__update_EncMetadata_AP_M(void)
-{
-
-  CREATE(lbits)(&zghz310);
-  CREATE(sail_int)(&zghz311);
-  CREATE(sail_int)(&zghz312);
-  CREATE(lbits)(&zghz313);
-  CREATE(lbits)(&zghz314);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_AP_M(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_118, end_block_exception_119;
-
-  struct zEncMetadata zghz39;
-  uint64_t zgaz312;
-  {
-    uint64_t zgaz311;
-    zgaz311 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz310);
-      CONVERT_OF(lbits, fbits)(&zghz310, zgaz311, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz311);
-      CONVERT_OF(sail_int, mach_int)(&zghz311, INT64_C(52));
-      RECREATE(sail_int)(&zghz312);
-      CONVERT_OF(sail_int, mach_int)(&zghz312, INT64_C(44));
-      RECREATE(lbits)(&zghz313);
-      CONVERT_OF(lbits, fbits)(&zghz313, zx, UINT64_C(9) , true);
-      RECREATE(lbits)(&zghz314);
-      vector_update_subrange_lbits(&zghz314, zghz310, zghz311, zghz312, zghz313);
-      zgaz312 = CONVERT_OF(fbits, lbits)(zghz314, true);
-    }
-  }
-  zghz39 = zv;
-  zghz39.zbits = zgaz312;
-end_function_118: ;
-  return zghz39;
-end_block_exception_119: ;
-  struct zEncMetadata zcbz386 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz386;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_AP_M(void)
-{
-  KILL(lbits)(&zghz314);
-  KILL(lbits)(&zghz313);
-  KILL(sail_int)(&zghz312);
-  KILL(sail_int)(&zghz311);
-  KILL(lbits)(&zghz310);
-}
-
-static uint64_t sailgen__get_EncMetadata_BE(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_BE(struct zEncMetadata zv)
-{
-  __label__ end_function_121, end_block_exception_122;
-
-  uint64_t zcbz326;
-  uint64_t zgaz313;
-  zgaz313 = zv.zbits;
-  zcbz326 = (safe_rshift(UINT64_MAX, 64 - 3) & (zgaz313 >> INT64_C(0)));
-end_function_121: ;
-  return zcbz326;
-end_block_exception_122: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_BE(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz315;
-lbits zghz316;
-sail_int zghz317;
-sail_int zghz318;
-lbits zghz319;
-lbits zghz320;
-
-static void startup_sailgen__update_EncMetadata_BE(void)
-{
-
-  CREATE(lbits)(&zghz316);
-  CREATE(sail_int)(&zghz317);
-  CREATE(sail_int)(&zghz318);
-  CREATE(lbits)(&zghz319);
-  CREATE(lbits)(&zghz320);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_BE(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_124, end_block_exception_125;
-
-  struct zEncMetadata zghz315;
-  uint64_t zgaz315;
-  {
-    uint64_t zgaz314;
-    zgaz314 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz316);
-      CONVERT_OF(lbits, fbits)(&zghz316, zgaz314, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz317);
-      CONVERT_OF(sail_int, mach_int)(&zghz317, INT64_C(2));
-      RECREATE(sail_int)(&zghz318);
-      CONVERT_OF(sail_int, mach_int)(&zghz318, INT64_C(0));
-      RECREATE(lbits)(&zghz319);
-      CONVERT_OF(lbits, fbits)(&zghz319, zx, UINT64_C(3) , true);
-      RECREATE(lbits)(&zghz320);
-      vector_update_subrange_lbits(&zghz320, zghz316, zghz317, zghz318, zghz319);
-      zgaz315 = CONVERT_OF(fbits, lbits)(zghz320, true);
-    }
-  }
-  zghz315 = zv;
-  zghz315.zbits = zgaz315;
-end_function_124: ;
-  return zghz315;
-end_block_exception_125: ;
-  struct zEncMetadata zcbz387 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz387;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_BE(void)
-{
-  KILL(lbits)(&zghz320);
-  KILL(lbits)(&zghz319);
-  KILL(sail_int)(&zghz318);
-  KILL(sail_int)(&zghz317);
-  KILL(lbits)(&zghz316);
-}
-
-static uint64_t sailgen__get_EncMetadata_Bm(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_Bm(struct zEncMetadata zv)
-{
-  __label__ end_function_127, end_block_exception_128;
-
-  uint64_t zcbz328;
-  uint64_t zgaz316;
-  zgaz316 = zv.zbits;
-  zcbz328 = (safe_rshift(UINT64_MAX, 64 - 11) & (zgaz316 >> INT64_C(3)));
-end_function_127: ;
-  return zcbz328;
-end_block_exception_128: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_Bm(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz321;
-lbits zghz322;
-sail_int zghz323;
-sail_int zghz324;
-lbits zghz325;
-lbits zghz326;
-
-static void startup_sailgen__update_EncMetadata_Bm(void)
-{
-
-  CREATE(lbits)(&zghz322);
-  CREATE(sail_int)(&zghz323);
-  CREATE(sail_int)(&zghz324);
-  CREATE(lbits)(&zghz325);
-  CREATE(lbits)(&zghz326);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_Bm(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_130, end_block_exception_131;
-
-  struct zEncMetadata zghz321;
-  uint64_t zgaz318;
-  {
-    uint64_t zgaz317;
-    zgaz317 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz322);
-      CONVERT_OF(lbits, fbits)(&zghz322, zgaz317, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz323);
-      CONVERT_OF(sail_int, mach_int)(&zghz323, INT64_C(13));
-      RECREATE(sail_int)(&zghz324);
-      CONVERT_OF(sail_int, mach_int)(&zghz324, INT64_C(3));
-      RECREATE(lbits)(&zghz325);
-      CONVERT_OF(lbits, fbits)(&zghz325, zx, UINT64_C(11) , true);
-      RECREATE(lbits)(&zghz326);
-      vector_update_subrange_lbits(&zghz326, zghz322, zghz323, zghz324, zghz325);
-      zgaz318 = CONVERT_OF(fbits, lbits)(zghz326, true);
-    }
-  }
-  zghz321 = zv;
-  zghz321.zbits = zgaz318;
-end_function_130: ;
-  return zghz321;
-end_block_exception_131: ;
-  struct zEncMetadata zcbz388 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz388;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_Bm(void)
-{
-  KILL(lbits)(&zghz326);
-  KILL(lbits)(&zghz325);
-  KILL(sail_int)(&zghz324);
-  KILL(sail_int)(&zghz323);
-  KILL(lbits)(&zghz322);
-}
-
-static uint64_t sailgen__get_EncMetadata_CL(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_CL(struct zEncMetadata zv)
-{
-  __label__ end_function_133, end_block_exception_134;
-
-  uint64_t zcbz330;
-  uint64_t zgaz319;
-  zgaz319 = zv.zbits;
-  zcbz330 = (safe_rshift(UINT64_MAX, 64 - 1) & (zgaz319 >> INT64_C(43)));
-end_function_133: ;
-  return zcbz330;
-end_block_exception_134: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_CL(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz327;
-lbits zghz328;
-sail_int zghz329;
-sail_int zghz330;
-lbits zghz331;
-lbits zghz332;
-
-static void startup_sailgen__update_EncMetadata_CL(void)
-{
-
-  CREATE(lbits)(&zghz328);
-  CREATE(sail_int)(&zghz329);
-  CREATE(sail_int)(&zghz330);
-  CREATE(lbits)(&zghz331);
-  CREATE(lbits)(&zghz332);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_CL(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_136, end_block_exception_137;
-
-  struct zEncMetadata zghz327;
-  uint64_t zgaz321;
-  {
-    uint64_t zgaz320;
-    zgaz320 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz328);
-      CONVERT_OF(lbits, fbits)(&zghz328, zgaz320, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz329);
-      CONVERT_OF(sail_int, mach_int)(&zghz329, INT64_C(43));
-      RECREATE(sail_int)(&zghz330);
-      CONVERT_OF(sail_int, mach_int)(&zghz330, INT64_C(43));
-      RECREATE(lbits)(&zghz331);
-      CONVERT_OF(lbits, fbits)(&zghz331, zx, UINT64_C(1) , true);
-      RECREATE(lbits)(&zghz332);
-      vector_update_subrange_lbits(&zghz332, zghz328, zghz329, zghz330, zghz331);
-      zgaz321 = CONVERT_OF(fbits, lbits)(zghz332, true);
-    }
-  }
-  zghz327 = zv;
-  zghz327.zbits = zgaz321;
-end_function_136: ;
-  return zghz327;
-end_block_exception_137: ;
-  struct zEncMetadata zcbz389 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz389;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_CL(void)
-{
-  KILL(lbits)(&zghz332);
-  KILL(lbits)(&zghz331);
-  KILL(sail_int)(&zghz330);
-  KILL(sail_int)(&zghz329);
-  KILL(lbits)(&zghz328);
-}
-
-static uint64_t sailgen__get_EncMetadata_CT(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_CT(struct zEncMetadata zv)
-{
-  __label__ end_function_139, end_block_exception_140;
-
-  uint64_t zcbz332;
-  uint64_t zgaz322;
-  zgaz322 = zv.zbits;
-  zcbz332 = (safe_rshift(UINT64_MAX, 64 - 1) & (zgaz322 >> INT64_C(27)));
-end_function_139: ;
-  return zcbz332;
-end_block_exception_140: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_CT(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz333;
-lbits zghz334;
-sail_int zghz335;
-sail_int zghz336;
-lbits zghz337;
-lbits zghz338;
-
-static void startup_sailgen__update_EncMetadata_CT(void)
-{
-
-  CREATE(lbits)(&zghz334);
-  CREATE(sail_int)(&zghz335);
-  CREATE(sail_int)(&zghz336);
-  CREATE(lbits)(&zghz337);
-  CREATE(lbits)(&zghz338);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_CT(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_142, end_block_exception_143;
-
-  struct zEncMetadata zghz333;
-  uint64_t zgaz324;
-  {
-    uint64_t zgaz323;
-    zgaz323 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz334);
-      CONVERT_OF(lbits, fbits)(&zghz334, zgaz323, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz335);
-      CONVERT_OF(sail_int, mach_int)(&zghz335, INT64_C(27));
-      RECREATE(sail_int)(&zghz336);
-      CONVERT_OF(sail_int, mach_int)(&zghz336, INT64_C(27));
-      RECREATE(lbits)(&zghz337);
-      CONVERT_OF(lbits, fbits)(&zghz337, zx, UINT64_C(1) , true);
-      RECREATE(lbits)(&zghz338);
-      vector_update_subrange_lbits(&zghz338, zghz334, zghz335, zghz336, zghz337);
-      zgaz324 = CONVERT_OF(fbits, lbits)(zghz338, true);
-    }
-  }
-  zghz333 = zv;
-  zghz333.zbits = zgaz324;
-end_function_142: ;
-  return zghz333;
-end_block_exception_143: ;
-  struct zEncMetadata zcbz390 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz390;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_CT(void)
-{
-  KILL(lbits)(&zghz338);
-  KILL(lbits)(&zghz337);
-  KILL(sail_int)(&zghz336);
-  KILL(sail_int)(&zghz335);
-  KILL(lbits)(&zghz334);
-}
-
-static uint64_t sailgen__get_EncMetadata_EF(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_EF(struct zEncMetadata zv)
-{
-  __label__ end_function_145, end_block_exception_146;
-
-  uint64_t zcbz334;
-  uint64_t zgaz325;
-  zgaz325 = zv.zbits;
-  zcbz334 = (safe_rshift(UINT64_MAX, 64 - 1) & (zgaz325 >> INT64_C(26)));
-end_function_145: ;
-  return zcbz334;
-end_block_exception_146: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_EF(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz339;
-lbits zghz340;
-sail_int zghz341;
-sail_int zghz342;
-lbits zghz343;
-lbits zghz344;
-
-static void startup_sailgen__update_EncMetadata_EF(void)
-{
-
-  CREATE(lbits)(&zghz340);
-  CREATE(sail_int)(&zghz341);
-  CREATE(sail_int)(&zghz342);
-  CREATE(lbits)(&zghz343);
-  CREATE(lbits)(&zghz344);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_EF(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_148, end_block_exception_149;
-
-  struct zEncMetadata zghz339;
-  uint64_t zgaz327;
-  {
-    uint64_t zgaz326;
-    zgaz326 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz340);
-      CONVERT_OF(lbits, fbits)(&zghz340, zgaz326, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz341);
-      CONVERT_OF(sail_int, mach_int)(&zghz341, INT64_C(26));
-      RECREATE(sail_int)(&zghz342);
-      CONVERT_OF(sail_int, mach_int)(&zghz342, INT64_C(26));
-      RECREATE(lbits)(&zghz343);
-      CONVERT_OF(lbits, fbits)(&zghz343, zx, UINT64_C(1) , true);
-      RECREATE(lbits)(&zghz344);
-      vector_update_subrange_lbits(&zghz344, zghz340, zghz341, zghz342, zghz343);
-      zgaz327 = CONVERT_OF(fbits, lbits)(zghz344, true);
-    }
-  }
-  zghz339 = zv;
-  zghz339.zbits = zgaz327;
-end_function_148: ;
-  return zghz339;
-end_block_exception_149: ;
-  struct zEncMetadata zcbz391 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz391;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_EF(void)
-{
-  KILL(lbits)(&zghz344);
-  KILL(lbits)(&zghz343);
-  KILL(sail_int)(&zghz342);
-  KILL(sail_int)(&zghz341);
-  KILL(lbits)(&zghz340);
-}
-
-static uint64_t sailgen__get_EncMetadata_SDP(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_SDP(struct zEncMetadata zv)
-{
-  __label__ end_function_151, end_block_exception_152;
-
-  uint64_t zcbz336;
-  uint64_t zgaz328;
-  zgaz328 = zv.zbits;
-  zcbz336 = (safe_rshift(UINT64_MAX, 64 - 4) & (zgaz328 >> INT64_C(53)));
-end_function_151: ;
-  return zcbz336;
-end_block_exception_152: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_SDP(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz345;
-lbits zghz346;
-sail_int zghz347;
-sail_int zghz348;
-lbits zghz349;
-lbits zghz350;
-
-static void startup_sailgen__update_EncMetadata_SDP(void)
-{
-
-  CREATE(lbits)(&zghz346);
-  CREATE(sail_int)(&zghz347);
-  CREATE(sail_int)(&zghz348);
-  CREATE(lbits)(&zghz349);
-  CREATE(lbits)(&zghz350);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_SDP(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_154, end_block_exception_155;
-
-  struct zEncMetadata zghz345;
-  uint64_t zgaz330;
-  {
-    uint64_t zgaz329;
-    zgaz329 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz346);
-      CONVERT_OF(lbits, fbits)(&zghz346, zgaz329, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz347);
-      CONVERT_OF(sail_int, mach_int)(&zghz347, INT64_C(56));
-      RECREATE(sail_int)(&zghz348);
-      CONVERT_OF(sail_int, mach_int)(&zghz348, INT64_C(53));
-      RECREATE(lbits)(&zghz349);
-      CONVERT_OF(lbits, fbits)(&zghz349, zx, UINT64_C(4) , true);
-      RECREATE(lbits)(&zghz350);
-      vector_update_subrange_lbits(&zghz350, zghz346, zghz347, zghz348, zghz349);
-      zgaz330 = CONVERT_OF(fbits, lbits)(zghz350, true);
-    }
-  }
-  zghz345 = zv;
-  zghz345.zbits = zgaz330;
-end_function_154: ;
-  return zghz345;
-end_block_exception_155: ;
-  struct zEncMetadata zcbz392 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz392;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_SDP(void)
-{
-  KILL(lbits)(&zghz350);
-  KILL(lbits)(&zghz349);
-  KILL(sail_int)(&zghz348);
-  KILL(sail_int)(&zghz347);
-  KILL(lbits)(&zghz346);
-}
-
-static uint64_t sailgen__get_EncMetadata_TE(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_TE(struct zEncMetadata zv)
-{
-  __label__ end_function_157, end_block_exception_158;
-
-  uint64_t zcbz338;
-  uint64_t zgaz331;
-  zgaz331 = zv.zbits;
-  zcbz338 = (safe_rshift(UINT64_MAX, 64 - 3) & (zgaz331 >> INT64_C(14)));
-end_function_157: ;
-  return zcbz338;
-end_block_exception_158: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_TE(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz351;
-lbits zghz352;
-sail_int zghz353;
-sail_int zghz354;
-lbits zghz355;
-lbits zghz356;
-
-static void startup_sailgen__update_EncMetadata_TE(void)
-{
-
-  CREATE(lbits)(&zghz352);
-  CREATE(sail_int)(&zghz353);
-  CREATE(sail_int)(&zghz354);
-  CREATE(lbits)(&zghz355);
-  CREATE(lbits)(&zghz356);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_TE(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_160, end_block_exception_161;
-
-  struct zEncMetadata zghz351;
-  uint64_t zgaz333;
-  {
-    uint64_t zgaz332;
-    zgaz332 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz352);
-      CONVERT_OF(lbits, fbits)(&zghz352, zgaz332, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz353);
-      CONVERT_OF(sail_int, mach_int)(&zghz353, INT64_C(16));
-      RECREATE(sail_int)(&zghz354);
-      CONVERT_OF(sail_int, mach_int)(&zghz354, INT64_C(14));
-      RECREATE(lbits)(&zghz355);
-      CONVERT_OF(lbits, fbits)(&zghz355, zx, UINT64_C(3) , true);
-      RECREATE(lbits)(&zghz356);
-      vector_update_subrange_lbits(&zghz356, zghz352, zghz353, zghz354, zghz355);
-      zgaz333 = CONVERT_OF(fbits, lbits)(zghz356, true);
-    }
-  }
-  zghz351 = zv;
-  zghz351.zbits = zgaz333;
-end_function_160: ;
-  return zghz351;
-end_block_exception_161: ;
-  struct zEncMetadata zcbz393 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz393;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_TE(void)
-{
-  KILL(lbits)(&zghz356);
-  KILL(lbits)(&zghz355);
-  KILL(sail_int)(&zghz354);
-  KILL(sail_int)(&zghz353);
-  KILL(lbits)(&zghz352);
-}
-
-static uint64_t sailgen__get_EncMetadata_Tm(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_Tm(struct zEncMetadata zv)
-{
-  __label__ end_function_163, end_block_exception_164;
-
-  uint64_t zcbz340;
-  uint64_t zgaz334;
-  zgaz334 = zv.zbits;
-  zcbz340 = (safe_rshift(UINT64_MAX, 64 - 9) & (zgaz334 >> INT64_C(17)));
-end_function_163: ;
-  return zcbz340;
-end_block_exception_164: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_Tm(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz357;
-lbits zghz358;
-sail_int zghz359;
-sail_int zghz360;
-lbits zghz361;
-lbits zghz362;
-
-static void startup_sailgen__update_EncMetadata_Tm(void)
-{
-
-  CREATE(lbits)(&zghz358);
-  CREATE(sail_int)(&zghz359);
-  CREATE(sail_int)(&zghz360);
-  CREATE(lbits)(&zghz361);
-  CREATE(lbits)(&zghz362);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_Tm(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_166, end_block_exception_167;
-
-  struct zEncMetadata zghz357;
-  uint64_t zgaz336;
-  {
-    uint64_t zgaz335;
-    zgaz335 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz358);
-      CONVERT_OF(lbits, fbits)(&zghz358, zgaz335, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz359);
-      CONVERT_OF(sail_int, mach_int)(&zghz359, INT64_C(25));
-      RECREATE(sail_int)(&zghz360);
-      CONVERT_OF(sail_int, mach_int)(&zghz360, INT64_C(17));
-      RECREATE(lbits)(&zghz361);
-      CONVERT_OF(lbits, fbits)(&zghz361, zx, UINT64_C(9) , true);
-      RECREATE(lbits)(&zghz362);
-      vector_update_subrange_lbits(&zghz362, zghz358, zghz359, zghz360, zghz361);
-      zgaz336 = CONVERT_OF(fbits, lbits)(zghz362, true);
-    }
-  }
-  zghz357 = zv;
-  zghz357.zbits = zgaz336;
-end_function_166: ;
-  return zghz357;
-end_block_exception_167: ;
-  struct zEncMetadata zcbz394 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz394;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_Tm(void)
-{
-  KILL(lbits)(&zghz362);
-  KILL(lbits)(&zghz361);
-  KILL(sail_int)(&zghz360);
-  KILL(sail_int)(&zghz359);
-  KILL(lbits)(&zghz358);
-}
-
-static uint64_t sailgen__get_EncMetadata_reserved_0(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_reserved_0(struct zEncMetadata zv)
-{
-  __label__ end_function_169, end_block_exception_170;
-
-  uint64_t zcbz342;
-  uint64_t zgaz337;
-  zgaz337 = zv.zbits;
-  zcbz342 = (safe_rshift(UINT64_MAX, 64 - 15) & (zgaz337 >> INT64_C(28)));
-end_function_169: ;
-  return zcbz342;
-end_block_exception_170: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_reserved_0(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz363;
-lbits zghz364;
-sail_int zghz365;
-sail_int zghz366;
-lbits zghz367;
-lbits zghz368;
-
-static void startup_sailgen__update_EncMetadata_reserved_0(void)
-{
-
-  CREATE(lbits)(&zghz364);
-  CREATE(sail_int)(&zghz365);
-  CREATE(sail_int)(&zghz366);
-  CREATE(lbits)(&zghz367);
-  CREATE(lbits)(&zghz368);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_reserved_0(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_172, end_block_exception_173;
-
-  struct zEncMetadata zghz363;
-  uint64_t zgaz339;
-  {
-    uint64_t zgaz338;
-    zgaz338 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz364);
-      CONVERT_OF(lbits, fbits)(&zghz364, zgaz338, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz365);
-      CONVERT_OF(sail_int, mach_int)(&zghz365, INT64_C(42));
-      RECREATE(sail_int)(&zghz366);
-      CONVERT_OF(sail_int, mach_int)(&zghz366, INT64_C(28));
-      RECREATE(lbits)(&zghz367);
-      CONVERT_OF(lbits, fbits)(&zghz367, zx, UINT64_C(15) , true);
-      RECREATE(lbits)(&zghz368);
-      vector_update_subrange_lbits(&zghz368, zghz364, zghz365, zghz366, zghz367);
-      zgaz339 = CONVERT_OF(fbits, lbits)(zghz368, true);
-    }
-  }
-  zghz363 = zv;
-  zghz363.zbits = zgaz339;
-end_function_172: ;
-  return zghz363;
-end_block_exception_173: ;
-  struct zEncMetadata zcbz395 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz395;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_reserved_0(void)
-{
-  KILL(lbits)(&zghz368);
-  KILL(lbits)(&zghz367);
-  KILL(sail_int)(&zghz366);
-  KILL(sail_int)(&zghz365);
-  KILL(lbits)(&zghz364);
-}
-
-static uint64_t sailgen__get_EncMetadata_reserved_1(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_reserved_1(struct zEncMetadata zv)
-{
-  __label__ end_function_175, end_block_exception_176;
-
-  uint64_t zcbz344;
-  uint64_t zgaz340;
-  zgaz340 = zv.zbits;
-  zcbz344 = (safe_rshift(UINT64_MAX, 64 - 7) & (zgaz340 >> INT64_C(57)));
-end_function_175: ;
-  return zcbz344;
-end_block_exception_176: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_reserved_1(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz369;
-lbits zghz370;
-sail_int zghz371;
-sail_int zghz372;
-lbits zghz373;
-lbits zghz374;
-
-static void startup_sailgen__update_EncMetadata_reserved_1(void)
-{
-
-  CREATE(lbits)(&zghz370);
-  CREATE(sail_int)(&zghz371);
-  CREATE(sail_int)(&zghz372);
-  CREATE(lbits)(&zghz373);
-  CREATE(lbits)(&zghz374);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_reserved_1(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_178, end_block_exception_179;
-
-  struct zEncMetadata zghz369;
-  uint64_t zgaz342;
-  {
-    uint64_t zgaz341;
-    zgaz341 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz370);
-      CONVERT_OF(lbits, fbits)(&zghz370, zgaz341, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz371);
-      CONVERT_OF(sail_int, mach_int)(&zghz371, INT64_C(63));
-      RECREATE(sail_int)(&zghz372);
-      CONVERT_OF(sail_int, mach_int)(&zghz372, INT64_C(57));
-      RECREATE(lbits)(&zghz373);
-      CONVERT_OF(lbits, fbits)(&zghz373, zx, UINT64_C(7) , true);
-      RECREATE(lbits)(&zghz374);
-      vector_update_subrange_lbits(&zghz374, zghz370, zghz371, zghz372, zghz373);
-      zgaz342 = CONVERT_OF(fbits, lbits)(zghz374, true);
-    }
-  }
-  zghz369 = zv;
-  zghz369.zbits = zgaz342;
-end_function_178: ;
-  return zghz369;
-end_block_exception_179: ;
-  struct zEncMetadata zcbz396 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz396;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_reserved_1(void)
-{
-  KILL(lbits)(&zghz374);
-  KILL(lbits)(&zghz373);
-  KILL(sail_int)(&zghz372);
-  KILL(sail_int)(&zghz371);
-  KILL(lbits)(&zghz370);
-}
-
-static struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_ap_m_encdec_forwards(uint64_t);
-
-static uint64_t sailgen_ap_m_encdec_backwards(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9);
-
-static bool sailgen_ap_m_encdec_forwards_matches(uint64_t);
-
-struct zArchPerms zghz375;
-
-static void startup_sailgen_ap_m_encdec_forwards(void)
-{
-}
-
-// struct tuple_(%enum zExecutionMode, %bool, %bool, %bool, %bool, %bool, %bool, %bool, %bool)
-struct ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolz9 {
-  enum zExecutionMode ztup0;
-  bool ztup1;
-  bool ztup2;
-  bool ztup3;
-  bool ztup4;
-  bool ztup5;
-  bool ztup6;
-  bool ztup7;
-  bool ztup8;
-};
 
 static void COPY(ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolz9)(struct ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolz9 *rop, const struct ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolz9 op) {
   rop->ztup0 = op.ztup0;
@@ -2275,2906 +525,15 @@ static bool EQUAL(ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5bool
   return EQUAL(zExecutionMode)(op1.ztup0, op2.ztup0) && EQUAL(bool)(op1.ztup1, op2.ztup1) && EQUAL(bool)(op1.ztup2, op2.ztup2) && EQUAL(bool)(op1.ztup3, op2.ztup3) && EQUAL(bool)(op1.ztup4, op2.ztup4) && EQUAL(bool)(op1.ztup5, op2.ztup5) && EQUAL(bool)(op1.ztup6, op2.ztup6) && EQUAL(bool)(op1.ztup7, op2.ztup7) && EQUAL(bool)(op1.ztup8, op2.ztup8);
 }
 
-static struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_ap_m_encdec_forwards(uint64_t zargz3)
-{
-  __label__ case_188, finish_match_187, end_function_189, end_block_exception_190;
-
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zcbz346;
-  uint64_t zhead_expz3;
-  zhead_expz3 = zargz3;
-  struct zoptionzIz8RArchPermszCEExecutionModez5z9zK zgaz372;
-  CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz372);
-  {
-    __label__ case_183, case_182, finish_match_181;
-
-    {
-      __label__ case_186, case_185, finish_match_184;
-
-      uint64_t zv__0;
-      zv__0 = zhead_expz3;
-      uint64_t zmapping0z3;
-      zmapping0z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(8)));
-      uint64_t zmapping8z3;
-      zmapping8z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(0)));
-      uint64_t zmapping7z3;
-      zmapping7z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(1)));
-      uint64_t zmapping6z3;
-      zmapping6z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(2)));
-      uint64_t zmapping5z3;
-      zmapping5z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(3)));
-      uint64_t zmapping4z3;
-      zmapping4z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(4)));
-      uint64_t zmapping3z3;
-      zmapping3z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(5)));
-      uint64_t zmapping2z3;
-      zmapping2z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(6)));
-      uint64_t zmapping1z3;
-      zmapping1z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(7)));
-      uint64_t zmapping0z3shadowz30;
-      zmapping0z3shadowz30 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(8)));
-      bool zgaz371;
-      zgaz371 = sailgen_execution_mode_encdec_backwards_matches(zmapping0z3shadowz30);
-      bool zgsz368;
-      if (zgaz371) {
-        bool zgaz370;
-        zgaz370 = sailgen_bool_bits_backwards_matches(zmapping1z3);
-        bool zgsz367;
-        if (zgaz370) {
-          bool zgaz369;
-          zgaz369 = sailgen_bool_bits_backwards_matches(zmapping2z3);
-          bool zgsz366;
-          if (zgaz369) {
-            bool zgaz368;
-            zgaz368 = sailgen_bool_bits_backwards_matches(zmapping3z3);
-            bool zgsz365;
-            if (zgaz368) {
-              bool zgaz367;
-              zgaz367 = sailgen_bool_bits_backwards_matches(zmapping4z3);
-              bool zgsz364;
-              if (zgaz367) {
-                bool zgaz366;
-                zgaz366 = sailgen_bool_bits_backwards_matches(zmapping5z3);
-                bool zgsz363;
-                if (zgaz366) {
-                  bool zgaz365;
-                  zgaz365 = sailgen_bool_bits_backwards_matches(zmapping6z3);
-                  bool zgsz362;
-                  if (zgaz365) {
-                    bool zgaz364;
-                    zgaz364 = sailgen_bool_bits_backwards_matches(zmapping7z3);
-                    bool zgsz361;
-                    if (zgaz364) {  zgsz361 = sailgen_bool_bits_backwards_matches(zmapping8z3);  } else {
-                      zgsz361 = false;
-                    }
-                    zgsz362 = zgsz361;
-                  } else {  zgsz362 = false;  }
-                  zgsz363 = zgsz362;
-                } else {  zgsz363 = false;  }
-                zgsz364 = zgsz363;
-              } else {  zgsz364 = false;  }
-              zgsz365 = zgsz364;
-            } else {  zgsz365 = false;  }
-            zgsz366 = zgsz365;
-          } else {  zgsz366 = false;  }
-          zgsz367 = zgsz366;
-        } else {  zgsz367 = false;  }
-        zgsz368 = zgsz367;
-      } else {  zgsz368 = false;  }
-      bool zgsz387;
-      zgsz387 = zgsz368;
-      if (!(zgsz387)) {  goto case_183;  }
-      uint64_t zmapping0z3shadowz31;
-      zmapping0z3shadowz31 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(8)));
-      uint64_t zmapping8z3shadowz32;
-      zmapping8z3shadowz32 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(0)));
-      uint64_t zmapping7z3shadowz33;
-      zmapping7z3shadowz33 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(1)));
-      uint64_t zmapping6z3shadowz34;
-      zmapping6z3shadowz34 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(2)));
-      uint64_t zmapping5z3shadowz35;
-      zmapping5z3shadowz35 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(3)));
-      uint64_t zmapping4z3shadowz36;
-      zmapping4z3shadowz36 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(4)));
-      uint64_t zmapping3z3shadowz37;
-      zmapping3z3shadowz37 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(5)));
-      uint64_t zmapping2z3shadowz38;
-      zmapping2z3shadowz38 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(6)));
-      uint64_t zmapping1z3shadowz39;
-      zmapping1z3shadowz39 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(7)));
-      uint64_t zmapping0z3shadowz310;
-      zmapping0z3shadowz310 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(8)));
-      struct ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolz9 zgaz352;
-      {
-        enum zExecutionMode zgaz343;
-        zgaz343 = sailgen_execution_mode_encdec_backwards_infallible(zmapping0z3shadowz310);
-        bool zgaz344;
-        zgaz344 = sailgen_bool_bits_backwards_infallible(zmapping1z3shadowz39);
-        bool zgaz345;
-        zgaz345 = sailgen_bool_bits_backwards_infallible(zmapping2z3shadowz38);
-        bool zgaz346;
-        zgaz346 = sailgen_bool_bits_backwards_infallible(zmapping3z3shadowz37);
-        bool zgaz347;
-        zgaz347 = sailgen_bool_bits_backwards_infallible(zmapping4z3shadowz36);
-        bool zgaz348;
-        zgaz348 = sailgen_bool_bits_backwards_infallible(zmapping5z3shadowz35);
-        bool zgaz349;
-        zgaz349 = sailgen_bool_bits_backwards_infallible(zmapping6z3shadowz34);
-        bool zgaz350;
-        zgaz350 = sailgen_bool_bits_backwards_infallible(zmapping7z3shadowz33);
-        bool zgaz351;
-        zgaz351 = sailgen_bool_bits_backwards_infallible(zmapping8z3shadowz32);
-        zgaz352.ztup0 = zgaz343;
-        zgaz352.ztup1 = zgaz344;
-        zgaz352.ztup2 = zgaz345;
-        zgaz352.ztup3 = zgaz346;
-        zgaz352.ztup4 = zgaz347;
-        zgaz352.ztup5 = zgaz348;
-        zgaz352.ztup6 = zgaz349;
-        zgaz352.ztup7 = zgaz350;
-        zgaz352.ztup8 = zgaz351;
-      }
-      struct zoptionzIz8RArchPermszCEExecutionModez5z9zK zgsz370;
-      CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgsz370);
-      {
-        enum zExecutionMode zM;
-        zM = zgaz352.ztup0;
-        bool zSL;
-        zSL = zgaz352.ztup1;
-        bool zEL;
-        zEL = zgaz352.ztup2;
-        bool zLM;
-        zLM = zgaz352.ztup3;
-        bool zASR;
-        zASR = zgaz352.ztup4;
-        bool zX;
-        zX = zgaz352.ztup5;
-        bool zR;
-        zR = zgaz352.ztup6;
-        bool zW;
-        zW = zgaz352.ztup7;
-        bool zC;
-        zC = zgaz352.ztup8;
-        bool zgaz363;
-        {
-          bool zgaz353;
-          zgaz353 = sailgen_not(zASR);
-          bool zgsz372;
-          if (zgaz353) {  zgsz372 = true;  } else {  zgsz372 = zX;  }
-          zgaz363 = zgsz372;
-        }
-        bool zgsz383;
-        if (zgaz363) {
-          bool zgaz362;
-          {
-            bool zgaz354;
-            zgaz354 = sailgen_not(zC);
-            bool zgsz374;
-            if (zgaz354) {  zgsz374 = true;  } else {
-              bool zgsz373;
-              if (zR) {  zgsz373 = true;  } else {  zgsz373 = zW;  }
-              zgsz374 = zgsz373;
-            }
-            zgaz362 = zgsz374;
-          }
-          bool zgsz382;
-          if (zgaz362) {
-            bool zgaz361;
-            {
-              bool zgaz356;
-              {
-                enum zExecutionMode zgaz355;
-                zgaz355 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-                zgaz356 = eq_zExecutionMode(zM, zgaz355);
-              }
-              bool zgsz375;
-              if (zgaz356) {  zgsz375 = true;  } else {  zgsz375 = zX;  }
-              zgaz361 = zgsz375;
-            }
-            bool zgsz381;
-            if (zgaz361) {
-              bool zgaz360;
-              {
-                bool zgaz357;
-                zgaz357 = sailgen_not(zSL);
-                bool zgsz376;
-                if (zgaz357) {  zgsz376 = true;  } else {  zgsz376 = zC;  }
-                zgaz360 = zgsz376;
-              }
-              bool zgsz380;
-              if (zgaz360) {
-                bool zgaz359;
-                {
-                  bool zgaz358;
-                  {    if (zEL) {  zgaz358 = true;  } else {  zgaz358 = zLM;  }
-                  }
-                  zgaz359 = sailgen_not(zgaz358);
-                }
-                bool zgsz379;
-                if (zgaz359) {  zgsz379 = true;  } else {
-                  bool zgsz378;
-                  if (zC) {  zgsz378 = zR;  } else {  zgsz378 = false;  }
-                  zgsz379 = zgsz378;
-                }
-                zgsz380 = zgsz379;
-              } else {  zgsz380 = false;  }
-              zgsz381 = zgsz380;
-            } else {  zgsz381 = false;  }
-            zgsz382 = zgsz381;
-          } else {  zgsz382 = false;  }
-          zgsz383 = zgsz382;
-        } else {  zgsz383 = false;  }
-        bool zgsz386;
-        zgsz386 = zgsz383;
-        if (!(zgsz386)) {  goto case_186;  }
-        struct zArchPerms zghz375;
-        zghz375.zASR = zASR;
-        zghz375.zC = zC;
-        zghz375.zEL = zEL;
-        zghz375.zLM = zLM;
-        zghz375.zR = zR;
-        zghz375.zSL = zSL;
-        zghz375.zW = zW;
-        zghz375.zX = zX;
-        struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz385;
-        zgsz385.ztup0 = zghz375;
-        zgsz385.ztup1 = zM;
-        sailgen_SomezIz8RArchPermszCEExecutionModez5z9zK(&zgsz370, zgsz385);
-        goto finish_match_184;
-      }
-    case_186: ;
-      {
-        sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK(&zgsz370, UNIT);
-        goto finish_match_184;
-      }
-    case_185: ;
-    finish_match_184: ;
-      COPY(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz372, zgsz370);
-      KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgsz370);
-      goto finish_match_181;
-    }
-  case_183: ;
-    {
-      sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK(&zgaz372, UNIT);
-      goto finish_match_181;
-    }
-  case_182: ;
-  finish_match_181: ;
-  }
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz388;
-  {
-    if (zgaz372.kind != Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK) goto case_188;
-    zgsz388 = zgaz372.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK;
-    goto finish_match_187;
-  }
-case_188: ;
-  sail_match_failure("ap_m_encdec_forwards");
-finish_match_187: ;
-  zcbz346 = zgsz388;
-  KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz372);
-end_function_189: ;
-  return zcbz346;
-end_block_exception_190: ;
-  struct zArchPerms zcbz398 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zcbz397 = { .ztup0 = zcbz398, .ztup1 = zCapPtrMode };
-  return zcbz397;
-}
-
-
-
-static void finish_sailgen_ap_m_encdec_forwards(void)
-{
-}
-
-static struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_ap_m_encdec_forwards_infallible(uint64_t);
-
-struct zArchPerms zghz376;
-
-static void startup_sailgen_ap_m_encdec_forwards_infallible(void)
-{
-}
-
-static struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_ap_m_encdec_forwards_infallible(uint64_t zargz3)
-{
-  __label__ case_198, finish_match_197, end_function_199, end_block_exception_200;
-
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zcbz347;
-  uint64_t zhead_expz3;
-  zhead_expz3 = zargz3;
-  struct zoptionzIz8RArchPermszCEExecutionModez5z9zK zgaz372;
-  CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz372);
-  {
-    __label__ case_193, case_192, finish_match_191;
-
-    {
-      __label__ case_196, case_195, finish_match_194;
-
-      uint64_t zv__0;
-      zv__0 = zhead_expz3;
-      uint64_t zmapping0z3;
-      zmapping0z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(8)));
-      uint64_t zmapping8z3;
-      zmapping8z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(0)));
-      uint64_t zmapping7z3;
-      zmapping7z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(1)));
-      uint64_t zmapping6z3;
-      zmapping6z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(2)));
-      uint64_t zmapping5z3;
-      zmapping5z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(3)));
-      uint64_t zmapping4z3;
-      zmapping4z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(4)));
-      uint64_t zmapping3z3;
-      zmapping3z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(5)));
-      uint64_t zmapping2z3;
-      zmapping2z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(6)));
-      uint64_t zmapping1z3;
-      zmapping1z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(7)));
-      uint64_t zmapping0z3shadowz30;
-      zmapping0z3shadowz30 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(8)));
-      bool zgaz371;
-      zgaz371 = sailgen_execution_mode_encdec_backwards_matches(zmapping0z3shadowz30);
-      bool zgsz399;
-      if (zgaz371) {
-        bool zgaz370;
-        zgaz370 = sailgen_bool_bits_backwards_matches(zmapping1z3);
-        bool zgsz398;
-        if (zgaz370) {
-          bool zgaz369;
-          zgaz369 = sailgen_bool_bits_backwards_matches(zmapping2z3);
-          bool zgsz397;
-          if (zgaz369) {
-            bool zgaz368;
-            zgaz368 = sailgen_bool_bits_backwards_matches(zmapping3z3);
-            bool zgsz396;
-            if (zgaz368) {
-              bool zgaz367;
-              zgaz367 = sailgen_bool_bits_backwards_matches(zmapping4z3);
-              bool zgsz395;
-              if (zgaz367) {
-                bool zgaz366;
-                zgaz366 = sailgen_bool_bits_backwards_matches(zmapping5z3);
-                bool zgsz394;
-                if (zgaz366) {
-                  bool zgaz365;
-                  zgaz365 = sailgen_bool_bits_backwards_matches(zmapping6z3);
-                  bool zgsz393;
-                  if (zgaz365) {
-                    bool zgaz364;
-                    zgaz364 = sailgen_bool_bits_backwards_matches(zmapping7z3);
-                    bool zgsz392;
-                    if (zgaz364) {  zgsz392 = sailgen_bool_bits_backwards_matches(zmapping8z3);  } else {
-                      zgsz392 = false;
-                    }
-                    zgsz393 = zgsz392;
-                  } else {  zgsz393 = false;  }
-                  zgsz394 = zgsz393;
-                } else {  zgsz394 = false;  }
-                zgsz395 = zgsz394;
-              } else {  zgsz395 = false;  }
-              zgsz396 = zgsz395;
-            } else {  zgsz396 = false;  }
-            zgsz397 = zgsz396;
-          } else {  zgsz397 = false;  }
-          zgsz398 = zgsz397;
-        } else {  zgsz398 = false;  }
-        zgsz399 = zgsz398;
-      } else {  zgsz399 = false;  }
-      bool zgsz3118;
-      zgsz3118 = zgsz399;
-      if (!(zgsz3118)) {  goto case_193;  }
-      uint64_t zmapping0z3shadowz31;
-      zmapping0z3shadowz31 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(8)));
-      uint64_t zmapping8z3shadowz32;
-      zmapping8z3shadowz32 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(0)));
-      uint64_t zmapping7z3shadowz33;
-      zmapping7z3shadowz33 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(1)));
-      uint64_t zmapping6z3shadowz34;
-      zmapping6z3shadowz34 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(2)));
-      uint64_t zmapping5z3shadowz35;
-      zmapping5z3shadowz35 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(3)));
-      uint64_t zmapping4z3shadowz36;
-      zmapping4z3shadowz36 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(4)));
-      uint64_t zmapping3z3shadowz37;
-      zmapping3z3shadowz37 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(5)));
-      uint64_t zmapping2z3shadowz38;
-      zmapping2z3shadowz38 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(6)));
-      uint64_t zmapping1z3shadowz39;
-      zmapping1z3shadowz39 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(7)));
-      uint64_t zmapping0z3shadowz310;
-      zmapping0z3shadowz310 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__0 >> INT64_C(8)));
-      struct ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolz9 zgaz352;
-      {
-        enum zExecutionMode zgaz343;
-        zgaz343 = sailgen_execution_mode_encdec_backwards_infallible(zmapping0z3shadowz310);
-        bool zgaz344;
-        zgaz344 = sailgen_bool_bits_backwards_infallible(zmapping1z3shadowz39);
-        bool zgaz345;
-        zgaz345 = sailgen_bool_bits_backwards_infallible(zmapping2z3shadowz38);
-        bool zgaz346;
-        zgaz346 = sailgen_bool_bits_backwards_infallible(zmapping3z3shadowz37);
-        bool zgaz347;
-        zgaz347 = sailgen_bool_bits_backwards_infallible(zmapping4z3shadowz36);
-        bool zgaz348;
-        zgaz348 = sailgen_bool_bits_backwards_infallible(zmapping5z3shadowz35);
-        bool zgaz349;
-        zgaz349 = sailgen_bool_bits_backwards_infallible(zmapping6z3shadowz34);
-        bool zgaz350;
-        zgaz350 = sailgen_bool_bits_backwards_infallible(zmapping7z3shadowz33);
-        bool zgaz351;
-        zgaz351 = sailgen_bool_bits_backwards_infallible(zmapping8z3shadowz32);
-        zgaz352.ztup0 = zgaz343;
-        zgaz352.ztup1 = zgaz344;
-        zgaz352.ztup2 = zgaz345;
-        zgaz352.ztup3 = zgaz346;
-        zgaz352.ztup4 = zgaz347;
-        zgaz352.ztup5 = zgaz348;
-        zgaz352.ztup6 = zgaz349;
-        zgaz352.ztup7 = zgaz350;
-        zgaz352.ztup8 = zgaz351;
-      }
-      struct zoptionzIz8RArchPermszCEExecutionModez5z9zK zgsz3101;
-      CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgsz3101);
-      {
-        enum zExecutionMode zM;
-        zM = zgaz352.ztup0;
-        bool zSL;
-        zSL = zgaz352.ztup1;
-        bool zEL;
-        zEL = zgaz352.ztup2;
-        bool zLM;
-        zLM = zgaz352.ztup3;
-        bool zASR;
-        zASR = zgaz352.ztup4;
-        bool zX;
-        zX = zgaz352.ztup5;
-        bool zR;
-        zR = zgaz352.ztup6;
-        bool zW;
-        zW = zgaz352.ztup7;
-        bool zC;
-        zC = zgaz352.ztup8;
-        bool zgaz363;
-        {
-          bool zgaz353;
-          zgaz353 = sailgen_not(zASR);
-          bool zgsz3103;
-          if (zgaz353) {  zgsz3103 = true;  } else {  zgsz3103 = zX;  }
-          zgaz363 = zgsz3103;
-        }
-        bool zgsz3114;
-        if (zgaz363) {
-          bool zgaz362;
-          {
-            bool zgaz354;
-            zgaz354 = sailgen_not(zC);
-            bool zgsz3105;
-            if (zgaz354) {  zgsz3105 = true;  } else {
-              bool zgsz3104;
-              if (zR) {  zgsz3104 = true;  } else {  zgsz3104 = zW;  }
-              zgsz3105 = zgsz3104;
-            }
-            zgaz362 = zgsz3105;
-          }
-          bool zgsz3113;
-          if (zgaz362) {
-            bool zgaz361;
-            {
-              bool zgaz356;
-              {
-                enum zExecutionMode zgaz355;
-                zgaz355 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-                zgaz356 = eq_zExecutionMode(zM, zgaz355);
-              }
-              bool zgsz3106;
-              if (zgaz356) {  zgsz3106 = true;  } else {  zgsz3106 = zX;  }
-              zgaz361 = zgsz3106;
-            }
-            bool zgsz3112;
-            if (zgaz361) {
-              bool zgaz360;
-              {
-                bool zgaz357;
-                zgaz357 = sailgen_not(zSL);
-                bool zgsz3107;
-                if (zgaz357) {  zgsz3107 = true;  } else {  zgsz3107 = zC;  }
-                zgaz360 = zgsz3107;
-              }
-              bool zgsz3111;
-              if (zgaz360) {
-                bool zgaz359;
-                {
-                  bool zgaz358;
-                  {    if (zEL) {  zgaz358 = true;  } else {  zgaz358 = zLM;  }
-                  }
-                  zgaz359 = sailgen_not(zgaz358);
-                }
-                bool zgsz3110;
-                if (zgaz359) {  zgsz3110 = true;  } else {
-                  bool zgsz3109;
-                  if (zC) {  zgsz3109 = zR;  } else {  zgsz3109 = false;  }
-                  zgsz3110 = zgsz3109;
-                }
-                zgsz3111 = zgsz3110;
-              } else {  zgsz3111 = false;  }
-              zgsz3112 = zgsz3111;
-            } else {  zgsz3112 = false;  }
-            zgsz3113 = zgsz3112;
-          } else {  zgsz3113 = false;  }
-          zgsz3114 = zgsz3113;
-        } else {  zgsz3114 = false;  }
-        bool zgsz3117;
-        zgsz3117 = zgsz3114;
-        if (!(zgsz3117)) {  goto case_196;  }
-        struct zArchPerms zghz376;
-        zghz376.zASR = zASR;
-        zghz376.zC = zC;
-        zghz376.zEL = zEL;
-        zghz376.zLM = zLM;
-        zghz376.zR = zR;
-        zghz376.zSL = zSL;
-        zghz376.zW = zW;
-        zghz376.zX = zX;
-        struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3116;
-        zgsz3116.ztup0 = zghz376;
-        zgsz3116.ztup1 = zM;
-        sailgen_SomezIz8RArchPermszCEExecutionModez5z9zK(&zgsz3101, zgsz3116);
-        goto finish_match_194;
-      }
-    case_196: ;
-      {
-        sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK(&zgsz3101, UNIT);
-        goto finish_match_194;
-      }
-    case_195: ;
-    finish_match_194: ;
-      COPY(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz372, zgsz3101);
-      KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgsz3101);
-      goto finish_match_191;
-    }
-  case_193: ;
-    {
-      sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK(&zgaz372, UNIT);
-      goto finish_match_191;
-    }
-  case_192: ;
-  finish_match_191: ;
-  }
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3119;
-  {
-    if (zgaz372.kind != Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK) goto case_198;
-    zgsz3119 = zgaz372.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK;
-    goto finish_match_197;
-  }
-case_198: ;
-  sail_match_failure("ap_m_encdec_forwards_infallible");
-finish_match_197: ;
-  zcbz347 = zgsz3119;
-  KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz372);
-end_function_199: ;
-  return zcbz347;
-end_block_exception_200: ;
-  struct zArchPerms zcbz3100 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zcbz399 = { .ztup0 = zcbz3100, .ztup1 = zCapPtrMode };
-  return zcbz399;
-}
-
-
-
-static void finish_sailgen_ap_m_encdec_forwards_infallible(void)
-{
-}
-
-static uint64_t sailgen_ap_m_encdec_backwards(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zargz3)
-{
-  __label__ case_203, finish_match_202, end_function_204, end_block_exception_205;
-
-  uint64_t zcbz348;
-  {
-    bool zR;
-    zR = zargz3.ztup0.zR;
-    bool zW;
-    zW = zargz3.ztup0.zW;
-    bool zC;
-    zC = zargz3.ztup0.zC;
-    bool zX;
-    zX = zargz3.ztup0.zX;
-    bool zLM;
-    zLM = zargz3.ztup0.zLM;
-    bool zSL;
-    zSL = zargz3.ztup0.zSL;
-    bool zEL;
-    zEL = zargz3.ztup0.zEL;
-    bool zASR;
-    zASR = zargz3.ztup0.zASR;
-    enum zExecutionMode zM;
-    zM = zargz3.ztup1;
-    bool zgaz399;
-    {
-      bool zgaz389;
-      zgaz389 = sailgen_not(zASR);
-      bool zgsz3122;
-      if (zgaz389) {  zgsz3122 = true;  } else {  zgsz3122 = zX;  }
-      zgaz399 = zgsz3122;
-    }
-    bool zgsz3133;
-    if (zgaz399) {
-      bool zgaz398;
-      {
-        bool zgaz390;
-        zgaz390 = sailgen_not(zC);
-        bool zgsz3124;
-        if (zgaz390) {  zgsz3124 = true;  } else {
-          bool zgsz3123;
-          if (zR) {  zgsz3123 = true;  } else {  zgsz3123 = zW;  }
-          zgsz3124 = zgsz3123;
-        }
-        zgaz398 = zgsz3124;
-      }
-      bool zgsz3132;
-      if (zgaz398) {
-        bool zgaz397;
-        {
-          bool zgaz392;
-          {
-            enum zExecutionMode zgaz391;
-            zgaz391 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-            zgaz392 = eq_zExecutionMode(zM, zgaz391);
-          }
-          bool zgsz3125;
-          if (zgaz392) {  zgsz3125 = true;  } else {  zgsz3125 = zX;  }
-          zgaz397 = zgsz3125;
-        }
-        bool zgsz3131;
-        if (zgaz397) {
-          bool zgaz396;
-          {
-            bool zgaz393;
-            zgaz393 = sailgen_not(zSL);
-            bool zgsz3126;
-            if (zgaz393) {  zgsz3126 = true;  } else {  zgsz3126 = zC;  }
-            zgaz396 = zgsz3126;
-          }
-          bool zgsz3130;
-          if (zgaz396) {
-            bool zgaz395;
-            {
-              bool zgaz394;
-              {    if (zEL) {  zgaz394 = true;  } else {  zgaz394 = zLM;  }
-              }
-              zgaz395 = sailgen_not(zgaz394);
-            }
-            bool zgsz3129;
-            if (zgaz395) {  zgsz3129 = true;  } else {
-              bool zgsz3128;
-              if (zC) {  zgsz3128 = zR;  } else {  zgsz3128 = false;  }
-              zgsz3129 = zgsz3128;
-            }
-            zgsz3130 = zgsz3129;
-          } else {  zgsz3130 = false;  }
-          zgsz3131 = zgsz3130;
-        } else {  zgsz3131 = false;  }
-        zgsz3132 = zgsz3131;
-      } else {  zgsz3132 = false;  }
-      zgsz3133 = zgsz3132;
-    } else {  zgsz3133 = false;  }
-    bool zgsz3134;
-    zgsz3134 = zgsz3133;
-    if (!(zgsz3134)) {  goto case_203;  }
-    uint64_t zgaz387;
-    zgaz387 = sailgen_execution_mode_encdec_forwards(zM);
-    uint64_t zgaz388;
-    {
-      uint64_t zgaz385;
-      zgaz385 = sailgen_bool_bits_forwards(zSL);
-      uint64_t zgaz386;
-      {
-        uint64_t zgaz383;
-        zgaz383 = sailgen_bool_bits_forwards(zEL);
-        uint64_t zgaz384;
-        {
-          uint64_t zgaz381;
-          zgaz381 = sailgen_bool_bits_forwards(zLM);
-          uint64_t zgaz382;
-          {
-            uint64_t zgaz379;
-            zgaz379 = sailgen_bool_bits_forwards(zASR);
-            uint64_t zgaz380;
-            {
-              uint64_t zgaz377;
-              zgaz377 = sailgen_bool_bits_forwards(zX);
-              uint64_t zgaz378;
-              {
-                uint64_t zgaz375;
-                zgaz375 = sailgen_bool_bits_forwards(zR);
-                uint64_t zgaz376;
-                {
-                  uint64_t zgaz373;
-                  zgaz373 = sailgen_bool_bits_forwards(zW);
-                  uint64_t zgaz374;
-                  zgaz374 = sailgen_bool_bits_forwards(zC);
-                  zgaz376 = (zgaz373 << 1) | zgaz374;
-                }
-                zgaz378 = (zgaz375 << 2) | zgaz376;
-              }
-              zgaz380 = (zgaz377 << 3) | zgaz378;
-            }
-            zgaz382 = (zgaz379 << 4) | zgaz380;
-          }
-          zgaz384 = (zgaz381 << 5) | zgaz382;
-        }
-        zgaz386 = (zgaz383 << 6) | zgaz384;
-      }
-      zgaz388 = (zgaz385 << 7) | zgaz386;
-    }
-    zcbz348 = (zgaz387 << 8) | zgaz388;
-    goto finish_match_202;
-  }
-case_203: ;
-  sail_match_failure("ap_m_encdec_backwards");
-finish_match_202: ;
-end_function_204: ;
-  return zcbz348;
-end_block_exception_205: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static uint64_t sailgen_ap_m_encdec_backwards_infallible(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9);
-
-static uint64_t sailgen_ap_m_encdec_backwards_infallible(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zargz3)
-{
-  __label__ case_207, finish_match_206, end_function_208, end_block_exception_209;
-
-  uint64_t zcbz349;
-  {
-    bool zR;
-    zR = zargz3.ztup0.zR;
-    bool zW;
-    zW = zargz3.ztup0.zW;
-    bool zC;
-    zC = zargz3.ztup0.zC;
-    bool zX;
-    zX = zargz3.ztup0.zX;
-    bool zLM;
-    zLM = zargz3.ztup0.zLM;
-    bool zSL;
-    zSL = zargz3.ztup0.zSL;
-    bool zEL;
-    zEL = zargz3.ztup0.zEL;
-    bool zASR;
-    zASR = zargz3.ztup0.zASR;
-    enum zExecutionMode zM;
-    zM = zargz3.ztup1;
-    bool zgaz399;
-    {
-      bool zgaz389;
-      zgaz389 = sailgen_not(zASR);
-      bool zgsz3136;
-      if (zgaz389) {  zgsz3136 = true;  } else {  zgsz3136 = zX;  }
-      zgaz399 = zgsz3136;
-    }
-    bool zgsz3147;
-    if (zgaz399) {
-      bool zgaz398;
-      {
-        bool zgaz390;
-        zgaz390 = sailgen_not(zC);
-        bool zgsz3138;
-        if (zgaz390) {  zgsz3138 = true;  } else {
-          bool zgsz3137;
-          if (zR) {  zgsz3137 = true;  } else {  zgsz3137 = zW;  }
-          zgsz3138 = zgsz3137;
-        }
-        zgaz398 = zgsz3138;
-      }
-      bool zgsz3146;
-      if (zgaz398) {
-        bool zgaz397;
-        {
-          bool zgaz392;
-          {
-            enum zExecutionMode zgaz391;
-            zgaz391 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-            zgaz392 = eq_zExecutionMode(zM, zgaz391);
-          }
-          bool zgsz3139;
-          if (zgaz392) {  zgsz3139 = true;  } else {  zgsz3139 = zX;  }
-          zgaz397 = zgsz3139;
-        }
-        bool zgsz3145;
-        if (zgaz397) {
-          bool zgaz396;
-          {
-            bool zgaz393;
-            zgaz393 = sailgen_not(zSL);
-            bool zgsz3140;
-            if (zgaz393) {  zgsz3140 = true;  } else {  zgsz3140 = zC;  }
-            zgaz396 = zgsz3140;
-          }
-          bool zgsz3144;
-          if (zgaz396) {
-            bool zgaz395;
-            {
-              bool zgaz394;
-              {    if (zEL) {  zgaz394 = true;  } else {  zgaz394 = zLM;  }
-              }
-              zgaz395 = sailgen_not(zgaz394);
-            }
-            bool zgsz3143;
-            if (zgaz395) {  zgsz3143 = true;  } else {
-              bool zgsz3142;
-              if (zC) {  zgsz3142 = zR;  } else {  zgsz3142 = false;  }
-              zgsz3143 = zgsz3142;
-            }
-            zgsz3144 = zgsz3143;
-          } else {  zgsz3144 = false;  }
-          zgsz3145 = zgsz3144;
-        } else {  zgsz3145 = false;  }
-        zgsz3146 = zgsz3145;
-      } else {  zgsz3146 = false;  }
-      zgsz3147 = zgsz3146;
-    } else {  zgsz3147 = false;  }
-    bool zgsz3148;
-    zgsz3148 = zgsz3147;
-    if (!(zgsz3148)) {  goto case_207;  }
-    uint64_t zgaz387;
-    zgaz387 = sailgen_execution_mode_encdec_forwards(zM);
-    uint64_t zgaz388;
-    {
-      uint64_t zgaz385;
-      zgaz385 = sailgen_bool_bits_forwards(zSL);
-      uint64_t zgaz386;
-      {
-        uint64_t zgaz383;
-        zgaz383 = sailgen_bool_bits_forwards(zEL);
-        uint64_t zgaz384;
-        {
-          uint64_t zgaz381;
-          zgaz381 = sailgen_bool_bits_forwards(zLM);
-          uint64_t zgaz382;
-          {
-            uint64_t zgaz379;
-            zgaz379 = sailgen_bool_bits_forwards(zASR);
-            uint64_t zgaz380;
-            {
-              uint64_t zgaz377;
-              zgaz377 = sailgen_bool_bits_forwards(zX);
-              uint64_t zgaz378;
-              {
-                uint64_t zgaz375;
-                zgaz375 = sailgen_bool_bits_forwards(zR);
-                uint64_t zgaz376;
-                {
-                  uint64_t zgaz373;
-                  zgaz373 = sailgen_bool_bits_forwards(zW);
-                  uint64_t zgaz374;
-                  zgaz374 = sailgen_bool_bits_forwards(zC);
-                  zgaz376 = (zgaz373 << 1) | zgaz374;
-                }
-                zgaz378 = (zgaz375 << 2) | zgaz376;
-              }
-              zgaz380 = (zgaz377 << 3) | zgaz378;
-            }
-            zgaz382 = (zgaz379 << 4) | zgaz380;
-          }
-          zgaz384 = (zgaz381 << 5) | zgaz382;
-        }
-        zgaz386 = (zgaz383 << 6) | zgaz384;
-      }
-      zgaz388 = (zgaz385 << 7) | zgaz386;
-    }
-    zcbz349 = (zgaz387 << 8) | zgaz388;
-    goto finish_match_206;
-  }
-case_207: ;
-finish_match_206: ;
-end_function_208: ;
-  return zcbz349;
-end_block_exception_209: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static bool sailgen_ap_m_encdec_forwards_matches(uint64_t zargz3)
-{
-  __label__ case_221, case_218, finish_match_217, end_function_222, end_block_exception_223;
-
-  bool zcbz350;
-  uint64_t zhead_expz3;
-  zhead_expz3 = zargz3;
-  struct zoptionzIozK zgaz3129;
-  CREATE(zoptionzIozK)(&zgaz3129);
-  {
-    __label__ case_213, case_212, finish_match_211;
-
-    {
-      __label__ case_216, case_215, finish_match_214;
-
-      uint64_t zv__1;
-      zv__1 = zhead_expz3;
-      uint64_t zmapping0z3;
-      zmapping0z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(8)));
-      uint64_t zmapping8z3;
-      zmapping8z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(0)));
-      uint64_t zmapping7z3;
-      zmapping7z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(1)));
-      uint64_t zmapping6z3;
-      zmapping6z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(2)));
-      uint64_t zmapping5z3;
-      zmapping5z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(3)));
-      uint64_t zmapping4z3;
-      zmapping4z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(4)));
-      uint64_t zmapping3z3;
-      zmapping3z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(5)));
-      uint64_t zmapping2z3;
-      zmapping2z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(6)));
-      uint64_t zmapping1z3;
-      zmapping1z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(7)));
-      uint64_t zmapping0z3shadowz311;
-      zmapping0z3shadowz311 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(8)));
-      bool zgaz3128;
-      zgaz3128 = sailgen_execution_mode_encdec_backwards_matches(zmapping0z3shadowz311);
-      bool zgsz3158;
-      if (zgaz3128) {
-        bool zgaz3127;
-        zgaz3127 = sailgen_bool_bits_backwards_matches(zmapping1z3);
-        bool zgsz3157;
-        if (zgaz3127) {
-          bool zgaz3126;
-          zgaz3126 = sailgen_bool_bits_backwards_matches(zmapping2z3);
-          bool zgsz3156;
-          if (zgaz3126) {
-            bool zgaz3125;
-            zgaz3125 = sailgen_bool_bits_backwards_matches(zmapping3z3);
-            bool zgsz3155;
-            if (zgaz3125) {
-              bool zgaz3124;
-              zgaz3124 = sailgen_bool_bits_backwards_matches(zmapping4z3);
-              bool zgsz3154;
-              if (zgaz3124) {
-                bool zgaz3123;
-                zgaz3123 = sailgen_bool_bits_backwards_matches(zmapping5z3);
-                bool zgsz3153;
-                if (zgaz3123) {
-                  bool zgaz3122;
-                  zgaz3122 = sailgen_bool_bits_backwards_matches(zmapping6z3);
-                  bool zgsz3152;
-                  if (zgaz3122) {
-                    bool zgaz3121;
-                    zgaz3121 = sailgen_bool_bits_backwards_matches(zmapping7z3);
-                    bool zgsz3151;
-                    if (zgaz3121) {  zgsz3151 = sailgen_bool_bits_backwards_matches(zmapping8z3);  } else {
-                      zgsz3151 = false;
-                    }
-                    zgsz3152 = zgsz3151;
-                  } else {  zgsz3152 = false;  }
-                  zgsz3153 = zgsz3152;
-                } else {  zgsz3153 = false;  }
-                zgsz3154 = zgsz3153;
-              } else {  zgsz3154 = false;  }
-              zgsz3155 = zgsz3154;
-            } else {  zgsz3155 = false;  }
-            zgsz3156 = zgsz3155;
-          } else {  zgsz3156 = false;  }
-          zgsz3157 = zgsz3156;
-        } else {  zgsz3157 = false;  }
-        zgsz3158 = zgsz3157;
-      } else {  zgsz3158 = false;  }
-      bool zgsz3175;
-      zgsz3175 = zgsz3158;
-      if (!(zgsz3175)) {  goto case_213;  }
-      uint64_t zmapping0z3shadowz312;
-      zmapping0z3shadowz312 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(8)));
-      uint64_t zmapping8z3shadowz313;
-      zmapping8z3shadowz313 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(0)));
-      uint64_t zmapping7z3shadowz314;
-      zmapping7z3shadowz314 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(1)));
-      uint64_t zmapping6z3shadowz315;
-      zmapping6z3shadowz315 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(2)));
-      uint64_t zmapping5z3shadowz316;
-      zmapping5z3shadowz316 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(3)));
-      uint64_t zmapping4z3shadowz317;
-      zmapping4z3shadowz317 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(4)));
-      uint64_t zmapping3z3shadowz318;
-      zmapping3z3shadowz318 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(5)));
-      uint64_t zmapping2z3shadowz319;
-      zmapping2z3shadowz319 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(6)));
-      uint64_t zmapping1z3shadowz320;
-      zmapping1z3shadowz320 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(7)));
-      uint64_t zmapping0z3shadowz321;
-      zmapping0z3shadowz321 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__1 >> INT64_C(8)));
-      struct ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolz9 zgaz3109;
-      {
-        enum zExecutionMode zgaz3100;
-        zgaz3100 = sailgen_execution_mode_encdec_backwards_infallible(zmapping0z3shadowz321);
-        bool zgaz3101;
-        zgaz3101 = sailgen_bool_bits_backwards_infallible(zmapping1z3shadowz320);
-        bool zgaz3102;
-        zgaz3102 = sailgen_bool_bits_backwards_infallible(zmapping2z3shadowz319);
-        bool zgaz3103;
-        zgaz3103 = sailgen_bool_bits_backwards_infallible(zmapping3z3shadowz318);
-        bool zgaz3104;
-        zgaz3104 = sailgen_bool_bits_backwards_infallible(zmapping4z3shadowz317);
-        bool zgaz3105;
-        zgaz3105 = sailgen_bool_bits_backwards_infallible(zmapping5z3shadowz316);
-        bool zgaz3106;
-        zgaz3106 = sailgen_bool_bits_backwards_infallible(zmapping6z3shadowz315);
-        bool zgaz3107;
-        zgaz3107 = sailgen_bool_bits_backwards_infallible(zmapping7z3shadowz314);
-        bool zgaz3108;
-        zgaz3108 = sailgen_bool_bits_backwards_infallible(zmapping8z3shadowz313);
-        zgaz3109.ztup0 = zgaz3100;
-        zgaz3109.ztup1 = zgaz3101;
-        zgaz3109.ztup2 = zgaz3102;
-        zgaz3109.ztup3 = zgaz3103;
-        zgaz3109.ztup4 = zgaz3104;
-        zgaz3109.ztup5 = zgaz3105;
-        zgaz3109.ztup6 = zgaz3106;
-        zgaz3109.ztup7 = zgaz3107;
-        zgaz3109.ztup8 = zgaz3108;
-      }
-      struct zoptionzIozK zgsz3160;
-      CREATE(zoptionzIozK)(&zgsz3160);
-      {
-        enum zExecutionMode zM;
-        zM = zgaz3109.ztup0;
-        bool zSL;
-        zSL = zgaz3109.ztup1;
-        bool zEL;
-        zEL = zgaz3109.ztup2;
-        bool zLM;
-        zLM = zgaz3109.ztup3;
-        bool zASR;
-        zASR = zgaz3109.ztup4;
-        bool zX;
-        zX = zgaz3109.ztup5;
-        bool zR;
-        zR = zgaz3109.ztup6;
-        bool zW;
-        zW = zgaz3109.ztup7;
-        bool zC;
-        zC = zgaz3109.ztup8;
-        bool zgaz3120;
-        {
-          bool zgaz3110;
-          zgaz3110 = sailgen_not(zASR);
-          bool zgsz3162;
-          if (zgaz3110) {  zgsz3162 = true;  } else {  zgsz3162 = zX;  }
-          zgaz3120 = zgsz3162;
-        }
-        bool zgsz3173;
-        if (zgaz3120) {
-          bool zgaz3119;
-          {
-            bool zgaz3111;
-            zgaz3111 = sailgen_not(zC);
-            bool zgsz3164;
-            if (zgaz3111) {  zgsz3164 = true;  } else {
-              bool zgsz3163;
-              if (zR) {  zgsz3163 = true;  } else {  zgsz3163 = zW;  }
-              zgsz3164 = zgsz3163;
-            }
-            zgaz3119 = zgsz3164;
-          }
-          bool zgsz3172;
-          if (zgaz3119) {
-            bool zgaz3118;
-            {
-              bool zgaz3113;
-              {
-                enum zExecutionMode zgaz3112;
-                zgaz3112 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-                zgaz3113 = eq_zExecutionMode(zM, zgaz3112);
-              }
-              bool zgsz3165;
-              if (zgaz3113) {  zgsz3165 = true;  } else {  zgsz3165 = zX;  }
-              zgaz3118 = zgsz3165;
-            }
-            bool zgsz3171;
-            if (zgaz3118) {
-              bool zgaz3117;
-              {
-                bool zgaz3114;
-                zgaz3114 = sailgen_not(zSL);
-                bool zgsz3166;
-                if (zgaz3114) {  zgsz3166 = true;  } else {  zgsz3166 = zC;  }
-                zgaz3117 = zgsz3166;
-              }
-              bool zgsz3170;
-              if (zgaz3117) {
-                bool zgaz3116;
-                {
-                  bool zgaz3115;
-                  {    if (zEL) {  zgaz3115 = true;  } else {  zgaz3115 = zLM;  }
-                  }
-                  zgaz3116 = sailgen_not(zgaz3115);
-                }
-                bool zgsz3169;
-                if (zgaz3116) {  zgsz3169 = true;  } else {
-                  bool zgsz3168;
-                  if (zC) {  zgsz3168 = zR;  } else {  zgsz3168 = false;  }
-                  zgsz3169 = zgsz3168;
-                }
-                zgsz3170 = zgsz3169;
-              } else {  zgsz3170 = false;  }
-              zgsz3171 = zgsz3170;
-            } else {  zgsz3171 = false;  }
-            zgsz3172 = zgsz3171;
-          } else {  zgsz3172 = false;  }
-          zgsz3173 = zgsz3172;
-        } else {  zgsz3173 = false;  }
-        bool zgsz3174;
-        zgsz3174 = zgsz3173;
-        if (!(zgsz3174)) {  goto case_216;  }
-        sailgen_SomezIozK(&zgsz3160, true);
-        goto finish_match_214;
-      }
-    case_216: ;
-      {
-        sailgen_NonezIozK(&zgsz3160, UNIT);
-        goto finish_match_214;
-      }
-    case_215: ;
-    finish_match_214: ;
-      COPY(zoptionzIozK)(&zgaz3129, zgsz3160);
-      KILL(zoptionzIozK)(&zgsz3160);
-      goto finish_match_211;
-    }
-  case_213: ;
-    {
-      sailgen_NonezIozK(&zgaz3129, UNIT);
-      goto finish_match_211;
-    }
-  case_212: ;
-  finish_match_211: ;
-  }
-  bool zgsz3176;
-  {
-    if (zgaz3129.kind != Kind_zSomezIozK) goto case_221;
-    zgsz3176 = zgaz3129.variants.zSomezIozK;
-    goto finish_match_217;
-  }
-case_221: ;
-  {
-    __label__ case_220, finish_match_219;
-
-    /* complete */
-    bool zgsz3177;
-    {
-      zgsz3177 = false;
-      goto finish_match_219;
-    }
-  case_220: ;
-  finish_match_219: ;
-    zgsz3176 = zgsz3177;
-    goto finish_match_217;
-  }
-case_218: ;
-finish_match_217: ;
-  zcbz350 = zgsz3176;
-  KILL(zoptionzIozK)(&zgaz3129);
-end_function_222: ;
-  return zcbz350;
-end_block_exception_223: ;
-
-  return false;
-}
-
-static uint64_t znull_ap_m;
-static void create_letbind_14(void) {
-
-
-  uint64_t zgsz3181;
-  zgsz3181 = UINT64_C(0b000000000);
-  znull_ap_m = zgsz3181;
-let_end_224: ;
-}
-static void kill_letbind_14(void) {
-}
-
-static uint64_t zinfinite_ap_m;
-static void create_letbind_15(void) {
-
-
-  uint64_t zgsz3182;
-  zgsz3182 = UINT64_C(0b111111111);
-  zinfinite_ap_m = zgsz3182;
-let_end_225: ;
-}
-static void kill_letbind_15(void) {
-}
-
-static struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_legalizzePermsAndMode(struct zArchPerms, enum zExecutionMode);
-
-struct zArchPerms zghz377;
-struct zArchPerms zghz378;
-struct zArchPerms zghz379;
-struct zArchPerms zghz380;
-struct zArchPerms zghz381;
-struct zArchPerms zghz382;
-struct zArchPerms zghz383;
-struct zArchPerms zghz384;
-struct zArchPerms zghz385;
-struct zArchPerms zghz386;
-
-static void startup_sailgen_legalizzePermsAndMode(void)
-{
-
-
-
-
-
-
-
-
-
-
-}
-
-static struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_legalizzePermsAndMode(struct zArchPerms zperms, enum zExecutionMode zmode)
-{
-  __label__ end_function_227, end_block_exception_228;
-
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zcbz351;
-  struct zArchPerms zghz377;
-  {
-    bool zgaz3138;
-    {
-      bool zgaz3137;
-      zgaz3137 = zperms.zR;
-      bool zgsz3183;
-      if (zgaz3137) {  zgsz3183 = true;  } else {  zgsz3183 = zperms.zW;  }
-      zgaz3138 = zgsz3183;
-    }
-    if (zgaz3138) {  zghz377 = zperms;  } else {
-      struct zArchPerms zghz386;
-      zghz386 = zperms;
-      zghz386.zC = false;
-      zghz377 = zghz386;
-    }
-  }
-  struct zArchPerms zghz378;
-  {
-    bool zgaz3136;
-    {
-      bool zgaz3135;
-      zgaz3135 = zghz377.zC;
-      bool zgsz3185;
-      if (zgaz3135) {  zgsz3185 = zghz377.zR;  } else {  zgsz3185 = false;  }
-      zgaz3136 = zgsz3185;
-    }
-    if (zgaz3136) {  zghz378 = zghz377;  } else {
-      struct zArchPerms zghz385;
-      zghz385 = zghz377;
-      zghz385.zEL = false;
-      zghz378 = zghz385;
-    }
-  }
-  struct zArchPerms zghz379;
-  {
-    bool zgaz3134;
-    {
-      bool zgaz3133;
-      zgaz3133 = zghz378.zC;
-      bool zgsz3187;
-      if (zgaz3133) {  zgsz3187 = zghz378.zR;  } else {  zgsz3187 = false;  }
-      zgaz3134 = zgsz3187;
-    }
-    if (zgaz3134) {  zghz379 = zghz378;  } else {
-      struct zArchPerms zghz384;
-      zghz384 = zghz378;
-      zghz384.zLM = false;
-      zghz379 = zghz384;
-    }
-  }
-  struct zArchPerms zghz380;
-  {
-    bool zgaz3132;
-    zgaz3132 = zghz379.zC;
-    if (zgaz3132) {  zghz380 = zghz379;  } else {
-      struct zArchPerms zghz383;
-      zghz383 = zghz379;
-      zghz383.zSL = false;
-      zghz380 = zghz383;
-    }
-  }
-  struct zArchPerms zghz381;
-  {
-    bool zgaz3131;
-    zgaz3131 = zghz380.zX;
-    if (zgaz3131) {  zghz381 = zghz380;  } else {
-      struct zArchPerms zghz382;
-      zghz382 = zghz380;
-      zghz382.zASR = false;
-      zghz381 = zghz382;
-    }
-  }
-  enum zExecutionMode zmodeshadowz327;
-  {
-    bool zgaz3130;
-    zgaz3130 = zghz381.zX;
-    if (zgaz3130) {  zmodeshadowz327 = zmode;  } else {
-      zmodeshadowz327 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    }
-  }
-  zcbz351.ztup0 = zghz381;
-  zcbz351.ztup1 = zmodeshadowz327;
-end_function_227: ;
-  return zcbz351;
-end_block_exception_228: ;
-  struct zArchPerms zcbz3102 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zcbz3101 = { .ztup0 = zcbz3102, .ztup1 = zCapPtrMode };
-  return zcbz3101;
-}
-
-
-
-static void finish_sailgen_legalizzePermsAndMode(void)
-{
-}
-
-static uint64_t sailgen_getMetadataL8(struct zEncMetadata);
-
-static uint64_t sailgen_getMetadataL8(struct zEncMetadata zmeta)
-{
-  __label__ end_function_230, end_block_exception_231;
-
-  uint64_t zcbz352;
-  zcbz352 = UINT64_C(0b0);
-end_function_230: ;
-  return zcbz352;
-end_block_exception_231: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen_setMetadataL8(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz387;
-
-static void startup_sailgen_setMetadataL8(void)
-{
-}
-
-static struct zEncMetadata sailgen_setMetadataL8(struct zEncMetadata zmeta, uint64_t zL8)
-{
-  __label__ end_function_233, end_block_exception_234;
-
-  struct zEncMetadata zghz387;
-  zghz387 = zmeta;
-end_function_233: ;
-  return zghz387;
-end_block_exception_234: ;
-  struct zEncMetadata zcbz3103 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz3103;
-}
-
-
-
-static void finish_sailgen_setMetadataL8(void)
-{
-}
-
-static uint64_t sailgen_getMetadataInternalExponent(struct zEncMetadata);
-
-static uint64_t sailgen_getMetadataInternalExponent(struct zEncMetadata zmeta)
-{
-  __label__ end_function_236, end_block_exception_237;
-
-  uint64_t zcbz354;
-  uint64_t zgaz3139;
-  zgaz3139 = sailgen__get_EncMetadata_TE(zmeta);
-  uint64_t zgaz3140;
-  zgaz3140 = sailgen__get_EncMetadata_BE(zmeta);
-  zcbz354 = (zgaz3139 << 3) | zgaz3140;
-end_function_236: ;
-  return zcbz354;
-end_block_exception_237: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static int64_t zcap_sizze;
-static void create_letbind_16(void) {
-
-
-  int64_t zgsz3192;
-  zgsz3192 = INT64_C(16);
-  zcap_sizze = zgsz3192;
-let_end_238: ;
-}
-static void kill_letbind_16(void) {
-}
-
-static int64_t zcap_addr_width;
-static void create_letbind_17(void) {
-
-
-  int64_t zgsz3193;
-  zgsz3193 = INT64_C(64);
-  zcap_addr_width = zgsz3193;
-let_end_239: ;
-}
-static void kill_letbind_17(void) {
-}
-
-static int64_t zcap_len_width;
-static void create_letbind_18(void) {
-
-
-  int64_t zgsz3194;
-  zgsz3194 = INT64_C(65);
-  zcap_len_width = zgsz3194;
-let_end_240: ;
-}
-static void kill_letbind_18(void) {
-}
-
-static sail_int zcap_max_addr;
-static void create_letbind_19(void) {    CREATE(sail_int)(&zcap_max_addr);
-
-
-  sail_int zgsz3195;
-  CREATE(sail_int)(&zgsz3195);
-  {
-    sail_int zgsz3400;
-    CREATE(sail_int)(&zgsz3400);
-    CONVERT_OF(sail_int, mach_int)(&zgsz3400, zcap_addr_width);
-    sailgen_MAX(&zgsz3195, zgsz3400);
-    KILL(sail_int)(&zgsz3400);
-  }
-  COPY(sail_int)(&zcap_max_addr, zgsz3195);
-  KILL(sail_int)(&zgsz3195);
-let_end_241: ;
-}
-static void kill_letbind_19(void) {    KILL(sail_int)(&zcap_max_addr);
-}
-
-static int64_t zcap_xe_width;
-static void create_letbind_20(void) {
-
-
-  int64_t zgsz3196;
-  zgsz3196 = INT64_C(3);
-  zcap_xe_width = zgsz3196;
-let_end_242: ;
-}
-static void kill_letbind_20(void) {
-}
-
-static int64_t zcap_max_E;
-static void create_letbind_21(void) {
-
-
-  int64_t zgsz3197;
-  zgsz3197 = INT64_C(52);
-  zcap_max_E = zgsz3197;
-let_end_243: ;
-}
-static void kill_letbind_21(void) {
-}
-
-static int64_t zcap_min_E;
-static void create_letbind_22(void) {
-
-
-  int64_t zgsz3198;
-  zgsz3198 = INT64_C(-11);
-  zcap_min_E = zgsz3198;
-let_end_244: ;
-}
-static void kill_letbind_22(void) {
-}
-
-static int64_t zlvlbits;
-static void create_letbind_23(void) {
-
-
-  int64_t zgsz3199;
-  zgsz3199 = INT64_C(1);
-  zlvlbits = zgsz3199;
-let_end_245: ;
-}
-static void kill_letbind_23(void) {
-}
-
-static uint64_t sailgen_internal_exponent_encdec_forwards(bool);
-
-static bool sailgen_internal_exponent_encdec_backwards(uint64_t);
-
-static uint64_t sailgen_internal_exponent_encdec_forwards(bool zargz3)
-{
-  __label__ case_249, case_248, finish_match_247, end_function_250, end_block_exception_251;
-
-  uint64_t zcbz355;
-  {
-    bool zp0z3;
-    zp0z3 = zargz3;
-    bool zgsz3202;
-    zgsz3202 = eq_bool(zp0z3, false);
-    if (!(zgsz3202)) {  goto case_249;  }
-    zcbz355 = UINT64_C(0b1);
-    goto finish_match_247;
-  }
-case_249: ;
-  {
-    bool zuz32;
-    zuz32 = zargz3;
-    bool zgsz3201;
-    zgsz3201 = eq_bool(zuz32, true);
-    if (!(zgsz3201)) {  goto case_248;  }
-    zcbz355 = UINT64_C(0b0);
-    goto finish_match_247;
-  }
-case_248: ;
-finish_match_247: ;
-end_function_250: ;
-  return zcbz355;
-end_block_exception_251: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static uint64_t sailgen_internal_exponent_encdec_forwards_infallible(bool);
-
-static uint64_t sailgen_internal_exponent_encdec_forwards_infallible(bool zargz3)
-{
-  __label__ case_254, case_253, finish_match_252, end_function_255, end_block_exception_256;
-
-  uint64_t zcbz356;
-  {
-    bool zp0z3;
-    zp0z3 = zargz3;
-    bool zgsz3205;
-    zgsz3205 = eq_bool(zp0z3, false);
-    if (!(zgsz3205)) {  goto case_254;  }
-    zcbz356 = UINT64_C(0b1);
-    goto finish_match_252;
-  }
-case_254: ;
-  {
-    bool zuz33;
-    zuz33 = zargz3;
-    bool zgsz3204;
-    zgsz3204 = eq_bool(zuz33, true);
-    if (!(zgsz3204)) {  goto case_253;  }
-    zcbz356 = UINT64_C(0b0);
-    goto finish_match_252;
-  }
-case_253: ;
-finish_match_252: ;
-end_function_255: ;
-  return zcbz356;
-end_block_exception_256: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static bool sailgen_internal_exponent_encdec_backwards(uint64_t zargz3)
-{
-  __label__ case_260, case_259, finish_match_258, end_function_261, end_block_exception_262;
-
-  bool zcbz357;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz3208;
-    zgsz3208 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz3208)) {  goto case_260;  }
-    zcbz357 = false;
-    goto finish_match_258;
-  }
-case_260: ;
-  {
-    zcbz357 = true;
-    goto finish_match_258;
-  }
-case_259: ;
-finish_match_258: ;
-end_function_261: ;
-  return zcbz357;
-end_block_exception_262: ;
-
-  return false;
-}
-
-static bool sailgen_internal_exponent_encdec_backwards_infallible(uint64_t);
-
-static bool sailgen_internal_exponent_encdec_backwards_infallible(uint64_t zargz3)
-{
-  __label__ case_265, case_264, finish_match_263, end_function_266, end_block_exception_267;
-
-  bool zcbz358;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz3211;
-    zgsz3211 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz3211)) {  goto case_265;  }
-    zcbz358 = false;
-    goto finish_match_263;
-  }
-case_265: ;
-  {
-    zcbz358 = true;
-    goto finish_match_263;
-  }
-case_264: ;
-finish_match_263: ;
-end_function_266: ;
-  return zcbz358;
-end_block_exception_267: ;
-
-  return false;
-}
-
-static struct zCapability sailgen_undefined_Capability(unit);
-
-struct zCapability zghz388;
-sail_int zghz389;
-
-static void startup_sailgen_undefined_Capability(void)
-{
-
-  CREATE(sail_int)(&zghz389);
-}
-
-static struct zCapability sailgen_undefined_Capability(unit zgsz3212)
-{
-  __label__ end_function_269, end_block_exception_270;
-
-  struct zCapability zghz388;
-  zghz388.zB = UINT64_C(0b00000000000000);
-  RECREATE(sail_int)(&zghz389);
-  CONVERT_OF(sail_int, mach_int)(&zghz389, INT64_C(-11));
-  zghz388.zE = CONVERT_OF(mach_int, sail_int)(zghz389);
-  zghz388.zT = UINT64_C(0b00000000000000);
-  zghz388.zaddress = UINT64_C(0x0000000000000000);
-  zghz388.zap_m = UINT64_C(0b000000000);
-  zghz388.zcl = UINT64_C(0b0);
-  zghz388.zinternal_exponent = false;
-  zghz388.zreserved_0 = UINT64_C(0b000000000000000);
-  zghz388.zreserved_1 = UINT64_C(0b0000000);
-  zghz388.zsd_perms = UINT64_C(0x0);
-  zghz388.zsealed = false;
-  zghz388.ztag = false;
-end_function_269: ;
-  return zghz388;
-end_block_exception_270: ;
-  struct zCapability zcbz3104 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  return zcbz3104;
-}
-
-
-
-static void finish_sailgen_undefined_Capability(void)
-{    KILL(sail_int)(&zghz389);
-}
-
-static struct zCapability sailgen_bitsToCap(bool, lbits);
-
-struct zCapability zghz390;
-struct zEncMetadata zghz391;
-struct zCapability zghz392;
-sail_int zghz393;
-sail_int zghz394;
-lbits zghz395;
-sail_int zghz396;
-sail_int zghz397;
-sail_int zghz398;
-lbits zghz399;
-lbits zghz3100;
-lbits zghz3101;
-lbits zghz3102;
-lbits zghz3103;
-lbits zghz3104;
-lbits zghz3105;
-sail_int zghz3106;
-sail_int zghz3107;
-lbits zghz3108;
-sail_int zghz3109;
-sail_int zghz3110;
-sail_int zghz3111;
-sail_int zghz3112;
-sail_int zghz3113;
-sail_int zghz3114;
-lbits zghz3115;
-lbits zghz3116;
-lbits zghz3117;
-sail_int zghz3118;
-sail_int zghz3119;
-lbits zghz3120;
-sail_int zghz3121;
-sail_int zghz3122;
-sail_int zghz3123;
-sail_int zghz3124;
-sail_int zghz3125;
-sail_int zghz3126;
-lbits zghz3127;
-sail_int zghz3128;
-sail_int zghz3129;
-sail_int zghz3130;
-lbits zghz3131;
-sail_int zghz3132;
-sail_int zghz3133;
-sail_int zghz3134;
-sail_int zghz3135;
-sail_int zghz3136;
-sail_int zghz3137;
-
-static void startup_sailgen_bitsToCap(void)
-{
-
-
-
-  CREATE(sail_int)(&zghz393);
-  CREATE(sail_int)(&zghz394);
-  CREATE(lbits)(&zghz395);
-  CREATE(sail_int)(&zghz396);
-  CREATE(sail_int)(&zghz397);
-  CREATE(sail_int)(&zghz398);
-  CREATE(lbits)(&zghz399);
-  CREATE(lbits)(&zghz3100);
-  CREATE(lbits)(&zghz3101);
-  CREATE(lbits)(&zghz3102);
-  CREATE(lbits)(&zghz3103);
-  CREATE(lbits)(&zghz3104);
-  CREATE(lbits)(&zghz3105);
-  CREATE(sail_int)(&zghz3106);
-  CREATE(sail_int)(&zghz3107);
-  CREATE(lbits)(&zghz3108);
-  CREATE(sail_int)(&zghz3109);
-  CREATE(sail_int)(&zghz3110);
-  CREATE(sail_int)(&zghz3111);
-  CREATE(sail_int)(&zghz3112);
-  CREATE(sail_int)(&zghz3113);
-  CREATE(sail_int)(&zghz3114);
-  CREATE(lbits)(&zghz3115);
-  CREATE(lbits)(&zghz3116);
-  CREATE(lbits)(&zghz3117);
-  CREATE(sail_int)(&zghz3118);
-  CREATE(sail_int)(&zghz3119);
-  CREATE(lbits)(&zghz3120);
-  CREATE(sail_int)(&zghz3121);
-  CREATE(sail_int)(&zghz3122);
-  CREATE(sail_int)(&zghz3123);
-  CREATE(sail_int)(&zghz3124);
-  CREATE(sail_int)(&zghz3125);
-  CREATE(sail_int)(&zghz3126);
-  CREATE(lbits)(&zghz3127);
-  CREATE(sail_int)(&zghz3128);
-  CREATE(sail_int)(&zghz3129);
-  CREATE(sail_int)(&zghz3130);
-  CREATE(lbits)(&zghz3131);
-  CREATE(sail_int)(&zghz3132);
-  CREATE(sail_int)(&zghz3133);
-  CREATE(sail_int)(&zghz3134);
-  CREATE(sail_int)(&zghz3135);
-  CREATE(sail_int)(&zghz3136);
-  CREATE(sail_int)(&zghz3137);
-}
-
-static struct zCapability sailgen_bitsToCap(bool ztag, lbits zcap_bits)
-{
-  __label__ case_273, finish_match_272, end_function_274, end_block_exception_275;
-
-  struct zCapability zghz390;
-  struct zEncMetadata zghz391;
-  {
-    uint64_t zgaz3168;
-    {
-      int64_t zgaz3167;
-      {
-        int64_t zgaz3166;
-        {
-          RECREATE(sail_int)(&zghz3135);
-          CONVERT_OF(sail_int, mach_int)(&zghz3135, zxlen);
-          RECREATE(sail_int)(&zghz3136);
-          CONVERT_OF(sail_int, mach_int)(&zghz3136, INT64_C(2));
-          RECREATE(sail_int)(&zghz3137);
-          mult_int(&zghz3137, zghz3135, zghz3136);
-          zgaz3166 = CONVERT_OF(mach_int, sail_int)(zghz3137);
-        }
-        {
-          RECREATE(sail_int)(&zghz3132);
-          CONVERT_OF(sail_int, mach_int)(&zghz3132, zgaz3166);
-          RECREATE(sail_int)(&zghz3133);
-          CONVERT_OF(sail_int, mach_int)(&zghz3133, INT64_C(1));
-          RECREATE(sail_int)(&zghz3134);
-          sub_int(&zghz3134, zghz3132, zghz3133);
-          zgaz3167 = CONVERT_OF(mach_int, sail_int)(zghz3134);
-        }
-      }
-      {
-        RECREATE(sail_int)(&zghz3129);
-        CONVERT_OF(sail_int, mach_int)(&zghz3129, zgaz3167);
-        RECREATE(sail_int)(&zghz3130);
-        CONVERT_OF(sail_int, mach_int)(&zghz3130, zxlen);
-        RECREATE(lbits)(&zghz3131);
-        vector_subrange_lbits(&zghz3131, zcap_bits, zghz3129, zghz3130);
-        zgaz3168 = CONVERT_OF(fbits, lbits)(zghz3131, true);
-      }
-    }
-    zghz391 = sailgen_Mk_EncMetadata(zgaz3168);
-  }
-  bool zinternal_exponent;
-  {
-    uint64_t zgaz3165;
-    zgaz3165 = sailgen__get_EncMetadata_EF(zghz391);
-    zinternal_exponent = sailgen_internal_exponent_encdec_backwards(zgaz3165);
-  }
-  {
-    int64_t zMW;
-    zMW = zcap_mantissa_width;
-    int64_t zE;
-    if (zinternal_exponent) {
-      int64_t zgaz3164;
-      {
-        uint64_t zgaz3163;
-        zgaz3163 = sailgen_getMetadataInternalExponent(zghz391);
-        {
-          RECREATE(lbits)(&zghz3127);
-          CONVERT_OF(lbits, fbits)(&zghz3127, zgaz3163, UINT64_C(6) , true);
-          RECREATE(sail_int)(&zghz3128);
-          sail_unsigned(&zghz3128, zghz3127);
-          zgaz3164 = CONVERT_OF(mach_int, sail_int)(zghz3128);
-        }
-      }
-      {
-        RECREATE(sail_int)(&zghz3124);
-        CONVERT_OF(sail_int, mach_int)(&zghz3124, zcap_max_E);
-        RECREATE(sail_int)(&zghz3125);
-        CONVERT_OF(sail_int, mach_int)(&zghz3125, zgaz3164);
-        RECREATE(sail_int)(&zghz3126);
-        sub_int(&zghz3126, zghz3124, zghz3125);
-        zE = CONVERT_OF(mach_int, sail_int)(zghz3126);
-      }
-    } else {  zE = INT64_C(0);  }
-    uint64_t zLMSB;
-    if (zinternal_exponent) {  zLMSB = UINT64_C(0b01);  } else {
-      uint64_t zgaz3162;
-      zgaz3162 = sailgen_getMetadataL8(zghz391);
-      zLMSB = (UINT64_C(0b0) << 1) | zgaz3162;
-    }
-    uint64_t zT_low;
-    {
-      bool zgaz3161;
-      zgaz3161 = sailgen_not(zinternal_exponent);
-      if (zgaz3161) {  zT_low = sailgen__get_EncMetadata_TE(zghz391);  } else {  zT_low = UINT64_C(0b000);  }
-    }
-    uint64_t zB_low;
-    {
-      bool zgaz3160;
-      zgaz3160 = sailgen_not(zinternal_exponent);
-      if (zgaz3160) {  zB_low = sailgen__get_EncMetadata_BE(zghz391);  } else {  zB_low = UINT64_C(0b000);  }
-    }
-    sbits zT;
-    {
-      uint64_t zgaz3159;
-      zgaz3159 = sailgen__get_EncMetadata_Tm(zghz391);
-      zT = CONVERT_OF(sbits, fbits)((zgaz3159 << 3) | zT_low, UINT64_C(12) , true);
-    }
-    sbits zB;
-    {
-      uint64_t zgaz3158;
-      zgaz3158 = sailgen__get_EncMetadata_Bm(zghz391);
-      zB = CONVERT_OF(sbits, fbits)((zgaz3158 << 3) | zB_low, UINT64_C(14) , true);
-    }
-    uint64_t zLCout;
-    {
-      bool zgaz3157;
-      {
-        sbits zgaz3156;
-        {
-          int64_t zgaz3155;
-          {
-            RECREATE(sail_int)(&zghz3121);
-            CONVERT_OF(sail_int, mach_int)(&zghz3121, zMW);
-            RECREATE(sail_int)(&zghz3122);
-            CONVERT_OF(sail_int, mach_int)(&zghz3122, INT64_C(3));
-            RECREATE(sail_int)(&zghz3123);
-            sub_int(&zghz3123, zghz3121, zghz3122);
-            zgaz3155 = CONVERT_OF(mach_int, sail_int)(zghz3123);
-          }
-          {
-            RECREATE(lbits)(&zghz3117);
-            CONVERT_OF(lbits, sbits)(&zghz3117, zB, true);
-            RECREATE(sail_int)(&zghz3118);
-            CONVERT_OF(sail_int, mach_int)(&zghz3118, zgaz3155);
-            RECREATE(sail_int)(&zghz3119);
-            CONVERT_OF(sail_int, mach_int)(&zghz3119, INT64_C(0));
-            RECREATE(lbits)(&zghz3120);
-            vector_subrange_lbits(&zghz3120, zghz3117, zghz3118, zghz3119);
-            zgaz3156 = CONVERT_OF(sbits, lbits)(zghz3120, true);
-          }
-        }
-        {
-          RECREATE(lbits)(&zghz3115);
-          CONVERT_OF(lbits, sbits)(&zghz3115, zT, true);
-          RECREATE(lbits)(&zghz3116);
-          CONVERT_OF(lbits, sbits)(&zghz3116, zgaz3156, true);
-          zgaz3157 = sailgen_z8operatorz0zI_uz9(zghz3115, zghz3116);
-        }
-      }
-      if (zgaz3157) {  zLCout = UINT64_C(0b01);  } else {  zLCout = UINT64_C(0b00);  }
-    }
-    sbits zTshadowz328;
-    {
-      sbits zgaz3154;
-      {
-        sbits zgaz3153;
-        {
-          sbits zgaz3152;
-          {
-            int64_t zgaz3150;
-            {
-              RECREATE(sail_int)(&zghz3112);
-              CONVERT_OF(sail_int, mach_int)(&zghz3112, zMW);
-              RECREATE(sail_int)(&zghz3113);
-              CONVERT_OF(sail_int, mach_int)(&zghz3113, INT64_C(1));
-              RECREATE(sail_int)(&zghz3114);
-              sub_int(&zghz3114, zghz3112, zghz3113);
-              zgaz3150 = CONVERT_OF(mach_int, sail_int)(zghz3114);
-            }
-            int64_t zgaz3151;
-            {
-              RECREATE(sail_int)(&zghz3109);
-              CONVERT_OF(sail_int, mach_int)(&zghz3109, zMW);
-              RECREATE(sail_int)(&zghz3110);
-              CONVERT_OF(sail_int, mach_int)(&zghz3110, INT64_C(2));
-              RECREATE(sail_int)(&zghz3111);
-              sub_int(&zghz3111, zghz3109, zghz3110);
-              zgaz3151 = CONVERT_OF(mach_int, sail_int)(zghz3111);
-            }
-            {
-              RECREATE(lbits)(&zghz3105);
-              CONVERT_OF(lbits, sbits)(&zghz3105, zB, true);
-              RECREATE(sail_int)(&zghz3106);
-              CONVERT_OF(sail_int, mach_int)(&zghz3106, zgaz3150);
-              RECREATE(sail_int)(&zghz3107);
-              CONVERT_OF(sail_int, mach_int)(&zghz3107, zgaz3151);
-              RECREATE(lbits)(&zghz3108);
-              vector_subrange_lbits(&zghz3108, zghz3105, zghz3106, zghz3107);
-              zgaz3152 = CONVERT_OF(sbits, lbits)(zghz3108, true);
-            }
-          }
-          {
-            RECREATE(lbits)(&zghz3102);
-            CONVERT_OF(lbits, sbits)(&zghz3102, zgaz3152, true);
-            RECREATE(lbits)(&zghz3103);
-            CONVERT_OF(lbits, fbits)(&zghz3103, zLCout, UINT64_C(2) , true);
-            RECREATE(lbits)(&zghz3104);
-            add_bits(&zghz3104, zghz3102, zghz3103);
-            zgaz3153 = CONVERT_OF(sbits, lbits)(zghz3104, true);
-          }
-        }
-        {
-          RECREATE(lbits)(&zghz399);
-          CONVERT_OF(lbits, sbits)(&zghz399, zgaz3153, true);
-          RECREATE(lbits)(&zghz3100);
-          CONVERT_OF(lbits, fbits)(&zghz3100, zLMSB, UINT64_C(2) , true);
-          RECREATE(lbits)(&zghz3101);
-          add_bits(&zghz3101, zghz399, zghz3100);
-          zgaz3154 = CONVERT_OF(sbits, lbits)(zghz3101, true);
-        }
-      }
-      zTshadowz328 = append_ss(zgaz3154, zT);
-    }
-    uint64_t zgaz3141;
-    zgaz3141 = sailgen__get_EncMetadata_SDP(zghz391);
-    uint64_t zgaz3142;
-    zgaz3142 = sailgen__get_EncMetadata_AP_M(zghz391);
-    uint64_t zgaz3143;
-    zgaz3143 = sailgen__get_EncMetadata_CL(zghz391);
-    bool zgaz3145;
-    {
-      uint64_t zgaz3144;
-      zgaz3144 = sailgen__get_EncMetadata_CT(zghz391);
-      zgaz3145 = sailgen_bool_bits_backwards(zgaz3144);
-    }
-    uint64_t zgaz3146;
-    zgaz3146 = sailgen__get_EncMetadata_reserved_0(zghz391);
-    uint64_t zgaz3147;
-    zgaz3147 = sailgen__get_EncMetadata_reserved_1(zghz391);
-    uint64_t zgaz3149;
-    {
-      int64_t zgaz3148;
-      {
-        RECREATE(sail_int)(&zghz396);
-        CONVERT_OF(sail_int, mach_int)(&zghz396, zxlen);
-        RECREATE(sail_int)(&zghz397);
-        CONVERT_OF(sail_int, mach_int)(&zghz397, INT64_C(1));
-        RECREATE(sail_int)(&zghz398);
-        sub_int(&zghz398, zghz396, zghz397);
-        zgaz3148 = CONVERT_OF(mach_int, sail_int)(zghz398);
-      }
-      {
-        RECREATE(sail_int)(&zghz393);
-        CONVERT_OF(sail_int, mach_int)(&zghz393, zgaz3148);
-        RECREATE(sail_int)(&zghz394);
-        CONVERT_OF(sail_int, mach_int)(&zghz394, INT64_C(0));
-        RECREATE(lbits)(&zghz395);
-        vector_subrange_lbits(&zghz395, zcap_bits, zghz393, zghz394);
-        zgaz3149 = CONVERT_OF(fbits, lbits)(zghz395, true);
-      }
-    }
-    struct zCapability zghz392;
-    zghz392.zB = CONVERT_OF(fbits, sbits)(zB, true);
-    zghz392.zE = zE;
-    zghz392.zT = CONVERT_OF(fbits, sbits)(zTshadowz328, true);
-    zghz392.zaddress = zgaz3149;
-    zghz392.zap_m = zgaz3142;
-    zghz392.zcl = zgaz3143;
-    zghz392.zinternal_exponent = zinternal_exponent;
-    zghz392.zreserved_0 = zgaz3146;
-    zghz392.zreserved_1 = zgaz3147;
-    zghz392.zsd_perms = zgaz3141;
-    zghz392.zsealed = zgaz3145;
-    zghz392.ztag = ztag;
-    zghz390 = zghz392;
-    goto finish_match_272;
-  }
-case_273: ;
-  sail_match_failure("bitsToCap");
-finish_match_272: ;
-end_function_274: ;
-  return zghz390;
-end_block_exception_275: ;
-  struct zCapability zcbz3105 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  return zcbz3105;
-}
-
-
-
-static void finish_sailgen_bitsToCap(void)
-{
-  KILL(sail_int)(&zghz3137);
-  KILL(sail_int)(&zghz3136);
-  KILL(sail_int)(&zghz3135);
-  KILL(sail_int)(&zghz3134);
-  KILL(sail_int)(&zghz3133);
-  KILL(sail_int)(&zghz3132);
-  KILL(lbits)(&zghz3131);
-  KILL(sail_int)(&zghz3130);
-  KILL(sail_int)(&zghz3129);
-  KILL(sail_int)(&zghz3128);
-  KILL(lbits)(&zghz3127);
-  KILL(sail_int)(&zghz3126);
-  KILL(sail_int)(&zghz3125);
-  KILL(sail_int)(&zghz3124);
-  KILL(sail_int)(&zghz3123);
-  KILL(sail_int)(&zghz3122);
-  KILL(sail_int)(&zghz3121);
-  KILL(lbits)(&zghz3120);
-  KILL(sail_int)(&zghz3119);
-  KILL(sail_int)(&zghz3118);
-  KILL(lbits)(&zghz3117);
-  KILL(lbits)(&zghz3116);
-  KILL(lbits)(&zghz3115);
-  KILL(sail_int)(&zghz3114);
-  KILL(sail_int)(&zghz3113);
-  KILL(sail_int)(&zghz3112);
-  KILL(sail_int)(&zghz3111);
-  KILL(sail_int)(&zghz3110);
-  KILL(sail_int)(&zghz3109);
-  KILL(lbits)(&zghz3108);
-  KILL(sail_int)(&zghz3107);
-  KILL(sail_int)(&zghz3106);
-  KILL(lbits)(&zghz3105);
-  KILL(lbits)(&zghz3104);
-  KILL(lbits)(&zghz3103);
-  KILL(lbits)(&zghz3102);
-  KILL(lbits)(&zghz3101);
-  KILL(lbits)(&zghz3100);
-  KILL(lbits)(&zghz399);
-  KILL(sail_int)(&zghz398);
-  KILL(sail_int)(&zghz397);
-  KILL(sail_int)(&zghz396);
-  KILL(lbits)(&zghz395);
-  KILL(sail_int)(&zghz394);
-  KILL(sail_int)(&zghz393);
-}
-
-static struct zEncMetadata sailgen_capToMetadataBits(struct zCapability);
-
-struct zEncMetadata zghz3138;
-struct zEncMetadata zghz3139;
-struct zEncMetadata zghz3140;
-struct zEncMetadata zghz3141;
-struct zEncMetadata zghz3142;
-struct zEncMetadata zghz3143;
-struct zEncMetadata zghz3144;
-sail_int zghz3145;
-sail_int zghz3146;
-sail_int zghz3147;
-struct zEncMetadata zghz3148;
-sail_int zghz3149;
-sail_int zghz3150;
-sail_int zghz3151;
-struct zEncMetadata zghz3152;
-struct zEncMetadata zghz3153;
-struct zEncMetadata zghz3154;
-struct zEncMetadata zghz3155;
-struct zEncMetadata zghz3156;
-sail_int zghz3157;
-sail_int zghz3158;
-sail_int zghz3159;
-sail_int zghz3160;
-sail_int zghz3161;
-sail_int zghz3162;
-sail_int zghz3163;
-sail_int zghz3164;
-sail_int zghz3165;
-sail_int zghz3166;
-sail_int zghz3167;
-sail_int zghz3168;
-sail_int zghz3169;
-sail_int zghz3170;
-sail_int zghz3171;
-sail_int zghz3172;
-sail_int zghz3173;
-sail_int zghz3174;
-sail_int zghz3175;
-sail_int zghz3176;
-lbits zghz3177;
-sail_int zghz3178;
-sail_int zghz3179;
-sail_int zghz3180;
-
-static void startup_sailgen_capToMetadataBits(void)
-{
-
-
-
-
-
-
-
-  CREATE(sail_int)(&zghz3145);
-  CREATE(sail_int)(&zghz3146);
-  CREATE(sail_int)(&zghz3147);
-
-  CREATE(sail_int)(&zghz3149);
-  CREATE(sail_int)(&zghz3150);
-  CREATE(sail_int)(&zghz3151);
-
-
-
-
-
-  CREATE(sail_int)(&zghz3157);
-  CREATE(sail_int)(&zghz3158);
-  CREATE(sail_int)(&zghz3159);
-  CREATE(sail_int)(&zghz3160);
-  CREATE(sail_int)(&zghz3161);
-  CREATE(sail_int)(&zghz3162);
-  CREATE(sail_int)(&zghz3163);
-  CREATE(sail_int)(&zghz3164);
-  CREATE(sail_int)(&zghz3165);
-  CREATE(sail_int)(&zghz3166);
-  CREATE(sail_int)(&zghz3167);
-  CREATE(sail_int)(&zghz3168);
-  CREATE(sail_int)(&zghz3169);
-  CREATE(sail_int)(&zghz3170);
-  CREATE(sail_int)(&zghz3171);
-  CREATE(sail_int)(&zghz3172);
-  CREATE(sail_int)(&zghz3173);
-  CREATE(sail_int)(&zghz3174);
-  CREATE(sail_int)(&zghz3175);
-  CREATE(sail_int)(&zghz3176);
-  CREATE(lbits)(&zghz3177);
-  CREATE(sail_int)(&zghz3178);
-  CREATE(sail_int)(&zghz3179);
-  CREATE(sail_int)(&zghz3180);
-}
-
-// struct tuple_(%bit, %bv3, %bv3)
-struct ztuple_z8z5bitzCz0z5bv3zCz0z5bv3z9 {
-  fbits ztup0;
-  uint64_t ztup1;
-  uint64_t ztup2;
-};
-
-static void COPY(ztuple_z8z5bitzCz0z5bv3zCz0z5bv3z9)(struct ztuple_z8z5bitzCz0z5bv3zCz0z5bv3z9 *rop, const struct ztuple_z8z5bitzCz0z5bv3zCz0z5bv3z9 op) {
+static void COPY(ztuple_z8z5bv1zCz0z5bv3zCz0z5bv3z9)(struct ztuple_z8z5bv1zCz0z5bv3zCz0z5bv3z9 *rop, const struct ztuple_z8z5bv1zCz0z5bv3zCz0z5bv3z9 op) {
   rop->ztup0 = op.ztup0;
   rop->ztup1 = op.ztup1;
   rop->ztup2 = op.ztup2;
 }
 
-static bool EQUAL(ztuple_z8z5bitzCz0z5bv3zCz0z5bv3z9)(struct ztuple_z8z5bitzCz0z5bv3zCz0z5bv3z9 op1, struct ztuple_z8z5bitzCz0z5bv3zCz0z5bv3z9 op2) {
+static bool EQUAL(ztuple_z8z5bv1zCz0z5bv3zCz0z5bv3z9)(struct ztuple_z8z5bv1zCz0z5bv3zCz0z5bv3z9 op1, struct ztuple_z8z5bv1zCz0z5bv3zCz0z5bv3z9 op2) {
   return EQUAL(fbits)(op1.ztup0, op2.ztup0) && EQUAL(fbits)(op1.ztup1, op2.ztup1) && EQUAL(fbits)(op1.ztup2, op2.ztup2);
 }
-
-static struct zEncMetadata sailgen_capToMetadataBits(struct zCapability zcap)
-{
-  __label__ case_278, finish_match_277, end_function_279, end_block_exception_280;
-
-  struct zEncMetadata zghz3138;
-  uint64_t zE;
-  {
-    int64_t zgaz3214;
-    {
-      int64_t zgaz3213;
-      zgaz3213 = zcap.zE;
-      {
-        RECREATE(sail_int)(&zghz3178);
-        CONVERT_OF(sail_int, mach_int)(&zghz3178, zcap_max_E);
-        RECREATE(sail_int)(&zghz3179);
-        CONVERT_OF(sail_int, mach_int)(&zghz3179, zgaz3213);
-        RECREATE(sail_int)(&zghz3180);
-        sub_int(&zghz3180, zghz3178, zghz3179);
-        zgaz3214 = CONVERT_OF(mach_int, sail_int)(zghz3180);
-      }
-    }
-    {
-      RECREATE(sail_int)(&zghz3175);
-      CONVERT_OF(sail_int, mach_int)(&zghz3175, zcap_E_width);
-      RECREATE(sail_int)(&zghz3176);
-      CONVERT_OF(sail_int, mach_int)(&zghz3176, zgaz3214);
-      RECREATE(lbits)(&zghz3177);
-      sailgen_to_bits(&zghz3177, zghz3175, zghz3176);
-      zE = CONVERT_OF(fbits, lbits)(zghz3177, true);
-    }
-  }
-  struct ztuple_z8z5bitzCz0z5bv3zCz0z5bv3z9 zgaz3187;
-  {
-    bool zgaz3169;
-    zgaz3169 = zcap.zinternal_exponent;
-    if (zgaz3169) {
-      fbits zgaz3174;
-      {
-        int64_t zgaz3170;
-        {
-          RECREATE(sail_int)(&zghz3172);
-          CONVERT_OF(sail_int, mach_int)(&zghz3172, zcap_E_width);
-          RECREATE(sail_int)(&zghz3173);
-          CONVERT_OF(sail_int, mach_int)(&zghz3173, INT64_C(1));
-          RECREATE(sail_int)(&zghz3174);
-          sub_int(&zghz3174, zghz3172, zghz3173);
-          zgaz3170 = CONVERT_OF(mach_int, sail_int)(zghz3174);
-        }
-        zgaz3174 = (UINT64_C(1) & (zE >> zgaz3170));
-      }
-      uint64_t zgaz3175;
-      {
-        int64_t zgaz3172;
-        {
-          int64_t zgaz3171;
-          {
-            RECREATE(sail_int)(&zghz3169);
-            CONVERT_OF(sail_int, mach_int)(&zghz3169, zcap_xe_width);
-            RECREATE(sail_int)(&zghz3170);
-            CONVERT_OF(sail_int, mach_int)(&zghz3170, INT64_C(2));
-            RECREATE(sail_int)(&zghz3171);
-            mult_int(&zghz3171, zghz3169, zghz3170);
-            zgaz3171 = CONVERT_OF(mach_int, sail_int)(zghz3171);
-          }
-          {
-            RECREATE(sail_int)(&zghz3166);
-            CONVERT_OF(sail_int, mach_int)(&zghz3166, zgaz3171);
-            RECREATE(sail_int)(&zghz3167);
-            CONVERT_OF(sail_int, mach_int)(&zghz3167, INT64_C(1));
-            RECREATE(sail_int)(&zghz3168);
-            sub_int(&zghz3168, zghz3166, zghz3167);
-            zgaz3172 = CONVERT_OF(mach_int, sail_int)(zghz3168);
-          }
-        }
-        zgaz3175 = (safe_rshift(UINT64_MAX, 64 - 3) & (zE >> zcap_xe_width));
-      }
-      uint64_t zgaz3176;
-      {
-        int64_t zgaz3173;
-        {
-          RECREATE(sail_int)(&zghz3163);
-          CONVERT_OF(sail_int, mach_int)(&zghz3163, zcap_xe_width);
-          RECREATE(sail_int)(&zghz3164);
-          CONVERT_OF(sail_int, mach_int)(&zghz3164, INT64_C(1));
-          RECREATE(sail_int)(&zghz3165);
-          sub_int(&zghz3165, zghz3163, zghz3164);
-          zgaz3173 = CONVERT_OF(mach_int, sail_int)(zghz3165);
-        }
-        zgaz3176 = (safe_rshift(UINT64_MAX, 64 - 3) & (zE >> INT64_C(0)));
-      }
-      struct ztuple_z8z5bitzCz0z5bv3zCz0z5bv3z9 zgsz3219;
-      zgsz3219.ztup0 = zgaz3174;
-      zgsz3219.ztup1 = zgaz3175;
-      zgsz3219.ztup2 = zgaz3176;
-      zgaz3187 = zgsz3219;
-    } else {
-      fbits zgaz3184;
-      {
-        uint64_t zgaz3179;
-        {
-          uint64_t zgaz3177;
-          zgaz3177 = zcap.zT;
-          uint64_t zgaz3178;
-          zgaz3178 = zcap.zB;
-          zgaz3179 = ((zgaz3177 - zgaz3178) & UINT64_C(0b11111111111111));
-        }
-        zgaz3184 = (UINT64_C(1) & (zgaz3179 >> INT64_C(8)));
-      }
-      uint64_t zgaz3185;
-      {
-        uint64_t zgaz3180;
-        zgaz3180 = zcap.zT;
-        int64_t zgaz3181;
-        {
-          RECREATE(sail_int)(&zghz3160);
-          CONVERT_OF(sail_int, mach_int)(&zghz3160, zcap_xe_width);
-          RECREATE(sail_int)(&zghz3161);
-          CONVERT_OF(sail_int, mach_int)(&zghz3161, INT64_C(1));
-          RECREATE(sail_int)(&zghz3162);
-          sub_int(&zghz3162, zghz3160, zghz3161);
-          zgaz3181 = CONVERT_OF(mach_int, sail_int)(zghz3162);
-        }
-        zgaz3185 = (safe_rshift(UINT64_MAX, 64 - 3) & (zgaz3180 >> INT64_C(0)));
-      }
-      uint64_t zgaz3186;
-      {
-        uint64_t zgaz3182;
-        zgaz3182 = zcap.zB;
-        int64_t zgaz3183;
-        {
-          RECREATE(sail_int)(&zghz3157);
-          CONVERT_OF(sail_int, mach_int)(&zghz3157, zcap_xe_width);
-          RECREATE(sail_int)(&zghz3158);
-          CONVERT_OF(sail_int, mach_int)(&zghz3158, INT64_C(1));
-          RECREATE(sail_int)(&zghz3159);
-          sub_int(&zghz3159, zghz3157, zghz3158);
-          zgaz3183 = CONVERT_OF(mach_int, sail_int)(zghz3159);
-        }
-        zgaz3186 = (safe_rshift(UINT64_MAX, 64 - 3) & (zgaz3182 >> INT64_C(0)));
-      }
-      struct ztuple_z8z5bitzCz0z5bv3zCz0z5bv3z9 zgsz3218;
-      zgsz3218.ztup0 = zgaz3184;
-      zgsz3218.ztup1 = zgaz3185;
-      zgsz3218.ztup2 = zgaz3186;
-      zgaz3187 = zgsz3218;
-    }
-  }
-  {
-    fbits zL8;
-    zL8 = zgaz3187.ztup0;
-    uint64_t zTE;
-    zTE = zgaz3187.ztup1;
-    uint64_t zBE;
-    zBE = zgaz3187.ztup2;
-    int64_t zMW;
-    zMW = zcap_mantissa_width;
-    struct zEncMetadata zghz3139;
-    {
-      struct zEncMetadata zghz3140;
-      {
-        struct zEncMetadata zghz3141;
-        {
-          struct zEncMetadata zghz3142;
-          {
-            struct zEncMetadata zghz3143;
-            {
-              struct zEncMetadata zghz3144;
-              {
-                struct zEncMetadata zghz3148;
-                {
-                  struct zEncMetadata zghz3152;
-                  {
-                    struct zEncMetadata zghz3153;
-                    {
-                      struct zEncMetadata zghz3154;
-                      {
-                        struct zEncMetadata zghz3155;
-                        {
-                          uint64_t zgaz3188;
-                          zgaz3188 = zcap.zsd_perms;
-                          struct zEncMetadata zghz3156;
-                          zghz3156.zbits = UINT64_C(0x0000000000000000);
-                          zghz3155 = sailgen__update_EncMetadata_SDP(zghz3156, zgaz3188);
-                        }
-                        uint64_t zgaz3190;
-                        zgaz3190 = zcap.zap_m;
-                        zghz3154 = sailgen__update_EncMetadata_AP_M(zghz3155, zgaz3190);
-                      }
-                      uint64_t zgaz3192;
-                      zgaz3192 = zcap.zcl;
-                      zghz3153 = sailgen__update_EncMetadata_CL(zghz3154, zgaz3192);
-                    }
-                    uint64_t zgaz3195;
-                    {
-                      bool zgaz3193;
-                      zgaz3193 = zcap.zsealed;
-                      zgaz3195 = sailgen_bool_bits_forwards(zgaz3193);
-                    }
-                    zghz3152 = sailgen__update_EncMetadata_CT(zghz3153, zgaz3195);
-                  }
-                  uint64_t zgaz3198;
-                  {
-                    bool zgaz3196;
-                    zgaz3196 = zcap.zinternal_exponent;
-                    zgaz3198 = sailgen_internal_exponent_encdec_forwards(zgaz3196);
-                  }
-                  zghz3148 = sailgen__update_EncMetadata_EF(zghz3152, zgaz3198);
-                }
-                uint64_t zgaz3202;
-                {
-                  uint64_t zgaz3199;
-                  zgaz3199 = zcap.zT;
-                  int64_t zgaz3200;
-                  {
-                    RECREATE(sail_int)(&zghz3149);
-                    CONVERT_OF(sail_int, mach_int)(&zghz3149, zMW);
-                    RECREATE(sail_int)(&zghz3150);
-                    CONVERT_OF(sail_int, mach_int)(&zghz3150, INT64_C(3));
-                    RECREATE(sail_int)(&zghz3151);
-                    sub_int(&zghz3151, zghz3149, zghz3150);
-                    zgaz3200 = CONVERT_OF(mach_int, sail_int)(zghz3151);
-                  }
-                  zgaz3202 = (safe_rshift(UINT64_MAX, 64 - 9) & (zgaz3199 >> zcap_xe_width));
-                }
-                zghz3144 = sailgen__update_EncMetadata_Tm(zghz3148, zgaz3202);
-              }
-              uint64_t zgaz3206;
-              {
-                uint64_t zgaz3203;
-                zgaz3203 = zcap.zB;
-                int64_t zgaz3204;
-                {
-                  RECREATE(sail_int)(&zghz3145);
-                  CONVERT_OF(sail_int, mach_int)(&zghz3145, zMW);
-                  RECREATE(sail_int)(&zghz3146);
-                  CONVERT_OF(sail_int, mach_int)(&zghz3146, INT64_C(1));
-                  RECREATE(sail_int)(&zghz3147);
-                  sub_int(&zghz3147, zghz3145, zghz3146);
-                  zgaz3204 = CONVERT_OF(mach_int, sail_int)(zghz3147);
-                }
-                zgaz3206 = (safe_rshift(UINT64_MAX, 64 - 11) & (zgaz3203 >> zcap_xe_width));
-              }
-              zghz3143 = sailgen__update_EncMetadata_Bm(zghz3144, zgaz3206);
-            }
-            zghz3142 = sailgen__update_EncMetadata_TE(zghz3143, zTE);
-          }
-          zghz3141 = sailgen__update_EncMetadata_BE(zghz3142, zBE);
-        }
-        uint64_t zgaz3210;
-        zgaz3210 = zcap.zreserved_1;
-        zghz3140 = sailgen__update_EncMetadata_reserved_1(zghz3141, zgaz3210);
-      }
-      uint64_t zgaz3212;
-      zgaz3212 = zcap.zreserved_0;
-      zghz3139 = sailgen__update_EncMetadata_reserved_0(zghz3140, zgaz3212);
-    }
-    uint64_t zgsz3222;
-    zgsz3222 = UINT64_C(0b0);
-    zgsz3222 = update_fbits(zgsz3222, INT64_C(0), zL8);
-    zghz3138 = sailgen_setMetadataL8(zghz3139, zgsz3222);
-    goto finish_match_277;
-  }
-case_278: ;
-  sail_match_failure("capToMetadataBits");
-finish_match_277: ;
-end_function_279: ;
-  return zghz3138;
-end_block_exception_280: ;
-  struct zEncMetadata zcbz3106 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz3106;
-}
-
-
-
-static void finish_sailgen_capToMetadataBits(void)
-{
-  KILL(sail_int)(&zghz3180);
-  KILL(sail_int)(&zghz3179);
-  KILL(sail_int)(&zghz3178);
-  KILL(lbits)(&zghz3177);
-  KILL(sail_int)(&zghz3176);
-  KILL(sail_int)(&zghz3175);
-  KILL(sail_int)(&zghz3174);
-  KILL(sail_int)(&zghz3173);
-  KILL(sail_int)(&zghz3172);
-  KILL(sail_int)(&zghz3171);
-  KILL(sail_int)(&zghz3170);
-  KILL(sail_int)(&zghz3169);
-  KILL(sail_int)(&zghz3168);
-  KILL(sail_int)(&zghz3167);
-  KILL(sail_int)(&zghz3166);
-  KILL(sail_int)(&zghz3165);
-  KILL(sail_int)(&zghz3164);
-  KILL(sail_int)(&zghz3163);
-  KILL(sail_int)(&zghz3162);
-  KILL(sail_int)(&zghz3161);
-  KILL(sail_int)(&zghz3160);
-  KILL(sail_int)(&zghz3159);
-  KILL(sail_int)(&zghz3158);
-  KILL(sail_int)(&zghz3157);
-  KILL(sail_int)(&zghz3151);
-  KILL(sail_int)(&zghz3150);
-  KILL(sail_int)(&zghz3149);
-  KILL(sail_int)(&zghz3147);
-  KILL(sail_int)(&zghz3146);
-  KILL(sail_int)(&zghz3145);
-}
-
-static struct zCapability znull_cap;
-static void create_letbind_24(void) {
-
-
-  struct zCapability zgsz3225;
-  uint64_t zgaz3217;
-  {
-    uint64_t zgaz3216;
-    {
-      int64_t zgaz3215;
-      {
-        sail_int zgsz3478;
-        CREATE(sail_int)(&zgsz3478);
-        CONVERT_OF(sail_int, mach_int)(&zgsz3478, zcap_mantissa_width);
-        sail_int zgsz3479;
-        CREATE(sail_int)(&zgsz3479);
-        CONVERT_OF(sail_int, mach_int)(&zgsz3479, INT64_C(2));
-        sail_int zgsz3480;
-        CREATE(sail_int)(&zgsz3480);
-        sub_int(&zgsz3480, zgsz3478, zgsz3479);
-        zgaz3215 = CONVERT_OF(mach_int, sail_int)(zgsz3480);
-        KILL(sail_int)(&zgsz3480);
-        KILL(sail_int)(&zgsz3479);
-        KILL(sail_int)(&zgsz3478);
-      }
-      {
-        sail_int zgsz3476;
-        CREATE(sail_int)(&zgsz3476);
-        CONVERT_OF(sail_int, mach_int)(&zgsz3476, zgaz3215);
-        lbits zgsz3477;
-        CREATE(lbits)(&zgsz3477);
-        sailgen_zzeros_implicit(&zgsz3477, zgsz3476);
-        zgaz3216 = CONVERT_OF(fbits, lbits)(zgsz3477, true);
-        KILL(lbits)(&zgsz3477);
-        KILL(sail_int)(&zgsz3476);
-      }
-    }
-    zgaz3217 = (UINT64_C(0b01) << 12) | zgaz3216;
-  }
-  struct zCapability zgsz3224;
-  zgsz3224.zB = UINT64_C(0b00000000000000);
-  zgsz3224.zE = zcap_max_E;
-  zgsz3224.zT = zgaz3217;
-  zgsz3224.zaddress = UINT64_C(0x0000000000000000);
-  zgsz3224.zap_m = znull_ap_m;
-  zgsz3224.zcl = UINT64_C(0b0);
-  zgsz3224.zinternal_exponent = true;
-  zgsz3224.zreserved_0 = UINT64_C(0b000000000000000);
-  zgsz3224.zreserved_1 = UINT64_C(0b0000000);
-  zgsz3224.zsd_perms = UINT64_C(0x0);
-  zgsz3224.zsealed = false;
-  zgsz3224.ztag = false;
-  zgsz3225 = zgsz3224;
-  znull_cap = zgsz3225;
-let_end_281: ;
-}
-static void kill_letbind_24(void) {
-}
-
-static struct zCapability zinfinite_cap;
-static void create_letbind_25(void) {
-
-
-  struct zCapability zgsz3227;
-  struct zCapability zgsz3226;
-  zgsz3226 = znull_cap;
-  zgsz3226.zap_m = zinfinite_ap_m;
-  zgsz3226.zcl = UINT64_C(0b1);
-  zgsz3226.zsd_perms = UINT64_C(0xF);
-  zgsz3226.ztag = true;
-  zgsz3227 = zgsz3226;
-  zinfinite_cap = zgsz3227;
-let_end_282: ;
-}
-static void kill_letbind_25(void) {
-}
-
-static bool sailgen_boundsMalformed(struct zCapability);
-
-sail_int zghz3181;
-sail_int zghz3182;
-sail_int zghz3183;
-sail_int zghz3184;
-sail_int zghz3185;
-sail_int zghz3186;
-sail_int zghz3187;
-lbits zghz3188;
-
-static void startup_sailgen_boundsMalformed(void)
-{
-  CREATE(sail_int)(&zghz3181);
-  CREATE(sail_int)(&zghz3182);
-  CREATE(sail_int)(&zghz3183);
-  CREATE(sail_int)(&zghz3184);
-  CREATE(sail_int)(&zghz3185);
-  CREATE(sail_int)(&zghz3186);
-  CREATE(sail_int)(&zghz3187);
-  CREATE(lbits)(&zghz3188);
-}
-
-static bool sailgen_boundsMalformed(struct zCapability zcap)
-{
-  __label__ end_function_284, end_block_exception_285;
-
-  bool zcbz362;
-  bool zgaz3232;
-  zgaz3232 = zcap.zinternal_exponent;
-  bool zgsz3234;
-  if (zgaz3232) {
-    int64_t zMW;
-    zMW = zcap_mantissa_width;
-    bool zmalformedMSB;
-    {
-      bool zgaz3231;
-      {
-        bool zgaz3224;
-        {
-          int64_t zgaz3221;
-          zgaz3221 = zcap.zE;
-          zgaz3224 = (zgaz3221 == zcap_max_E);
-        }
-        bool zgsz3228;
-        if (zgaz3224) {
-          uint64_t zgaz3222;
-          zgaz3222 = zcap.zB;
-          uint64_t zgaz3223;
-          {
-            RECREATE(sail_int)(&zghz3187);
-            CONVERT_OF(sail_int, mach_int)(&zghz3187, zMW);
-            RECREATE(lbits)(&zghz3188);
-            sailgen_zzeros_implicit(&zghz3188, zghz3187);
-            zgaz3223 = CONVERT_OF(fbits, lbits)(zghz3188, true);
-          }
-          zgsz3228 = (zgaz3222 != zgaz3223);
-        } else {  zgsz3228 = false;  }
-        zgaz3231 = zgsz3228;
-      }
-      bool zgsz3230;
-      if (zgaz3231) {  zgsz3230 = true;  } else {
-        bool zgaz3230;
-        {
-          int64_t zgaz3225;
-          zgaz3225 = zcap.zE;
-          int64_t zgaz3226;
-          {
-            RECREATE(sail_int)(&zghz3184);
-            CONVERT_OF(sail_int, mach_int)(&zghz3184, zcap_max_E);
-            RECREATE(sail_int)(&zghz3185);
-            CONVERT_OF(sail_int, mach_int)(&zghz3185, INT64_C(1));
-            RECREATE(sail_int)(&zghz3186);
-            sub_int(&zghz3186, zghz3184, zghz3185);
-            zgaz3226 = CONVERT_OF(mach_int, sail_int)(zghz3186);
-          }
-          zgaz3230 = (zgaz3225 == zgaz3226);
-        }
-        bool zgsz3229;
-        if (zgaz3230) {
-          fbits zgaz3229;
-          {
-            uint64_t zgaz3227;
-            zgaz3227 = zcap.zB;
-            int64_t zgaz3228;
-            {
-              RECREATE(sail_int)(&zghz3181);
-              CONVERT_OF(sail_int, mach_int)(&zghz3181, zMW);
-              RECREATE(sail_int)(&zghz3182);
-              CONVERT_OF(sail_int, mach_int)(&zghz3182, INT64_C(1));
-              RECREATE(sail_int)(&zghz3183);
-              sub_int(&zghz3183, zghz3181, zghz3182);
-              zgaz3228 = CONVERT_OF(mach_int, sail_int)(zghz3183);
-            }
-            zgaz3229 = (UINT64_C(1) & (zgaz3227 >> zgaz3228));
-          }
-          zgsz3229 = sailgen_neq_anythingzItzK(zgaz3229, UINT64_C(0));
-        } else {  zgsz3229 = false;  }
-        zgsz3230 = zgsz3229;
-      }
-      zmalformedMSB = zgsz3230;
-    }
-    bool zmalformedLSB;
-    {
-      bool zgaz3220;
-      {
-        int64_t zgaz3218;
-        zgaz3218 = zcap.zE;
-        zgaz3220 = (zgaz3218 < INT64_C(0));
-      }
-      bool zgsz3232;
-      if (zgaz3220) {  zgsz3232 = true;  } else {
-        bool zgsz3231;
-        if (zcap_use_L8) {
-          int64_t zgaz3219;
-          zgaz3219 = zcap.zE;
-          zgsz3231 = (zgaz3219 == INT64_C(0));
-        } else {  zgsz3231 = false;  }
-        zgsz3232 = zgsz3231;
-      }
-      zmalformedLSB = zgsz3232;
-    }
-    bool zgsz3233;
-    if (zmalformedMSB) {  zgsz3233 = true;  } else {  zgsz3233 = zmalformedLSB;  }
-    zgsz3234 = zgsz3233;
-  } else {  zgsz3234 = false;  }
-  zcbz362 = zgsz3234;
-end_function_284: ;
-  return zcbz362;
-end_block_exception_285: ;
-
-  return false;
-}
-
-
-
-static void finish_sailgen_boundsMalformed(void)
-{
-  KILL(lbits)(&zghz3188);
-  KILL(sail_int)(&zghz3187);
-  KILL(sail_int)(&zghz3186);
-  KILL(sail_int)(&zghz3185);
-  KILL(sail_int)(&zghz3184);
-  KILL(sail_int)(&zghz3183);
-  KILL(sail_int)(&zghz3182);
-  KILL(sail_int)(&zghz3181);
-}
-
-static void sailgen_getCapBoundsBits(struct zoptionzIz8bzCbz9zK *rop, struct zCapability);
-
-lbits zghz3189;
-lbits zghz3190;
-sail_int zghz3191;
-sail_int zghz3192;
-lbits zghz3193;
-sail_int zghz3194;
-sail_int zghz3195;
-sail_int zghz3196;
-sail_int zghz3197;
-sail_int zghz3198;
-lbits zghz3199;
-lbits zghz3200;
-sail_int zghz3201;
-sail_int zghz3202;
-sail_int zghz3203;
-sail_int zghz3204;
-sail_int zghz3205;
-lbits zghz3206;
-sail_int zghz3207;
-sail_int zghz3208;
-sail_int zghz3209;
-sail_int zghz3210;
-sail_int zghz3211;
-sail_int zghz3212;
-sail_int zghz3213;
-lbits zghz3214;
-sail_int zghz3215;
-lbits zghz3216;
-lbits zghz3217;
-lbits zghz3218;
-lbits zghz3219;
-sail_int zghz3220;
-lbits zghz3221;
-lbits zghz3222;
-sail_int zghz3223;
-lbits zghz3224;
-lbits zghz3225;
-sail_int zghz3226;
-lbits zghz3227;
-lbits zghz3228;
-lbits zghz3229;
-lbits zghz3230;
-sail_int zghz3231;
-lbits zghz3232;
-lbits zghz3233;
-sail_int zghz3234;
-lbits zghz3235;
-lbits zghz3236;
-sail_int zghz3237;
-lbits zghz3238;
-sail_int zghz3239;
-sail_int zghz3240;
-sail_int zghz3241;
-sail_int zghz3242;
-sail_int zghz3243;
-sail_int zghz3244;
-lbits zghz3245;
-lbits zghz3246;
-lbits zghz3247;
-lbits zghz3248;
-lbits zghz3249;
-lbits zghz3250;
-sail_int zghz3251;
-lbits zghz3252;
-sail_int zghz3253;
-sail_int zghz3254;
-sail_int zghz3255;
-lbits zghz3256;
-sail_int zghz3257;
-lbits zghz3258;
-lbits zghz3259;
-sail_int zghz3260;
-lbits zghz3261;
-
-static void startup_sailgen_getCapBoundsBits(void)
-{
-  CREATE(lbits)(&zghz3189);
-  CREATE(lbits)(&zghz3190);
-  CREATE(sail_int)(&zghz3191);
-  CREATE(sail_int)(&zghz3192);
-  CREATE(lbits)(&zghz3193);
-  CREATE(sail_int)(&zghz3194);
-  CREATE(sail_int)(&zghz3195);
-  CREATE(sail_int)(&zghz3196);
-  CREATE(sail_int)(&zghz3197);
-  CREATE(sail_int)(&zghz3198);
-  CREATE(lbits)(&zghz3199);
-  CREATE(lbits)(&zghz3200);
-  CREATE(sail_int)(&zghz3201);
-  CREATE(sail_int)(&zghz3202);
-  CREATE(sail_int)(&zghz3203);
-  CREATE(sail_int)(&zghz3204);
-  CREATE(sail_int)(&zghz3205);
-  CREATE(lbits)(&zghz3206);
-  CREATE(sail_int)(&zghz3207);
-  CREATE(sail_int)(&zghz3208);
-  CREATE(sail_int)(&zghz3209);
-  CREATE(sail_int)(&zghz3210);
-  CREATE(sail_int)(&zghz3211);
-  CREATE(sail_int)(&zghz3212);
-  CREATE(sail_int)(&zghz3213);
-  CREATE(lbits)(&zghz3214);
-  CREATE(sail_int)(&zghz3215);
-  CREATE(lbits)(&zghz3216);
-  CREATE(lbits)(&zghz3217);
-  CREATE(lbits)(&zghz3218);
-  CREATE(lbits)(&zghz3219);
-  CREATE(sail_int)(&zghz3220);
-  CREATE(lbits)(&zghz3221);
-  CREATE(lbits)(&zghz3222);
-  CREATE(sail_int)(&zghz3223);
-  CREATE(lbits)(&zghz3224);
-  CREATE(lbits)(&zghz3225);
-  CREATE(sail_int)(&zghz3226);
-  CREATE(lbits)(&zghz3227);
-  CREATE(lbits)(&zghz3228);
-  CREATE(lbits)(&zghz3229);
-  CREATE(lbits)(&zghz3230);
-  CREATE(sail_int)(&zghz3231);
-  CREATE(lbits)(&zghz3232);
-  CREATE(lbits)(&zghz3233);
-  CREATE(sail_int)(&zghz3234);
-  CREATE(lbits)(&zghz3235);
-  CREATE(lbits)(&zghz3236);
-  CREATE(sail_int)(&zghz3237);
-  CREATE(lbits)(&zghz3238);
-  CREATE(sail_int)(&zghz3239);
-  CREATE(sail_int)(&zghz3240);
-  CREATE(sail_int)(&zghz3241);
-  CREATE(sail_int)(&zghz3242);
-  CREATE(sail_int)(&zghz3243);
-  CREATE(sail_int)(&zghz3244);
-  CREATE(lbits)(&zghz3245);
-  CREATE(lbits)(&zghz3246);
-  CREATE(lbits)(&zghz3247);
-  CREATE(lbits)(&zghz3248);
-  CREATE(lbits)(&zghz3249);
-  CREATE(lbits)(&zghz3250);
-  CREATE(sail_int)(&zghz3251);
-  CREATE(lbits)(&zghz3252);
-  CREATE(sail_int)(&zghz3253);
-  CREATE(sail_int)(&zghz3254);
-  CREATE(sail_int)(&zghz3255);
-  CREATE(lbits)(&zghz3256);
-  CREATE(sail_int)(&zghz3257);
-  CREATE(lbits)(&zghz3258);
-  CREATE(lbits)(&zghz3259);
-  CREATE(sail_int)(&zghz3260);
-  CREATE(lbits)(&zghz3261);
-}
-
-// struct tuple_(%bv64, %bv)
-struct ztuple_z8z5bv64zCz0z5bvz9 {
-  uint64_t ztup0;
-  lbits ztup1;
-};
 
 static void COPY(ztuple_z8z5bv64zCz0z5bvz9)(struct ztuple_z8z5bv64zCz0z5bvz9 *rop, const struct ztuple_z8z5bv64zCz0z5bvz9 op) {
   rop->ztup0 = op.ztup0;
@@ -5197,568 +556,6 @@ static bool EQUAL(ztuple_z8z5bv64zCz0z5bvz9)(struct ztuple_z8z5bv64zCz0z5bvz9 op
   return EQUAL(fbits)(op1.ztup0, op2.ztup0) && EQUAL(lbits)(op1.ztup1, op2.ztup1);
 }
 
-static void sailgen_getCapBoundsBits(struct zoptionzIz8bzCbz9zK *zcbz363, struct zCapability zc)
-{
-  __label__ end_function_287, end_block_exception_290, end_function_408;
-
-  {
-    bool zgaz3233;
-    zgaz3233 = sailgen_boundsMalformed(zc);
-    unit zgsz3235;
-    if (zgaz3233) {
-      __label__ cleanup_288, end_cleanup_289;
-
-      struct zoptionzIz8bzCbz9zK zgaz3234;
-      CREATE(zoptionzIz8bzCbz9zK)(&zgaz3234);
-      sailgen_NonezIz8bzCbz9zK(&zgaz3234, UNIT);
-      COPY(zoptionzIz8bzCbz9zK)((*(&zcbz363)), zgaz3234);
-      goto cleanup_288;
-      /* unreachable after return */
-      KILL(zoptionzIz8bzCbz9zK)(&zgaz3234);
-      goto end_cleanup_289;
-    cleanup_288: ;
-      KILL(zoptionzIz8bzCbz9zK)(&zgaz3234);
-      goto end_function_287;
-    end_cleanup_289: ;
-    } else {  zgsz3235 = UNIT;  }
-  }
-  int64_t zE;
-  zE = zc.zE;
-  {
-    bool zgaz3235;
-    zgaz3235 = (zE >= INT64_C(0));
-    unit zgsz3236;
-    zgsz3236 = sail_assert(zgaz3235, "Cap is malformed if E<0");
-  }
-  uint64_t za;
-  za = zc.zaddress;
-  uint64_t za_mid;
-  {
-    uint64_t zgaz3267;
-    {
-      RECREATE(lbits)(&zghz3259);
-      CONVERT_OF(lbits, fbits)(&zghz3259, za, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz3260);
-      CONVERT_OF(sail_int, mach_int)(&zghz3260, zE);
-      RECREATE(lbits)(&zghz3261);
-      shiftr(&zghz3261, zghz3259, zghz3260);
-      zgaz3267 = CONVERT_OF(fbits, lbits)(zghz3261, true);
-    }
-    {
-      RECREATE(lbits)(&zghz3256);
-      CONVERT_OF(lbits, fbits)(&zghz3256, zgaz3267, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz3257);
-      CONVERT_OF(sail_int, mach_int)(&zghz3257, zcap_mantissa_width);
-      RECREATE(lbits)(&zghz3258);
-      sail_truncate(&zghz3258, zghz3256, zghz3257);
-      za_mid = CONVERT_OF(fbits, lbits)(zghz3258, true);
-    }
-  }
-  uint64_t zR;
-  {
-    uint64_t zgaz3265;
-    zgaz3265 = zc.zB;
-    uint64_t zgaz3266;
-    {
-      uint64_t zgaz3264;
-      {
-        int64_t zgaz3263;
-        {
-          RECREATE(sail_int)(&zghz3253);
-          CONVERT_OF(sail_int, mach_int)(&zghz3253, zcap_mantissa_width);
-          RECREATE(sail_int)(&zghz3254);
-          CONVERT_OF(sail_int, mach_int)(&zghz3254, INT64_C(2));
-          RECREATE(sail_int)(&zghz3255);
-          sub_int(&zghz3255, zghz3253, zghz3254);
-          zgaz3263 = CONVERT_OF(mach_int, sail_int)(zghz3255);
-        }
-        {
-          RECREATE(sail_int)(&zghz3251);
-          CONVERT_OF(sail_int, mach_int)(&zghz3251, zgaz3263);
-          RECREATE(lbits)(&zghz3252);
-          sailgen_zzeros_implicit(&zghz3252, zghz3251);
-          zgaz3264 = CONVERT_OF(fbits, lbits)(zghz3252, true);
-        }
-      }
-      zgaz3266 = (UINT64_C(0b01) << 12) | zgaz3264;
-    }
-    zR = ((zgaz3265 - zgaz3266) & UINT64_C(0b11111111111111));
-  }
-  int64_t zaHi;
-  {
-    bool zgaz3262;
-    {
-      RECREATE(lbits)(&zghz3249);
-      CONVERT_OF(lbits, fbits)(&zghz3249, za_mid, UINT64_C(14) , true);
-      RECREATE(lbits)(&zghz3250);
-      CONVERT_OF(lbits, fbits)(&zghz3250, zR, UINT64_C(14) , true);
-      zgaz3262 = sailgen_z8operatorz0zI_uz9(zghz3249, zghz3250);
-    }
-    if (zgaz3262) {  zaHi = INT64_C(1);  } else {  zaHi = INT64_C(0);  }
-  }
-  int64_t zbHi;
-  {
-    bool zgaz3261;
-    {
-      uint64_t zgaz3260;
-      zgaz3260 = zc.zB;
-      {
-        RECREATE(lbits)(&zghz3247);
-        CONVERT_OF(lbits, fbits)(&zghz3247, zgaz3260, UINT64_C(14) , true);
-        RECREATE(lbits)(&zghz3248);
-        CONVERT_OF(lbits, fbits)(&zghz3248, zR, UINT64_C(14) , true);
-        zgaz3261 = sailgen_z8operatorz0zI_uz9(zghz3247, zghz3248);
-      }
-    }
-    if (zgaz3261) {  zbHi = INT64_C(1);  } else {  zbHi = INT64_C(0);  }
-  }
-  int64_t ztHi;
-  {
-    bool zgaz3259;
-    {
-      uint64_t zgaz3258;
-      zgaz3258 = zc.zT;
-      {
-        RECREATE(lbits)(&zghz3245);
-        CONVERT_OF(lbits, fbits)(&zghz3245, zgaz3258, UINT64_C(14) , true);
-        RECREATE(lbits)(&zghz3246);
-        CONVERT_OF(lbits, fbits)(&zghz3246, zR, UINT64_C(14) , true);
-        zgaz3259 = sailgen_z8operatorz0zI_uz9(zghz3245, zghz3246);
-      }
-    }
-    if (zgaz3259) {  ztHi = INT64_C(1);  } else {  ztHi = INT64_C(0);  }
-  }
-  int64_t zcorrection_base;
-  {
-    RECREATE(sail_int)(&zghz3242);
-    CONVERT_OF(sail_int, mach_int)(&zghz3242, zbHi);
-    RECREATE(sail_int)(&zghz3243);
-    CONVERT_OF(sail_int, mach_int)(&zghz3243, zaHi);
-    RECREATE(sail_int)(&zghz3244);
-    sub_int(&zghz3244, zghz3242, zghz3243);
-    zcorrection_base = CONVERT_OF(mach_int, sail_int)(zghz3244);
-  }
-  int64_t zcorrection_top;
-  {
-    RECREATE(sail_int)(&zghz3239);
-    CONVERT_OF(sail_int, mach_int)(&zghz3239, ztHi);
-    RECREATE(sail_int)(&zghz3240);
-    CONVERT_OF(sail_int, mach_int)(&zghz3240, zaHi);
-    RECREATE(sail_int)(&zghz3241);
-    sub_int(&zghz3241, zghz3239, zghz3240);
-    zcorrection_top = CONVERT_OF(mach_int, sail_int)(zghz3241);
-  }
-  uint64_t za_top;
-  {
-    int64_t zgaz3257;
-    zgaz3257 = (zE + zcap_mantissa_width);
-    {
-      RECREATE(lbits)(&zghz3236);
-      CONVERT_OF(lbits, fbits)(&zghz3236, za, UINT64_C(64) , true);
-      RECREATE(sail_int)(&zghz3237);
-      CONVERT_OF(sail_int, mach_int)(&zghz3237, zgaz3257);
-      RECREATE(lbits)(&zghz3238);
-      shiftr(&zghz3238, zghz3236, zghz3237);
-      za_top = CONVERT_OF(fbits, lbits)(zghz3238, true);
-    }
-  }
-  RECREATE(lbits)(&zghz3189);
-  {
-    RECREATE(lbits)(&zghz3225);
-    {
-      uint64_t zgaz3254;
-      {
-        RECREATE(lbits)(&zghz3233);
-        CONVERT_OF(lbits, fbits)(&zghz3233, za_top, UINT64_C(64) , true);
-        RECREATE(sail_int)(&zghz3234);
-        CONVERT_OF(sail_int, mach_int)(&zghz3234, zcorrection_base);
-        RECREATE(lbits)(&zghz3235);
-        add_bits_int(&zghz3235, zghz3233, zghz3234);
-        zgaz3254 = CONVERT_OF(fbits, lbits)(zghz3235, true);
-      }
-      RECREATE(lbits)(&zghz3227);
-      {
-        uint64_t zgaz3252;
-        zgaz3252 = zc.zB;
-        sbits zgaz3253;
-        {
-          RECREATE(sail_int)(&zghz3231);
-          CONVERT_OF(sail_int, mach_int)(&zghz3231, zE);
-          RECREATE(lbits)(&zghz3232);
-          sailgen_zzeros_implicit(&zghz3232, zghz3231);
-          zgaz3253 = CONVERT_OF(sbits, lbits)(zghz3232, true);
-        }
-        {
-          RECREATE(lbits)(&zghz3229);
-          CONVERT_OF(lbits, fbits)(&zghz3229, zgaz3252, UINT64_C(14) , true);
-          RECREATE(lbits)(&zghz3230);
-          CONVERT_OF(lbits, sbits)(&zghz3230, zgaz3253, true);
-          append(&zghz3227, zghz3229, zghz3230);
-        }
-      }
-      {
-        RECREATE(lbits)(&zghz3228);
-        CONVERT_OF(lbits, fbits)(&zghz3228, zgaz3254, UINT64_C(64) , true);
-        append(&zghz3225, zghz3228, zghz3227);
-      }
-    }
-    {
-      RECREATE(sail_int)(&zghz3226);
-      CONVERT_OF(sail_int, mach_int)(&zghz3226, zcap_len_width);
-      sail_truncate(&zghz3189, zghz3225, zghz3226);
-    }
-  }
-  RECREATE(lbits)(&zghz3190);
-  {
-    RECREATE(lbits)(&zghz3214);
-    {
-      uint64_t zgaz3249;
-      {
-        RECREATE(lbits)(&zghz3222);
-        CONVERT_OF(lbits, fbits)(&zghz3222, za_top, UINT64_C(64) , true);
-        RECREATE(sail_int)(&zghz3223);
-        CONVERT_OF(sail_int, mach_int)(&zghz3223, zcorrection_top);
-        RECREATE(lbits)(&zghz3224);
-        add_bits_int(&zghz3224, zghz3222, zghz3223);
-        zgaz3249 = CONVERT_OF(fbits, lbits)(zghz3224, true);
-      }
-      RECREATE(lbits)(&zghz3216);
-      {
-        uint64_t zgaz3247;
-        zgaz3247 = zc.zT;
-        sbits zgaz3248;
-        {
-          RECREATE(sail_int)(&zghz3220);
-          CONVERT_OF(sail_int, mach_int)(&zghz3220, zE);
-          RECREATE(lbits)(&zghz3221);
-          sailgen_zzeros_implicit(&zghz3221, zghz3220);
-          zgaz3248 = CONVERT_OF(sbits, lbits)(zghz3221, true);
-        }
-        {
-          RECREATE(lbits)(&zghz3218);
-          CONVERT_OF(lbits, fbits)(&zghz3218, zgaz3247, UINT64_C(14) , true);
-          RECREATE(lbits)(&zghz3219);
-          CONVERT_OF(lbits, sbits)(&zghz3219, zgaz3248, true);
-          append(&zghz3216, zghz3218, zghz3219);
-        }
-      }
-      {
-        RECREATE(lbits)(&zghz3217);
-        CONVERT_OF(lbits, fbits)(&zghz3217, zgaz3249, UINT64_C(64) , true);
-        append(&zghz3214, zghz3217, zghz3216);
-      }
-    }
-    {
-      RECREATE(sail_int)(&zghz3215);
-      CONVERT_OF(sail_int, mach_int)(&zghz3215, zcap_len_width);
-      sail_truncate(&zghz3190, zghz3214, zghz3215);
-    }
-  }
-  uint64_t zbase2;
-  {
-    uint64_t zgaz3246;
-    {
-      fbits zgaz3245;
-      {
-        int64_t zgaz3244;
-        {
-          RECREATE(sail_int)(&zghz3211);
-          CONVERT_OF(sail_int, mach_int)(&zghz3211, zcap_addr_width);
-          RECREATE(sail_int)(&zghz3212);
-          CONVERT_OF(sail_int, mach_int)(&zghz3212, INT64_C(1));
-          RECREATE(sail_int)(&zghz3213);
-          sub_int(&zghz3213, zghz3211, zghz3212);
-          zgaz3244 = CONVERT_OF(mach_int, sail_int)(zghz3213);
-        }
-        {
-          RECREATE(sail_int)(&zghz3210);
-          CONVERT_OF(sail_int, mach_int)(&zghz3210, zgaz3244);
-          zgaz3245 = bitvector_access(zghz3189, zghz3210);
-        }
-      }
-      zgaz3246 = UINT64_C(0b0);
-      zgaz3246 = update_fbits(zgaz3246, INT64_C(0), zgaz3245);
-    }
-    zbase2 = (UINT64_C(0b0) << 1) | zgaz3246;
-  }
-  uint64_t ztop2;
-  {
-    int64_t zgaz3243;
-    {
-      RECREATE(sail_int)(&zghz3207);
-      CONVERT_OF(sail_int, mach_int)(&zghz3207, zcap_addr_width);
-      RECREATE(sail_int)(&zghz3208);
-      CONVERT_OF(sail_int, mach_int)(&zghz3208, INT64_C(1));
-      RECREATE(sail_int)(&zghz3209);
-      sub_int(&zghz3209, zghz3207, zghz3208);
-      zgaz3243 = CONVERT_OF(mach_int, sail_int)(zghz3209);
-    }
-    {
-      RECREATE(sail_int)(&zghz3204);
-      CONVERT_OF(sail_int, mach_int)(&zghz3204, zcap_addr_width);
-      RECREATE(sail_int)(&zghz3205);
-      CONVERT_OF(sail_int, mach_int)(&zghz3205, zgaz3243);
-      RECREATE(lbits)(&zghz3206);
-      vector_subrange_lbits(&zghz3206, zghz3190, zghz3204, zghz3205);
-      ztop2 = CONVERT_OF(fbits, lbits)(zghz3206, true);
-    }
-  }
-  {
-    bool zgaz3239;
-    {
-      bool zgaz3238;
-      {
-        int64_t zgaz3236;
-        {
-          RECREATE(sail_int)(&zghz3201);
-          CONVERT_OF(sail_int, mach_int)(&zghz3201, zcap_max_E);
-          RECREATE(sail_int)(&zghz3202);
-          CONVERT_OF(sail_int, mach_int)(&zghz3202, INT64_C(1));
-          RECREATE(sail_int)(&zghz3203);
-          sub_int(&zghz3203, zghz3201, zghz3202);
-          zgaz3236 = CONVERT_OF(mach_int, sail_int)(zghz3203);
-        }
-        zgaz3238 = (zE < zgaz3236);
-      }
-      bool zgsz3238;
-      if (zgaz3238) {
-        uint64_t zgaz3237;
-        zgaz3237 = ((ztop2 - zbase2) & UINT64_C(0b11));
-        {
-          RECREATE(lbits)(&zghz3199);
-          CONVERT_OF(lbits, fbits)(&zghz3199, zgaz3237, UINT64_C(2) , true);
-          RECREATE(lbits)(&zghz3200);
-          CONVERT_OF(lbits, fbits)(&zghz3200, UINT64_C(0b01), UINT64_C(2) , true);
-          zgsz3238 = sailgen_z8operatorz0zK_uz9(zghz3199, zghz3200);
-        }
-      } else {  zgsz3238 = false;  }
-      zgaz3239 = zgsz3238;
-    }
-    unit zgsz3239;
-    if (zgaz3239) {
-      fbits zgaz3241;
-      {
-        fbits zgaz3240;
-        {
-          RECREATE(sail_int)(&zghz3198);
-          CONVERT_OF(sail_int, mach_int)(&zghz3198, zcap_addr_width);
-          zgaz3240 = bitvector_access(zghz3190, zghz3198);
-        }
-        zgaz3241 = sailgen_not_bit(zgaz3240);
-      }
-      {
-        RECREATE(sail_int)(&zghz3197);
-        CONVERT_OF(sail_int, mach_int)(&zghz3197, zcap_addr_width);
-        update_lbits(&zghz3190, zghz3190, zghz3197, zgaz3241);
-      }
-      zgsz3239 = UNIT;
-    } else {  zgsz3239 = UNIT;  }
-  }
-  uint64_t zbaseshadowz329;
-  {
-    int64_t zgaz3242;
-    {
-      RECREATE(sail_int)(&zghz3194);
-      CONVERT_OF(sail_int, mach_int)(&zghz3194, zcap_addr_width);
-      RECREATE(sail_int)(&zghz3195);
-      CONVERT_OF(sail_int, mach_int)(&zghz3195, INT64_C(1));
-      RECREATE(sail_int)(&zghz3196);
-      sub_int(&zghz3196, zghz3194, zghz3195);
-      zgaz3242 = CONVERT_OF(mach_int, sail_int)(zghz3196);
-    }
-    {
-      RECREATE(sail_int)(&zghz3191);
-      CONVERT_OF(sail_int, mach_int)(&zghz3191, zgaz3242);
-      RECREATE(sail_int)(&zghz3192);
-      CONVERT_OF(sail_int, mach_int)(&zghz3192, INT64_C(0));
-      RECREATE(lbits)(&zghz3193);
-      vector_subrange_lbits(&zghz3193, zghz3189, zghz3191, zghz3192);
-      zbaseshadowz329 = CONVERT_OF(fbits, lbits)(zghz3193, true);
-    }
-  }
-  struct ztuple_z8z5bv64zCz0z5bvz9 zgsz3240;
-  CREATE(ztuple_z8z5bv64zCz0z5bvz9)(&zgsz3240);
-  zgsz3240.ztup0 = zbaseshadowz329;
-  COPY(lbits)(&((&zgsz3240)->ztup1), zghz3190);
-  {
-    struct ztuple_z8z5bvzCz0z5bvz9 zgsz3550;
-    CREATE(ztuple_z8z5bvzCz0z5bvz9)(&zgsz3550);
-    /* conversions */
-    CONVERT_OF(lbits, fbits)(&((&zgsz3550)->ztup0), zgsz3240.ztup0, UINT64_C(64) , true);
-    COPY(lbits)(&((&zgsz3550)->ztup1), zgsz3240.ztup1);
-    /* end conversions */
-    sailgen_SomezIz8bzCbz9zK((*(&zcbz363)), zgsz3550);
-    KILL(ztuple_z8z5bvzCz0z5bvz9)(&zgsz3550);
-  }
-  KILL(ztuple_z8z5bv64zCz0z5bvz9)(&zgsz3240);
-end_function_287: ;
-  goto end_function_408;
-end_block_exception_290: ;
-  goto end_function_408;
-end_function_408: ;
-}
-
-
-
-static void finish_sailgen_getCapBoundsBits(void)
-{
-  KILL(lbits)(&zghz3261);
-  KILL(sail_int)(&zghz3260);
-  KILL(lbits)(&zghz3259);
-  KILL(lbits)(&zghz3258);
-  KILL(sail_int)(&zghz3257);
-  KILL(lbits)(&zghz3256);
-  KILL(sail_int)(&zghz3255);
-  KILL(sail_int)(&zghz3254);
-  KILL(sail_int)(&zghz3253);
-  KILL(lbits)(&zghz3252);
-  KILL(sail_int)(&zghz3251);
-  KILL(lbits)(&zghz3250);
-  KILL(lbits)(&zghz3249);
-  KILL(lbits)(&zghz3248);
-  KILL(lbits)(&zghz3247);
-  KILL(lbits)(&zghz3246);
-  KILL(lbits)(&zghz3245);
-  KILL(sail_int)(&zghz3244);
-  KILL(sail_int)(&zghz3243);
-  KILL(sail_int)(&zghz3242);
-  KILL(sail_int)(&zghz3241);
-  KILL(sail_int)(&zghz3240);
-  KILL(sail_int)(&zghz3239);
-  KILL(lbits)(&zghz3238);
-  KILL(sail_int)(&zghz3237);
-  KILL(lbits)(&zghz3236);
-  KILL(lbits)(&zghz3235);
-  KILL(sail_int)(&zghz3234);
-  KILL(lbits)(&zghz3233);
-  KILL(lbits)(&zghz3232);
-  KILL(sail_int)(&zghz3231);
-  KILL(lbits)(&zghz3230);
-  KILL(lbits)(&zghz3229);
-  KILL(lbits)(&zghz3228);
-  KILL(lbits)(&zghz3227);
-  KILL(sail_int)(&zghz3226);
-  KILL(lbits)(&zghz3225);
-  KILL(lbits)(&zghz3224);
-  KILL(sail_int)(&zghz3223);
-  KILL(lbits)(&zghz3222);
-  KILL(lbits)(&zghz3221);
-  KILL(sail_int)(&zghz3220);
-  KILL(lbits)(&zghz3219);
-  KILL(lbits)(&zghz3218);
-  KILL(lbits)(&zghz3217);
-  KILL(lbits)(&zghz3216);
-  KILL(sail_int)(&zghz3215);
-  KILL(lbits)(&zghz3214);
-  KILL(sail_int)(&zghz3213);
-  KILL(sail_int)(&zghz3212);
-  KILL(sail_int)(&zghz3211);
-  KILL(sail_int)(&zghz3210);
-  KILL(sail_int)(&zghz3209);
-  KILL(sail_int)(&zghz3208);
-  KILL(sail_int)(&zghz3207);
-  KILL(lbits)(&zghz3206);
-  KILL(sail_int)(&zghz3205);
-  KILL(sail_int)(&zghz3204);
-  KILL(sail_int)(&zghz3203);
-  KILL(sail_int)(&zghz3202);
-  KILL(sail_int)(&zghz3201);
-  KILL(lbits)(&zghz3200);
-  KILL(lbits)(&zghz3199);
-  KILL(sail_int)(&zghz3198);
-  KILL(sail_int)(&zghz3197);
-  KILL(sail_int)(&zghz3196);
-  KILL(sail_int)(&zghz3195);
-  KILL(sail_int)(&zghz3194);
-  KILL(lbits)(&zghz3193);
-  KILL(sail_int)(&zghz3192);
-  KILL(sail_int)(&zghz3191);
-  KILL(lbits)(&zghz3190);
-  KILL(lbits)(&zghz3189);
-}
-
-static void sailgen_getCapBounds(struct zoptionzIz8izCiz9zK *rop, struct zCapability);
-
-lbits zghz3262;
-sail_int zghz3263;
-sail_int zghz3264;
-lbits zghz3265;
-
-static void startup_sailgen_getCapBounds(void)
-{
-  CREATE(lbits)(&zghz3262);
-  CREATE(sail_int)(&zghz3263);
-  CREATE(sail_int)(&zghz3264);
-  CREATE(lbits)(&zghz3265);
-}
-
-static void sailgen_getCapBounds(struct zoptionzIz8izCiz9zK *zcbz364, struct zCapability zcap)
-{
-  __label__ case_294, case_293, finish_match_292, end_function_295, end_block_exception_296, end_function_407;
-
-  struct zoptionzIz8bzCbz9zK zgaz3268;
-  CREATE(zoptionzIz8bzCbz9zK)(&zgaz3268);
-  sailgen_getCapBoundsBits(&zgaz3268, zcap);
-  struct zoptionzIz8izCiz9zK zgsz3241;
-  CREATE(zoptionzIz8izCiz9zK)(&zgsz3241);
-  {
-    if (zgaz3268.kind != Kind_zNonezIz8bzCbz9zK) goto case_294;
-    sailgen_NonezIz8izCiz9zK(&zgsz3241, UNIT);
-    goto finish_match_292;
-  }
-case_294: ;
-  {
-    /* complete */
-    uint64_t zbase;
-    zbase = CONVERT_OF(fbits, lbits)(zgaz3268.variants.zSomezIz8bzCbz9zK.ztup0, true);
-    RECREATE(lbits)(&zghz3262);
-    COPY(lbits)(&zghz3262, zgaz3268.variants.zSomezIz8bzCbz9zK.ztup1);
-    struct ztuple_z8z5izCz0z5iz9 zgaz3271;
-    CREATE(ztuple_z8z5izCz0z5iz9)(&zgaz3271);
-    {
-      RECREATE(sail_int)(&zghz3263);
-      {
-        RECREATE(lbits)(&zghz3265);
-        CONVERT_OF(lbits, fbits)(&zghz3265, zbase, UINT64_C(64) , true);
-        sail_unsigned(&zghz3263, zghz3265);
-      }
-      RECREATE(sail_int)(&zghz3264);
-      sail_unsigned(&zghz3264, zghz3262);
-      COPY(sail_int)(&((&zgaz3271)->ztup0), zghz3263);
-      COPY(sail_int)(&((&zgaz3271)->ztup1), zghz3264);
-    }
-    sailgen_SomezIz8izCiz9zK(&zgsz3241, zgaz3271);
-    KILL(ztuple_z8z5izCz0z5iz9)(&zgaz3271);
-    goto finish_match_292;
-  }
-case_293: ;
-finish_match_292: ;
-  COPY(zoptionzIz8izCiz9zK)((*(&zcbz364)), zgsz3241);
-  KILL(zoptionzIz8izCiz9zK)(&zgsz3241);
-  KILL(zoptionzIz8bzCbz9zK)(&zgaz3268);
-end_function_295: ;
-  goto end_function_407;
-end_block_exception_296: ;
-  goto end_function_407;
-end_function_407: ;
-}
-
-
-
-static void finish_sailgen_getCapBounds(void)
-{
-  KILL(lbits)(&zghz3265);
-  KILL(sail_int)(&zghz3264);
-  KILL(sail_int)(&zghz3263);
-  KILL(lbits)(&zghz3262);
-}
-
-// struct tuple_(%bool, %struct zCapability)
-struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 {
-  bool ztup0;
-  struct zCapability ztup1;
-};
-
 static void COPY(ztuple_z8z5boolzCz0z5structz0zzCapabilityz9)(struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 *rop, const struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 op) {
   rop->ztup0 = op.ztup0;
   rop->ztup1 = op.ztup1;
@@ -5767,1181 +564,6 @@ static void COPY(ztuple_z8z5boolzCz0z5structz0zzCapabilityz9)(struct ztuple_z8z5
 static bool EQUAL(ztuple_z8z5boolzCz0z5structz0zzCapabilityz9)(struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 op1, struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 op2) {
   return EQUAL(bool)(op1.ztup0, op2.ztup0) && EQUAL(zCapability)(op1.ztup1, op2.ztup1);
 }
-
-static struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_setCapBounds(struct zCapability, uint64_t, lbits);
-
-lbits zghz3266;
-lbits zghz3267;
-struct zCapability zghz3268;
-lbits zghz3269;
-sail_int zghz3270;
-lbits zghz3271;
-sail_int zghz3272;
-lbits zghz3273;
-lbits zghz3274;
-sail_int zghz3275;
-lbits zghz3276;
-lbits zghz3277;
-sail_int zghz3278;
-lbits zghz3279;
-sail_int zghz3280;
-sail_int zghz3281;
-sail_int zghz3282;
-sail_int zghz3283;
-lbits zghz3284;
-sail_int zghz3285;
-lbits zghz3286;
-sail_int zghz3287;
-sail_int zghz3288;
-sail_int zghz3289;
-lbits zghz3290;
-sail_int zghz3291;
-lbits zghz3292;
-sail_int zghz3293;
-sail_int zghz3294;
-sail_int zghz3295;
-lbits zghz3296;
-sail_int zghz3297;
-lbits zghz3298;
-lbits zghz3299;
-lbits zghz3300;
-lbits zghz3301;
-lbits zghz3302;
-sail_int zghz3303;
-lbits zghz3304;
-sail_int zghz3305;
-lbits zghz3306;
-lbits zghz3307;
-sail_int zghz3308;
-lbits zghz3309;
-sail_int zghz3310;
-sail_int zghz3311;
-sail_int zghz3312;
-sail_int zghz3313;
-lbits zghz3314;
-sail_int zghz3315;
-lbits zghz3316;
-sail_int zghz3317;
-sail_int zghz3318;
-sail_int zghz3319;
-lbits zghz3320;
-sail_int zghz3321;
-lbits zghz3322;
-sail_int zghz3323;
-lbits zghz3324;
-lbits zghz3325;
-sail_int zghz3326;
-lbits zghz3327;
-sail_int zghz3328;
-sail_int zghz3329;
-sail_int zghz3330;
-sail_int zghz3331;
-sail_int zghz3332;
-sail_int zghz3333;
-sail_int zghz3334;
-sail_int zghz3335;
-sail_int zghz3336;
-lbits zghz3337;
-sail_int zghz3338;
-sail_int zghz3339;
-sail_int zghz3340;
-lbits zghz3341;
-sail_int zghz3342;
-sail_int zghz3343;
-sail_int zghz3344;
-lbits zghz3345;
-lbits zghz3346;
-
-static void startup_sailgen_setCapBounds(void)
-{
-  CREATE(lbits)(&zghz3266);
-  CREATE(lbits)(&zghz3267);
-
-  CREATE(lbits)(&zghz3269);
-  CREATE(sail_int)(&zghz3270);
-  CREATE(lbits)(&zghz3271);
-  CREATE(sail_int)(&zghz3272);
-  CREATE(lbits)(&zghz3273);
-  CREATE(lbits)(&zghz3274);
-  CREATE(sail_int)(&zghz3275);
-  CREATE(lbits)(&zghz3276);
-  CREATE(lbits)(&zghz3277);
-  CREATE(sail_int)(&zghz3278);
-  CREATE(lbits)(&zghz3279);
-  CREATE(sail_int)(&zghz3280);
-  CREATE(sail_int)(&zghz3281);
-  CREATE(sail_int)(&zghz3282);
-  CREATE(sail_int)(&zghz3283);
-  CREATE(lbits)(&zghz3284);
-  CREATE(sail_int)(&zghz3285);
-  CREATE(lbits)(&zghz3286);
-  CREATE(sail_int)(&zghz3287);
-  CREATE(sail_int)(&zghz3288);
-  CREATE(sail_int)(&zghz3289);
-  CREATE(lbits)(&zghz3290);
-  CREATE(sail_int)(&zghz3291);
-  CREATE(lbits)(&zghz3292);
-  CREATE(sail_int)(&zghz3293);
-  CREATE(sail_int)(&zghz3294);
-  CREATE(sail_int)(&zghz3295);
-  CREATE(lbits)(&zghz3296);
-  CREATE(sail_int)(&zghz3297);
-  CREATE(lbits)(&zghz3298);
-  CREATE(lbits)(&zghz3299);
-  CREATE(lbits)(&zghz3300);
-  CREATE(lbits)(&zghz3301);
-  CREATE(lbits)(&zghz3302);
-  CREATE(sail_int)(&zghz3303);
-  CREATE(lbits)(&zghz3304);
-  CREATE(sail_int)(&zghz3305);
-  CREATE(lbits)(&zghz3306);
-  CREATE(lbits)(&zghz3307);
-  CREATE(sail_int)(&zghz3308);
-  CREATE(lbits)(&zghz3309);
-  CREATE(sail_int)(&zghz3310);
-  CREATE(sail_int)(&zghz3311);
-  CREATE(sail_int)(&zghz3312);
-  CREATE(sail_int)(&zghz3313);
-  CREATE(lbits)(&zghz3314);
-  CREATE(sail_int)(&zghz3315);
-  CREATE(lbits)(&zghz3316);
-  CREATE(sail_int)(&zghz3317);
-  CREATE(sail_int)(&zghz3318);
-  CREATE(sail_int)(&zghz3319);
-  CREATE(lbits)(&zghz3320);
-  CREATE(sail_int)(&zghz3321);
-  CREATE(lbits)(&zghz3322);
-  CREATE(sail_int)(&zghz3323);
-  CREATE(lbits)(&zghz3324);
-  CREATE(lbits)(&zghz3325);
-  CREATE(sail_int)(&zghz3326);
-  CREATE(lbits)(&zghz3327);
-  CREATE(sail_int)(&zghz3328);
-  CREATE(sail_int)(&zghz3329);
-  CREATE(sail_int)(&zghz3330);
-  CREATE(sail_int)(&zghz3331);
-  CREATE(sail_int)(&zghz3332);
-  CREATE(sail_int)(&zghz3333);
-  CREATE(sail_int)(&zghz3334);
-  CREATE(sail_int)(&zghz3335);
-  CREATE(sail_int)(&zghz3336);
-  CREATE(lbits)(&zghz3337);
-  CREATE(sail_int)(&zghz3338);
-  CREATE(sail_int)(&zghz3339);
-  CREATE(sail_int)(&zghz3340);
-  CREATE(lbits)(&zghz3341);
-  CREATE(sail_int)(&zghz3342);
-  CREATE(sail_int)(&zghz3343);
-  CREATE(sail_int)(&zghz3344);
-  CREATE(lbits)(&zghz3345);
-  CREATE(lbits)(&zghz3346);
-}
-
-static struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_setCapBounds(struct zCapability zcap, uint64_t zbase, lbits ztop)
-{
-  __label__ end_function_298, end_block_exception_299;
-
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zcbz365;
-  RECREATE(lbits)(&zghz3266);
-  {
-    RECREATE(lbits)(&zghz3345);
-    CONVERT_OF(lbits, fbits)(&zghz3345, UINT64_C(0b0), UINT64_C(1) , true);
-    RECREATE(lbits)(&zghz3346);
-    CONVERT_OF(lbits, fbits)(&zghz3346, zbase, UINT64_C(64) , true);
-    append(&zghz3266, zghz3345, zghz3346);
-  }
-  RECREATE(lbits)(&zghz3267);
-  sub_bits(&zghz3267, ztop, zghz3266);
-  int64_t ze;
-  {
-    int64_t zgaz3309;
-    {
-      uint64_t zgaz3308;
-      {
-        int64_t zgaz3307;
-        {
-          RECREATE(sail_int)(&zghz3342);
-          CONVERT_OF(sail_int, mach_int)(&zghz3342, zcap_mantissa_width);
-          RECREATE(sail_int)(&zghz3343);
-          CONVERT_OF(sail_int, mach_int)(&zghz3343, INT64_C(1));
-          RECREATE(sail_int)(&zghz3344);
-          sub_int(&zghz3344, zghz3342, zghz3343);
-          zgaz3307 = CONVERT_OF(mach_int, sail_int)(zghz3344);
-        }
-        {
-          RECREATE(sail_int)(&zghz3339);
-          CONVERT_OF(sail_int, mach_int)(&zghz3339, zcap_addr_width);
-          RECREATE(sail_int)(&zghz3340);
-          CONVERT_OF(sail_int, mach_int)(&zghz3340, zgaz3307);
-          RECREATE(lbits)(&zghz3341);
-          vector_subrange_lbits(&zghz3341, zghz3267, zghz3339, zghz3340);
-          zgaz3308 = CONVERT_OF(fbits, lbits)(zghz3341, true);
-        }
-      }
-      {
-        RECREATE(lbits)(&zghz3337);
-        CONVERT_OF(lbits, fbits)(&zghz3337, zgaz3308, UINT64_C(52) , true);
-        RECREATE(sail_int)(&zghz3338);
-        count_leading_zeros(&zghz3338, zghz3337);
-        zgaz3309 = CONVERT_OF(mach_int, sail_int)(zghz3338);
-      }
-    }
-    {
-      RECREATE(sail_int)(&zghz3334);
-      CONVERT_OF(sail_int, mach_int)(&zghz3334, zcap_max_E);
-      RECREATE(sail_int)(&zghz3335);
-      CONVERT_OF(sail_int, mach_int)(&zghz3335, zgaz3309);
-      RECREATE(sail_int)(&zghz3336);
-      sub_int(&zghz3336, zghz3334, zghz3335);
-      ze = CONVERT_OF(mach_int, sail_int)(zghz3336);
-    }
-  }
-  bool zie;
-  {
-    bool zgaz3306;
-    {
-      RECREATE(sail_int)(&zghz3332);
-      CONVERT_OF(sail_int, mach_int)(&zghz3332, ze);
-      RECREATE(sail_int)(&zghz3333);
-      CONVERT_OF(sail_int, mach_int)(&zghz3333, INT64_C(0));
-      zgaz3306 = sailgen_neq_int(zghz3332, zghz3333);
-    }
-    bool zgsz3246;
-    if (zgaz3306) {  zgsz3246 = true;  } else {
-      bool zgaz3305;
-      zgaz3305 = sailgen_not(zcap_use_L8);
-      bool zgsz3245;
-      if (zgaz3305) {
-        fbits zgaz3304;
-        {
-          int64_t zgaz3303;
-          {
-            RECREATE(sail_int)(&zghz3329);
-            CONVERT_OF(sail_int, mach_int)(&zghz3329, zcap_mantissa_width);
-            RECREATE(sail_int)(&zghz3330);
-            CONVERT_OF(sail_int, mach_int)(&zghz3330, INT64_C(2));
-            RECREATE(sail_int)(&zghz3331);
-            sub_int(&zghz3331, zghz3329, zghz3330);
-            zgaz3303 = CONVERT_OF(mach_int, sail_int)(zghz3331);
-          }
-          {
-            RECREATE(sail_int)(&zghz3328);
-            CONVERT_OF(sail_int, mach_int)(&zghz3328, zgaz3303);
-            zgaz3304 = bitvector_access(zghz3267, zghz3328);
-          }
-        }
-        zgsz3245 = eq_bit(zgaz3304, UINT64_C(1));
-      } else {  zgsz3245 = false;  }
-      zgsz3246 = zgsz3245;
-    }
-    zie = zgsz3246;
-  }
-  uint64_t zBbits;
-  {
-    RECREATE(lbits)(&zghz3325);
-    CONVERT_OF(lbits, fbits)(&zghz3325, zbase, UINT64_C(64) , true);
-    RECREATE(sail_int)(&zghz3326);
-    CONVERT_OF(sail_int, mach_int)(&zghz3326, zcap_mantissa_width);
-    RECREATE(lbits)(&zghz3327);
-    sail_truncate(&zghz3327, zghz3325, zghz3326);
-    zBbits = CONVERT_OF(fbits, lbits)(zghz3327, true);
-  }
-  uint64_t zTbits;
-  {
-    RECREATE(sail_int)(&zghz3323);
-    CONVERT_OF(sail_int, mach_int)(&zghz3323, zcap_mantissa_width);
-    RECREATE(lbits)(&zghz3324);
-    sail_truncate(&zghz3324, ztop, zghz3323);
-    zTbits = CONVERT_OF(fbits, lbits)(zghz3324, true);
-  }
-  bool zlostSignificantTop;
-  zlostSignificantTop = false;
-  bool zlostSignificantBase;
-  zlostSignificantBase = false;
-  bool zincE;
-  zincE = false;
-  {
-    unit zgsz3247;
-    if (zie) {
-      uint64_t zB_ie;
-      {
-        uint64_t zgaz3297;
-        {
-          int64_t zgaz3296;
-          zgaz3296 = (ze + zcap_xe_width);
-          {
-            RECREATE(lbits)(&zghz3320);
-            CONVERT_OF(lbits, fbits)(&zghz3320, zbase, UINT64_C(64) , true);
-            RECREATE(sail_int)(&zghz3321);
-            CONVERT_OF(sail_int, mach_int)(&zghz3321, zgaz3296);
-            RECREATE(lbits)(&zghz3322);
-            shiftr(&zghz3322, zghz3320, zghz3321);
-            zgaz3297 = CONVERT_OF(fbits, lbits)(zghz3322, true);
-          }
-        }
-        int64_t zgaz3298;
-        {
-          RECREATE(sail_int)(&zghz3317);
-          CONVERT_OF(sail_int, mach_int)(&zghz3317, zcap_mantissa_width);
-          RECREATE(sail_int)(&zghz3318);
-          CONVERT_OF(sail_int, mach_int)(&zghz3318, zcap_xe_width);
-          RECREATE(sail_int)(&zghz3319);
-          sub_int(&zghz3319, zghz3317, zghz3318);
-          zgaz3298 = CONVERT_OF(mach_int, sail_int)(zghz3319);
-        }
-        {
-          RECREATE(lbits)(&zghz3314);
-          CONVERT_OF(lbits, fbits)(&zghz3314, zgaz3297, UINT64_C(64) , true);
-          RECREATE(sail_int)(&zghz3315);
-          CONVERT_OF(sail_int, mach_int)(&zghz3315, zgaz3298);
-          RECREATE(lbits)(&zghz3316);
-          sail_truncate(&zghz3316, zghz3314, zghz3315);
-          zB_ie = CONVERT_OF(fbits, lbits)(zghz3316, true);
-        }
-      }
-      uint64_t zT_ie;
-      {
-        RECREATE(lbits)(&zghz3307);
-        {
-          int64_t zgaz3293;
-          zgaz3293 = (ze + zcap_xe_width);
-          {
-            RECREATE(sail_int)(&zghz3313);
-            CONVERT_OF(sail_int, mach_int)(&zghz3313, zgaz3293);
-            shiftr(&zghz3307, ztop, zghz3313);
-          }
-        }
-        int64_t zgaz3295;
-        {
-          RECREATE(sail_int)(&zghz3310);
-          CONVERT_OF(sail_int, mach_int)(&zghz3310, zcap_mantissa_width);
-          RECREATE(sail_int)(&zghz3311);
-          CONVERT_OF(sail_int, mach_int)(&zghz3311, zcap_xe_width);
-          RECREATE(sail_int)(&zghz3312);
-          sub_int(&zghz3312, zghz3310, zghz3311);
-          zgaz3295 = CONVERT_OF(mach_int, sail_int)(zghz3312);
-        }
-        {
-          RECREATE(sail_int)(&zghz3308);
-          CONVERT_OF(sail_int, mach_int)(&zghz3308, zgaz3295);
-          RECREATE(lbits)(&zghz3309);
-          sail_truncate(&zghz3309, zghz3307, zghz3308);
-          zT_ie = CONVERT_OF(fbits, lbits)(zghz3309, true);
-        }
-      }
-      RECREATE(lbits)(&zghz3269);
-      {
-        sbits zgaz3292;
-        {
-          int64_t zgaz3291;
-          zgaz3291 = (ze + zcap_xe_width);
-          {
-            RECREATE(sail_int)(&zghz3305);
-            CONVERT_OF(sail_int, mach_int)(&zghz3305, zgaz3291);
-            RECREATE(lbits)(&zghz3306);
-            sailgen_ones(&zghz3306, zghz3305);
-            zgaz3292 = CONVERT_OF(sbits, lbits)(zghz3306, true);
-          }
-        }
-        {
-          RECREATE(sail_int)(&zghz3303);
-          CONVERT_OF(sail_int, mach_int)(&zghz3303, INT64_C(65));
-          RECREATE(lbits)(&zghz3304);
-          CONVERT_OF(lbits, sbits)(&zghz3304, zgaz3292, true);
-          sailgen_zzero_extend(&zghz3269, zghz3303, zghz3304);
-        }
-      }
-      {
-        RECREATE(lbits)(&zghz3301);
-        and_bits(&zghz3301, zghz3266, zghz3269);
-        RECREATE(lbits)(&zghz3302);
-        CONVERT_OF(lbits, fbits)(&zghz3302, UINT64_C(0b0), UINT64_C(1) , true);
-        append_64(&zghz3302, zghz3302, UINT64_C(0x0000000000000000));
-        zlostSignificantBase = neq_bits(zghz3301, zghz3302);
-        unit zgsz3252;
-        zgsz3252 = UNIT;
-      }
-      {
-        RECREATE(lbits)(&zghz3299);
-        and_bits(&zghz3299, ztop, zghz3269);
-        RECREATE(lbits)(&zghz3300);
-        CONVERT_OF(lbits, fbits)(&zghz3300, UINT64_C(0b0), UINT64_C(1) , true);
-        append_64(&zghz3300, zghz3300, UINT64_C(0x0000000000000000));
-        zlostSignificantTop = neq_bits(zghz3299, zghz3300);
-        unit zgsz3251;
-        zgsz3251 = UNIT;
-      }
-      {
-        unit zgsz3250;
-        if (zlostSignificantTop) {
-          {
-            RECREATE(lbits)(&zghz3296);
-            CONVERT_OF(lbits, fbits)(&zghz3296, zT_ie, UINT64_C(11) , true);
-            RECREATE(sail_int)(&zghz3297);
-            CONVERT_OF(sail_int, mach_int)(&zghz3297, INT64_C(1));
-            RECREATE(lbits)(&zghz3298);
-            add_bits_int(&zghz3298, zghz3296, zghz3297);
-            zT_ie = CONVERT_OF(fbits, lbits)(zghz3298, true);
-          }
-          zgsz3250 = UNIT;
-        } else {  zgsz3250 = UNIT;  }
-      }
-      uint64_t zlen_ie;
-      zlen_ie = ((zT_ie - zB_ie) & UINT64_C(0b11111111111));
-      {
-        bool zgaz3277;
-        {
-          fbits zgaz3276;
-          {
-            int64_t zgaz3275;
-            {
-              int64_t zgaz3274;
-              zgaz3274 = (zcap_xe_width + INT64_C(1));
-              {
-                RECREATE(sail_int)(&zghz3293);
-                CONVERT_OF(sail_int, mach_int)(&zghz3293, zcap_mantissa_width);
-                RECREATE(sail_int)(&zghz3294);
-                CONVERT_OF(sail_int, mach_int)(&zghz3294, zgaz3274);
-                RECREATE(sail_int)(&zghz3295);
-                sub_int(&zghz3295, zghz3293, zghz3294);
-                zgaz3275 = CONVERT_OF(mach_int, sail_int)(zghz3295);
-              }
-            }
-            zgaz3276 = (UINT64_C(1) & (zlen_ie >> zgaz3275));
-          }
-          zgaz3277 = eq_bit(zgaz3276, UINT64_C(1));
-        }
-        unit zgsz3254;
-        if (zgaz3277) {
-          {
-            zincE = true;
-            unit zgsz3260;
-            zgsz3260 = UNIT;
-          }
-          {
-            bool zgsz3255;
-            if (zlostSignificantBase) {  zgsz3255 = true;  } else {
-              fbits zgaz3278;
-              zgaz3278 = (UINT64_C(1) & (zB_ie >> INT64_C(0)));
-              zgsz3255 = eq_bit(zgaz3278, UINT64_C(1));
-            }
-            zlostSignificantBase = zgsz3255;
-            unit zgsz3259;
-            zgsz3259 = UNIT;
-          }
-          {
-            bool zgsz3256;
-            if (zlostSignificantTop) {  zgsz3256 = true;  } else {
-              fbits zgaz3279;
-              zgaz3279 = (UINT64_C(1) & (zT_ie >> INT64_C(0)));
-              zgsz3256 = eq_bit(zgaz3279, UINT64_C(1));
-            }
-            zlostSignificantTop = zgsz3256;
-            unit zgsz3258;
-            zgsz3258 = UNIT;
-          }
-          {
-            uint64_t zgaz3282;
-            {
-              int64_t zgaz3281;
-              {
-                int64_t zgaz3280;
-                zgaz3280 = (ze + zcap_xe_width);
-                zgaz3281 = (zgaz3280 + INT64_C(1));
-              }
-              {
-                RECREATE(lbits)(&zghz3290);
-                CONVERT_OF(lbits, fbits)(&zghz3290, zbase, UINT64_C(64) , true);
-                RECREATE(sail_int)(&zghz3291);
-                CONVERT_OF(sail_int, mach_int)(&zghz3291, zgaz3281);
-                RECREATE(lbits)(&zghz3292);
-                shiftr(&zghz3292, zghz3290, zghz3291);
-                zgaz3282 = CONVERT_OF(fbits, lbits)(zghz3292, true);
-              }
-            }
-            int64_t zgaz3283;
-            {
-              RECREATE(sail_int)(&zghz3287);
-              CONVERT_OF(sail_int, mach_int)(&zghz3287, zcap_mantissa_width);
-              RECREATE(sail_int)(&zghz3288);
-              CONVERT_OF(sail_int, mach_int)(&zghz3288, zcap_xe_width);
-              RECREATE(sail_int)(&zghz3289);
-              sub_int(&zghz3289, zghz3287, zghz3288);
-              zgaz3283 = CONVERT_OF(mach_int, sail_int)(zghz3289);
-            }
-            {
-              RECREATE(lbits)(&zghz3284);
-              CONVERT_OF(lbits, fbits)(&zghz3284, zgaz3282, UINT64_C(64) , true);
-              RECREATE(sail_int)(&zghz3285);
-              CONVERT_OF(sail_int, mach_int)(&zghz3285, zgaz3283);
-              RECREATE(lbits)(&zghz3286);
-              sail_truncate(&zghz3286, zghz3284, zghz3285);
-              zB_ie = CONVERT_OF(fbits, lbits)(zghz3286, true);
-            }
-            unit zgsz3257;
-            zgsz3257 = UNIT;
-          }
-          int64_t zincT;
-          if (zlostSignificantTop) {  zincT = INT64_C(1);  } else {  zincT = INT64_C(0);  }
-          uint64_t zgaz3288;
-          {
-            RECREATE(lbits)(&zghz3277);
-            {
-              int64_t zgaz3285;
-              {
-                int64_t zgaz3284;
-                zgaz3284 = (ze + zcap_xe_width);
-                zgaz3285 = (zgaz3284 + INT64_C(1));
-              }
-              {
-                RECREATE(sail_int)(&zghz3283);
-                CONVERT_OF(sail_int, mach_int)(&zghz3283, zgaz3285);
-                shiftr(&zghz3277, ztop, zghz3283);
-              }
-            }
-            int64_t zgaz3287;
-            {
-              RECREATE(sail_int)(&zghz3280);
-              CONVERT_OF(sail_int, mach_int)(&zghz3280, zcap_mantissa_width);
-              RECREATE(sail_int)(&zghz3281);
-              CONVERT_OF(sail_int, mach_int)(&zghz3281, zcap_xe_width);
-              RECREATE(sail_int)(&zghz3282);
-              sub_int(&zghz3282, zghz3280, zghz3281);
-              zgaz3287 = CONVERT_OF(mach_int, sail_int)(zghz3282);
-            }
-            {
-              RECREATE(sail_int)(&zghz3278);
-              CONVERT_OF(sail_int, mach_int)(&zghz3278, zgaz3287);
-              RECREATE(lbits)(&zghz3279);
-              sail_truncate(&zghz3279, zghz3277, zghz3278);
-              zgaz3288 = CONVERT_OF(fbits, lbits)(zghz3279, true);
-            }
-          }
-          {
-            RECREATE(lbits)(&zghz3274);
-            CONVERT_OF(lbits, fbits)(&zghz3274, zgaz3288, UINT64_C(11) , true);
-            RECREATE(sail_int)(&zghz3275);
-            CONVERT_OF(sail_int, mach_int)(&zghz3275, zincT);
-            RECREATE(lbits)(&zghz3276);
-            add_bits_int(&zghz3276, zghz3274, zghz3275);
-            zT_ie = CONVERT_OF(fbits, lbits)(zghz3276, true);
-          }
-          zgsz3254 = UNIT;
-        } else {  zgsz3254 = UNIT;  }
-      }
-      {
-        uint64_t zgaz3289;
-        {
-          RECREATE(sail_int)(&zghz3272);
-          CONVERT_OF(sail_int, mach_int)(&zghz3272, zcap_xe_width);
-          RECREATE(lbits)(&zghz3273);
-          sailgen_zzeros_implicit(&zghz3273, zghz3272);
-          zgaz3289 = CONVERT_OF(fbits, lbits)(zghz3273, true);
-        }
-        zBbits = (zB_ie << 3) | zgaz3289;
-        unit zgsz3253;
-        zgsz3253 = UNIT;
-      }
-      uint64_t zgaz3290;
-      {
-        RECREATE(sail_int)(&zghz3270);
-        CONVERT_OF(sail_int, mach_int)(&zghz3270, zcap_xe_width);
-        RECREATE(lbits)(&zghz3271);
-        sailgen_zzeros_implicit(&zghz3271, zghz3270);
-        zgaz3290 = CONVERT_OF(fbits, lbits)(zghz3271, true);
-      }
-      zTbits = (zT_ie << 3) | zgaz3290;
-      zgsz3247 = UNIT;
-    } else {  zgsz3247 = UNIT;  }
-  }
-  struct zCapability zghz3268;
-  {
-    int64_t zgaz3302;
-    if (zincE) {
-      bool zgaz3301;
-      {
-        int64_t zgaz3300;
-        zgaz3300 = (ze + INT64_C(1));
-        zgaz3301 = (zgaz3300 <= zcap_max_E);
-      }
-      if (zgaz3301) {  zgaz3302 = (ze + INT64_C(1));  } else {  zgaz3302 = zcap_min_E;  }
-    } else {  zgaz3302 = ze;  }
-    zghz3268 = zcap;
-    zghz3268.zB = zBbits;
-    zghz3268.zE = zgaz3302;
-    zghz3268.zT = zTbits;
-    zghz3268.zaddress = zbase;
-    zghz3268.zinternal_exponent = zie;
-  }
-  bool zexact;
-  {
-    bool zgaz3299;
-    {    if (zlostSignificantBase) {  zgaz3299 = true;  } else {  zgaz3299 = zlostSignificantTop;  }
-    }
-    zexact = sailgen_not(zgaz3299);
-  }
-  zcbz365.ztup0 = zexact;
-  zcbz365.ztup1 = zghz3268;
-end_function_298: ;
-  return zcbz365;
-end_block_exception_299: ;
-  struct zCapability zcbz3108 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zcbz3107 = { .ztup0 = false, .ztup1 = zcbz3108 };
-  return zcbz3107;
-}
-
-
-
-static void finish_sailgen_setCapBounds(void)
-{
-  KILL(lbits)(&zghz3346);
-  KILL(lbits)(&zghz3345);
-  KILL(sail_int)(&zghz3344);
-  KILL(sail_int)(&zghz3343);
-  KILL(sail_int)(&zghz3342);
-  KILL(lbits)(&zghz3341);
-  KILL(sail_int)(&zghz3340);
-  KILL(sail_int)(&zghz3339);
-  KILL(sail_int)(&zghz3338);
-  KILL(lbits)(&zghz3337);
-  KILL(sail_int)(&zghz3336);
-  KILL(sail_int)(&zghz3335);
-  KILL(sail_int)(&zghz3334);
-  KILL(sail_int)(&zghz3333);
-  KILL(sail_int)(&zghz3332);
-  KILL(sail_int)(&zghz3331);
-  KILL(sail_int)(&zghz3330);
-  KILL(sail_int)(&zghz3329);
-  KILL(sail_int)(&zghz3328);
-  KILL(lbits)(&zghz3327);
-  KILL(sail_int)(&zghz3326);
-  KILL(lbits)(&zghz3325);
-  KILL(lbits)(&zghz3324);
-  KILL(sail_int)(&zghz3323);
-  KILL(lbits)(&zghz3322);
-  KILL(sail_int)(&zghz3321);
-  KILL(lbits)(&zghz3320);
-  KILL(sail_int)(&zghz3319);
-  KILL(sail_int)(&zghz3318);
-  KILL(sail_int)(&zghz3317);
-  KILL(lbits)(&zghz3316);
-  KILL(sail_int)(&zghz3315);
-  KILL(lbits)(&zghz3314);
-  KILL(sail_int)(&zghz3313);
-  KILL(sail_int)(&zghz3312);
-  KILL(sail_int)(&zghz3311);
-  KILL(sail_int)(&zghz3310);
-  KILL(lbits)(&zghz3309);
-  KILL(sail_int)(&zghz3308);
-  KILL(lbits)(&zghz3307);
-  KILL(lbits)(&zghz3306);
-  KILL(sail_int)(&zghz3305);
-  KILL(lbits)(&zghz3304);
-  KILL(sail_int)(&zghz3303);
-  KILL(lbits)(&zghz3302);
-  KILL(lbits)(&zghz3301);
-  KILL(lbits)(&zghz3300);
-  KILL(lbits)(&zghz3299);
-  KILL(lbits)(&zghz3298);
-  KILL(sail_int)(&zghz3297);
-  KILL(lbits)(&zghz3296);
-  KILL(sail_int)(&zghz3295);
-  KILL(sail_int)(&zghz3294);
-  KILL(sail_int)(&zghz3293);
-  KILL(lbits)(&zghz3292);
-  KILL(sail_int)(&zghz3291);
-  KILL(lbits)(&zghz3290);
-  KILL(sail_int)(&zghz3289);
-  KILL(sail_int)(&zghz3288);
-  KILL(sail_int)(&zghz3287);
-  KILL(lbits)(&zghz3286);
-  KILL(sail_int)(&zghz3285);
-  KILL(lbits)(&zghz3284);
-  KILL(sail_int)(&zghz3283);
-  KILL(sail_int)(&zghz3282);
-  KILL(sail_int)(&zghz3281);
-  KILL(sail_int)(&zghz3280);
-  KILL(lbits)(&zghz3279);
-  KILL(sail_int)(&zghz3278);
-  KILL(lbits)(&zghz3277);
-  KILL(lbits)(&zghz3276);
-  KILL(sail_int)(&zghz3275);
-  KILL(lbits)(&zghz3274);
-  KILL(lbits)(&zghz3273);
-  KILL(sail_int)(&zghz3272);
-  KILL(lbits)(&zghz3271);
-  KILL(sail_int)(&zghz3270);
-  KILL(lbits)(&zghz3269);
-  KILL(lbits)(&zghz3267);
-  KILL(lbits)(&zghz3266);
-}
-
-static bool sailgen_capIsSealed(struct zCapability);
-
-static bool sailgen_capIsSealed(struct zCapability zcap)
-{
-  __label__ end_function_301, end_block_exception_302;
-
-  bool zcbz366;
-  zcbz366 = zcap.zsealed;
-end_function_301: ;
-  return zcbz366;
-end_block_exception_302: ;
-
-  return false;
-}
-
-static bool sailgen_permsMalformed(struct zCapability);
-
-static bool sailgen_permsMalformed(struct zCapability zcap)
-{
-  __label__ end_function_304, end_block_exception_305;
-
-  bool zcbz367;
-  bool zgaz3311;
-  {
-    uint64_t zgaz3310;
-    zgaz3310 = zcap.zap_m;
-    zgaz3311 = sailgen_ap_m_encdec_forwards_matches(zgaz3310);
-  }
-  zcbz367 = sailgen_not(zgaz3311);
-end_function_304: ;
-  return zcbz367;
-end_block_exception_305: ;
-
-  return false;
-}
-
-static void sailgen_getCapPermsAndMode(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *rop, struct zCapability);
-
-static void sailgen_getCapPermsAndMode(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *zcbz368, struct zCapability zcap)
-{
-  __label__ end_function_307, end_block_exception_308, end_function_406;
-
-  bool zgaz3312;
-  zgaz3312 = sailgen_permsMalformed(zcap);
-  if (zgaz3312) {  sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK((*(&zcbz368)), UNIT);  } else {
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgaz3314;
-    {
-      uint64_t zgaz3313;
-      zgaz3313 = zcap.zap_m;
-      zgaz3314 = sailgen_ap_m_encdec_forwards(zgaz3313);
-    }
-    sailgen_SomezIz8RArchPermszCEExecutionModez5z9zK((*(&zcbz368)), zgaz3314);
-  }
-end_function_307: ;
-  goto end_function_406;
-end_block_exception_308: ;
-  goto end_function_406;
-end_function_406: ;
-}
-
-static struct zCapability sailgen_setCapPermsAndMode(struct zCapability, struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9);
-
-struct zCapability zghz3347;
-struct zArchPerms zghz3348;
-
-static void startup_sailgen_setCapPermsAndMode(void)
-{
-
-
-}
-
-static struct zCapability sailgen_setCapPermsAndMode(struct zCapability zcap, struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3264)
-{
-  __label__ fundef_fail_309, fundef_body_310, end_function_311, end_block_exception_312;
-
-  struct zCapability zghz3347;
-  struct zArchPerms zghz3348;
-  zghz3348 = zgsz3264.ztup0;
-  enum zExecutionMode zmode;
-  zmode = zgsz3264.ztup1;
-  goto fundef_body_310;
-fundef_fail_309: ;
-  sail_match_failure("setCapPermsAndMode");
-fundef_body_310: ;
-  uint64_t zgaz3316;
-  {
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgaz3315;
-    zgaz3315 = sailgen_legalizzePermsAndMode(zghz3348, zmode);
-    zgaz3316 = sailgen_ap_m_encdec_backwards(zgaz3315);
-  }
-  zghz3347 = zcap;
-  zghz3347.zap_m = zgaz3316;
-end_function_311: ;
-  return zghz3347;
-end_block_exception_312: ;
-  struct zCapability zcbz3109 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  return zcbz3109;
-}
-
-
-
-static void finish_sailgen_setCapPermsAndMode(void)
-{
-}
-
-static void sailgen_getArchPerms(struct zoptionzIRArchPermszK *rop, struct zCapability);
-
-struct zArchPerms zghz3349;
-
-static void startup_sailgen_getArchPerms(void)
-{
-}
-
-static void sailgen_getArchPerms(struct zoptionzIRArchPermszK *zcbz370, struct zCapability zcap)
-{
-  __label__ case_316, case_315, finish_match_314, end_function_317, end_block_exception_318, end_function_405;
-
-  struct zoptionzIz8RArchPermszCEExecutionModez5z9zK zgaz3317;
-  CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz3317);
-  sailgen_getCapPermsAndMode(&zgaz3317, zcap);
-  struct zoptionzIRArchPermszK zgsz3266;
-  CREATE(zoptionzIRArchPermszK)(&zgsz3266);
-  {
-    if (zgaz3317.kind != Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK) goto case_316;
-    sailgen_NonezIRArchPermszK(&zgsz3266, UNIT);
-    goto finish_match_314;
-  }
-case_316: ;
-  {
-    /* complete */
-    struct zArchPerms zghz3349;
-    zghz3349 = zgaz3317.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK.ztup0;
-    sailgen_SomezIRArchPermszK(&zgsz3266, zghz3349);
-    goto finish_match_314;
-  }
-case_315: ;
-finish_match_314: ;
-  COPY(zoptionzIRArchPermszK)((*(&zcbz370)), zgsz3266);
-  KILL(zoptionzIRArchPermszK)(&zgsz3266);
-  KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz3317);
-end_function_317: ;
-  goto end_function_405;
-end_block_exception_318: ;
-  goto end_function_405;
-end_function_405: ;
-}
-
-
-
-static void finish_sailgen_getArchPerms(void)
-{
-}
-
-static struct zArchPerms sailgen_getArchPermsLegalizzed(struct zCapability);
-
-struct zArchPerms zghz3350;
-struct zArchPerms zghz3351;
-
-static void startup_sailgen_getArchPermsLegalizzed(void)
-{
-
-
-}
-
-static struct zArchPerms sailgen_getArchPermsLegalizzed(struct zCapability zcap)
-{
-  __label__ case_322, case_321, finish_match_320, end_function_323, end_block_exception_324;
-
-  struct zArchPerms zghz3350;
-  struct zoptionzIRArchPermszK zgaz3318;
-  CREATE(zoptionzIRArchPermszK)(&zgaz3318);
-  sailgen_getArchPerms(&zgaz3318, zcap);
-  {
-    if (zgaz3318.kind != Kind_zNonezIRArchPermszK) goto case_322;
-    zghz3350 = znull_perms;
-    goto finish_match_320;
-  }
-case_322: ;
-  {
-    /* complete */
-    struct zArchPerms zghz3351;
-    zghz3351 = zgaz3318.variants.zSomezIRArchPermszK;
-    zghz3350 = zghz3351;
-    goto finish_match_320;
-  }
-case_321: ;
-finish_match_320: ;
-  KILL(zoptionzIRArchPermszK)(&zgaz3318);
-end_function_323: ;
-  return zghz3350;
-end_block_exception_324: ;
-  struct zArchPerms zcbz3110 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
-  return zcbz3110;
-}
-
-
-
-static void finish_sailgen_getArchPermsLegalizzed(void)
-{
-}
-
-static enum zExecutionMode sailgen_getCapMode(struct zCapability);
-
-static enum zExecutionMode sailgen_getCapMode(struct zCapability zcap)
-{
-  __label__ case_328, case_327, finish_match_326, end_function_329, end_block_exception_330;
-
-  enum zExecutionMode zcbz372;
-  struct zoptionzIz8RArchPermszCEExecutionModez5z9zK zgaz3319;
-  CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz3319);
-  sailgen_getCapPermsAndMode(&zgaz3319, zcap);
-  {
-    if (zgaz3319.kind != Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK) goto case_328;
-    zcbz372 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    goto finish_match_326;
-  }
-case_328: ;
-  {
-    /* complete */
-    enum zExecutionMode zmode;
-    zmode = zgaz3319.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK.ztup1;
-    zcbz372 = zmode;
-    goto finish_match_326;
-  }
-case_327: ;
-finish_match_326: ;
-  KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz3319);
-end_function_329: ;
-  return zcbz372;
-end_block_exception_330: ;
-
-  return zCapPtrMode;
-}
-
-static void sailgen_getCapLength(sail_int *rop, struct zCapability);
-
-sail_int zghz3352;
-sail_int zghz3353;
-sail_int zghz3354;
-
-static void startup_sailgen_getCapLength(void)
-{
-  CREATE(sail_int)(&zghz3352);
-  CREATE(sail_int)(&zghz3353);
-  CREATE(sail_int)(&zghz3354);
-}
-
-static void sailgen_getCapLength(sail_int *zcbz373, struct zCapability zc)
-{
-  __label__ case_334, case_333, finish_match_332, end_function_335, end_block_exception_336, end_function_404;
-
-  struct zoptionzIz8izCiz9zK zgaz3320;
-  CREATE(zoptionzIz8izCiz9zK)(&zgaz3320);
-  sailgen_getCapBounds(&zgaz3320, zc);
-  RECREATE(sail_int)(&zghz3352);
-  {
-    if (zgaz3320.kind != Kind_zNonezIz8izCiz9zK) goto case_334;
-    CONVERT_OF(sail_int, mach_int)(&zghz3352, INT64_C(0));
-    goto finish_match_332;
-  }
-case_334: ;
-  {
-    /* complete */
-    RECREATE(sail_int)(&zghz3353);
-    COPY(sail_int)(&zghz3353, zgaz3320.variants.zSomezIz8izCiz9zK.ztup0);
-    RECREATE(sail_int)(&zghz3354);
-    COPY(sail_int)(&zghz3354, zgaz3320.variants.zSomezIz8izCiz9zK.ztup1);
-    {
-      bool zgaz3321;
-      zgaz3321 = gteq(zghz3354, zghz3353);
-      unit zgsz3276;
-      zgsz3276 = sail_assert(zgaz3321, "src/cheri_cap_common.sail:448.42-448.43");
-    }
-    sub_int(&zghz3352, zghz3354, zghz3353);
-    goto finish_match_332;
-  }
-case_333: ;
-finish_match_332: ;
-  COPY(sail_int)((*(&zcbz373)), zghz3352);
-  KILL(zoptionzIz8izCiz9zK)(&zgaz3320);
-end_function_335: ;
-  goto end_function_404;
-end_block_exception_336: ;
-  goto end_function_404;
-end_function_404: ;
-}
-
-
-
-static void finish_sailgen_getCapLength(void)
-{
-  KILL(sail_int)(&zghz3354);
-  KILL(sail_int)(&zghz3353);
-  KILL(sail_int)(&zghz3352);
-}
-
-static bool sailgen_inCapBoundsNoWrap(struct zCapability, uint64_t, sail_int);
-
-sail_int zghz3355;
-sail_int zghz3356;
-sail_int zghz3357;
-sail_int zghz3358;
-lbits zghz3359;
-
-static void startup_sailgen_inCapBoundsNoWrap(void)
-{
-  CREATE(sail_int)(&zghz3355);
-  CREATE(sail_int)(&zghz3356);
-  CREATE(sail_int)(&zghz3357);
-  CREATE(sail_int)(&zghz3358);
-  CREATE(lbits)(&zghz3359);
-}
-
-static bool sailgen_inCapBoundsNoWrap(struct zCapability zcap, uint64_t zaddr, sail_int zsizze)
-{
-  __label__ case_340, case_339, finish_match_338, end_function_341, end_block_exception_342;
-
-  bool zcbz374;
-  RECREATE(sail_int)(&zghz3355);
-  {
-    RECREATE(lbits)(&zghz3359);
-    CONVERT_OF(lbits, fbits)(&zghz3359, zaddr, UINT64_C(64) , true);
-    sail_unsigned(&zghz3355, zghz3359);
-  }
-  struct zoptionzIz8izCiz9zK zgaz3322;
-  CREATE(zoptionzIz8izCiz9zK)(&zgaz3322);
-  sailgen_getCapBounds(&zgaz3322, zcap);
-  {
-    if (zgaz3322.kind != Kind_zNonezIz8izCiz9zK) goto case_340;
-    zcbz374 = false;
-    goto finish_match_338;
-  }
-case_340: ;
-  {
-    /* complete */
-    RECREATE(sail_int)(&zghz3356);
-    COPY(sail_int)(&zghz3356, zgaz3322.variants.zSomezIz8izCiz9zK.ztup0);
-    RECREATE(sail_int)(&zghz3357);
-    COPY(sail_int)(&zghz3357, zgaz3322.variants.zSomezIz8izCiz9zK.ztup1);
-    bool zgaz3324;
-    zgaz3324 = gteq(zghz3355, zghz3356);
-    bool zgsz3280;
-    if (zgaz3324) {
-      RECREATE(sail_int)(&zghz3358);
-      add_int(&zghz3358, zghz3355, zsizze);
-      zgsz3280 = lteq(zghz3358, zghz3357);
-    } else {  zgsz3280 = false;  }
-    zcbz374 = zgsz3280;
-    goto finish_match_338;
-  }
-case_339: ;
-finish_match_338: ;
-  KILL(zoptionzIz8izCiz9zK)(&zgaz3322);
-end_function_341: ;
-  return zcbz374;
-end_block_exception_342: ;
-
-  return false;
-}
-
-
-
-static void finish_sailgen_inCapBoundsNoWrap(void)
-{
-  KILL(lbits)(&zghz3359);
-  KILL(sail_int)(&zghz3358);
-  KILL(sail_int)(&zghz3357);
-  KILL(sail_int)(&zghz3356);
-  KILL(sail_int)(&zghz3355);
-}
-
-static bool sailgen_capReservedValid(struct zCapability);
-
-static bool sailgen_capReservedValid(struct zCapability zcap)
-{
-  __label__ end_function_344, end_block_exception_345;
-
-  bool zcbz375;
-  bool zgaz3327;
-  {
-    uint64_t zgaz3325;
-    zgaz3325 = zcap.zreserved_0;
-    zgaz3327 = (zgaz3325 == UINT64_C(0b000000000000000));
-  }
-  bool zgsz3283;
-  if (zgaz3327) {
-    uint64_t zgaz3326;
-    zgaz3326 = zcap.zreserved_1;
-    zgsz3283 = (zgaz3326 == UINT64_C(0b0000000));
-  } else {  zgsz3283 = false;  }
-  zcbz375 = zgsz3283;
-end_function_344: ;
-  return zcbz375;
-end_block_exception_345: ;
-
-  return false;
-}
-
-static struct zCapability sailgen_clearTagIf(struct zCapability, bool);
-
-struct zCapability zghz3360;
-
-static void startup_sailgen_clearTagIf(void)
-{
-}
-
-static struct zCapability sailgen_clearTagIf(struct zCapability zcap, bool zcond)
-{
-  __label__ end_function_347, end_block_exception_348;
-
-  struct zCapability zghz3360;
-  bool zgaz3329;
-  {
-    bool zgaz3328;
-    zgaz3328 = zcap.ztag;
-    bool zgsz3284;
-    if (zgaz3328) {  zgsz3284 = sailgen_not(zcond);  } else {  zgsz3284 = false;  }
-    zgaz3329 = zgsz3284;
-  }
-  zghz3360 = zcap;
-  zghz3360.ztag = zgaz3329;
-end_function_347: ;
-  return zghz3360;
-end_block_exception_348: ;
-  struct zCapability zcbz3111 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  return zcbz3111;
-}
-
-
-
-static void finish_sailgen_clearTagIf(void)
-{
-}
-
-static bool zsys_legalizze_malformed_permission_on_load;
-static void create_letbind_26(void) {
-
-
-  bool zgsz3286;
-  zgsz3286 = false;
-  zsys_legalizze_malformed_permission_on_load = zgsz3286;
-let_end_349: ;
-}
-static void kill_letbind_26(void) {
-}
-
-static bool sailgen_capBoundsEqual(struct zCapability, struct zCapability);
-
-sail_int zghz3361;
-sail_int zghz3362;
-sail_int zghz3363;
-sail_int zghz3364;
-
-static void startup_sailgen_capBoundsEqual(void)
-{
-  CREATE(sail_int)(&zghz3361);
-  CREATE(sail_int)(&zghz3362);
-  CREATE(sail_int)(&zghz3363);
-  CREATE(sail_int)(&zghz3364);
-}
-
-// struct tuple_(%union zoptionzIz8izCiz9zK, %union zoptionzIz8izCiz9zK)
-struct ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9 {
-  struct zoptionzIz8izCiz9zK ztup0;
-  struct zoptionzIz8izCiz9zK ztup1;
-};
 
 static void COPY(ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9)(struct ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9 *rop, const struct ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9 op) {
   COPY(zoptionzIz8izCiz9zK)(&rop->ztup0, op.ztup0);
@@ -6967,150 +589,6 @@ static bool EQUAL(ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzopti
   return EQUAL(zoptionzIz8izCiz9zK)(op1.ztup0, op2.ztup0) && EQUAL(zoptionzIz8izCiz9zK)(op1.ztup1, op2.ztup1);
 }
 
-static bool sailgen_capBoundsEqual(struct zCapability zc1, struct zCapability zc2)
-{
-  __label__ case_354, case_353, case_352, finish_match_351, end_function_355, end_block_exception_356;
-
-  bool zcbz377;
-  struct ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9 zgaz3332;
-  CREATE(ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9)(&zgaz3332);
-  {
-    struct zoptionzIz8izCiz9zK zgaz3330;
-    CREATE(zoptionzIz8izCiz9zK)(&zgaz3330);
-    sailgen_getCapBounds(&zgaz3330, zc1);
-    struct zoptionzIz8izCiz9zK zgaz3331;
-    CREATE(zoptionzIz8izCiz9zK)(&zgaz3331);
-    sailgen_getCapBounds(&zgaz3331, zc2);
-    COPY(zoptionzIz8izCiz9zK)(&((&zgaz3332)->ztup0), zgaz3330);
-    COPY(zoptionzIz8izCiz9zK)(&((&zgaz3332)->ztup1), zgaz3331);
-    KILL(zoptionzIz8izCiz9zK)(&zgaz3331);
-    KILL(zoptionzIz8izCiz9zK)(&zgaz3330);
-  }
-  {
-    if (zgaz3332.ztup0.kind != Kind_zNonezIz8izCiz9zK) goto case_354;
-    zcbz377 = false;
-    goto finish_match_351;
-  }
-case_354: ;
-  {
-    if (zgaz3332.ztup1.kind != Kind_zNonezIz8izCiz9zK) goto case_353;
-    zcbz377 = false;
-    goto finish_match_351;
-  }
-case_353: ;
-  {
-    /* complete */
-    /* complete */
-    RECREATE(sail_int)(&zghz3361);
-    COPY(sail_int)(&zghz3361, zgaz3332.ztup0.variants.zSomezIz8izCiz9zK.ztup0);
-    RECREATE(sail_int)(&zghz3362);
-    COPY(sail_int)(&zghz3362, zgaz3332.ztup0.variants.zSomezIz8izCiz9zK.ztup1);
-    RECREATE(sail_int)(&zghz3363);
-    COPY(sail_int)(&zghz3363, zgaz3332.ztup1.variants.zSomezIz8izCiz9zK.ztup0);
-    RECREATE(sail_int)(&zghz3364);
-    COPY(sail_int)(&zghz3364, zgaz3332.ztup1.variants.zSomezIz8izCiz9zK.ztup1);
-    bool zgaz3333;
-    zgaz3333 = eq_int(zghz3361, zghz3363);
-    bool zgsz3289;
-    if (zgaz3333) {  zgsz3289 = eq_int(zghz3362, zghz3364);  } else {  zgsz3289 = false;  }
-    zcbz377 = zgsz3289;
-    goto finish_match_351;
-  }
-case_352: ;
-finish_match_351: ;
-  KILL(ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9)(&zgaz3332);
-end_function_355: ;
-  return zcbz377;
-end_block_exception_356: ;
-
-  return false;
-}
-
-
-
-static void finish_sailgen_capBoundsEqual(void)
-{
-  KILL(sail_int)(&zghz3364);
-  KILL(sail_int)(&zghz3363);
-  KILL(sail_int)(&zghz3362);
-  KILL(sail_int)(&zghz3361);
-}
-
-static struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_setCapAddr(struct zCapability, uint64_t);
-
-struct zCapability zghz3365;
-
-static void startup_sailgen_setCapAddr(void)
-{
-}
-
-static struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_setCapAddr(struct zCapability zc, uint64_t zaddr)
-{
-  __label__ end_function_358, end_block_exception_359;
-
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zcbz378;
-  struct zCapability zghz3365;
-  {
-    zghz3365 = zc;
-    zghz3365.zaddress = zaddr;
-  }
-  bool zrepresentable;
-  zrepresentable = sailgen_capBoundsEqual(zc, zghz3365);
-  zcbz378.ztup0 = zrepresentable;
-  zcbz378.ztup1 = zghz3365;
-end_function_358: ;
-  return zcbz378;
-end_block_exception_359: ;
-  struct zCapability zcbz3113 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zcbz3112 = { .ztup0 = false, .ztup1 = zcbz3113 };
-  return zcbz3112;
-}
-
-
-
-static void finish_sailgen_setCapAddr(void)
-{
-}
-
-static void sailgen_capToString(sail_string *rop, struct zCapability);
-
-lbits zghz3366;
-lbits zghz3367;
-lbits zghz3368;
-lbits zghz3369;
-struct zEncMetadata zghz3370;
-struct zArchPerms zghz3371;
-lbits zghz3372;
-sail_int zghz3373;
-sail_int zghz3374;
-lbits zghz3375;
-lbits zghz3376;
-sail_int zghz3377;
-lbits zghz3378;
-
-static void startup_sailgen_capToString(void)
-{
-  CREATE(lbits)(&zghz3366);
-  CREATE(lbits)(&zghz3367);
-  CREATE(lbits)(&zghz3368);
-  CREATE(lbits)(&zghz3369);
-
-
-  CREATE(lbits)(&zghz3372);
-  CREATE(sail_int)(&zghz3373);
-  CREATE(sail_int)(&zghz3374);
-  CREATE(lbits)(&zghz3375);
-  CREATE(lbits)(&zghz3376);
-  CREATE(sail_int)(&zghz3377);
-  CREATE(lbits)(&zghz3378);
-}
-
-// struct tuple_(%string, %bool)
-struct ztuple_z8z5stringzCz0z5boolz9 {
-  sail_string ztup0;
-  bool ztup1;
-};
-
 static void COPY(ztuple_z8z5stringzCz0z5boolz9)(struct ztuple_z8z5stringzCz0z5boolz9 *rop, const struct ztuple_z8z5stringzCz0z5boolz9 op) {
   COPY(sail_string)(&rop->ztup0, op.ztup0);
   rop->ztup1 = op.ztup1;
@@ -7131,13 +609,6 @@ static void KILL(ztuple_z8z5stringzCz0z5boolz9)(struct ztuple_z8z5stringzCz0z5bo
 static bool EQUAL(ztuple_z8z5stringzCz0z5boolz9)(struct ztuple_z8z5stringzCz0z5boolz9 op1, struct ztuple_z8z5stringzCz0z5boolz9 op2) {
   return EQUAL(sail_string)(op1.ztup0, op2.ztup0) && EQUAL(bool)(op1.ztup1, op2.ztup1);
 }
-
-// struct tuple_(%string, %string, %bool)
-struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 {
-  sail_string ztup0;
-  sail_string ztup1;
-  bool ztup2;
-};
 
 static void COPY(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 *rop, const struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 op) {
   COPY(sail_string)(&rop->ztup0, op.ztup0);
@@ -7164,858 +635,6480 @@ static bool EQUAL(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(struct ztuple_z8z5s
   return EQUAL(sail_string)(op1.ztup0, op2.ztup0) && EQUAL(sail_string)(op1.ztup1, op2.ztup1) && EQUAL(bool)(op1.ztup2, op2.ztup2);
 }
 
-static void sailgen_capToString(sail_string *zcbz379, struct zCapability zcap)
+struct zexception *current_exception = NULL;
+
+bool have_exception = false;
+
+sail_string *throw_location = NULL;
+
+int64_t zlog2_xlen;
+
+
+int64_t zlog2_xlen_bytes;
+
+
+int64_t zxlen_bytes;
+
+
+int64_t zxlen;
+
+
+int64_t zasidlen;
+
+
+struct zArchPerms znull_perms;
+
+
+int64_t zlog2_cap_sizze;
+
+
+int64_t zcap_sd_perms_width;
+
+
+int64_t zcap_reserved_1_width;
+
+
+int64_t zcap_reserved_0_width;
+
+
+int64_t zcap_mantissa_width;
+
+
+int64_t zcap_E_width;
+
+
+int64_t zcap_AP_M_width;
+
+
+bool zcap_use_L8;
+
+
+uint64_t znull_ap_m;
+
+
+uint64_t zinfinite_ap_m;
+
+
+int64_t zcap_sizze;
+
+
+int64_t zcap_addr_width;
+
+
+int64_t zcap_len_width;
+
+
+sail_int zcap_max_addr;
+
+
+int64_t zcap_xe_width;
+
+
+int64_t zcap_max_E;
+
+
+int64_t zcap_min_E;
+
+
+int64_t zlvlbits;
+
+
+struct zCapability znull_cap;
+
+
+struct zCapability zinfinite_cap;
+
+
+bool zsys_legalizze_malformed_permission_on_load;
+
+
+// register zTestCap
+struct zCapability zTestCap;
+
+// register zTestAddr
+uint64_t zTestAddr;
+
+// register zTestLen
+lbits zTestLen;
+
+static const size_t SAIL_TEST_COUNT = 0;
+static unit (*const SAIL_TESTS[1])(unit) = {
+  NULL
+};
+static const char* const SAIL_TEST_NAMES[1] = {
+  NULL
+};
+
+bool sailgen_neq_int(sail_int zx, sail_int zy)
 {
-  __label__ case_365, finish_match_364, end_function_376, end_block_exception_377, end_function_403;
+  bool z8zE0;
+  bool z2zE430;
+  z2zE430 = eq_int(zx, zy);
+  z8zE0 = not(z2zE430);
+end_function_395: ;
+  return z8zE0;
+end_block_exception_396: ;
 
-  struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 zgaz3339;
-  CREATE(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgaz3339);
+  return false;
+}
+
+lbits zghz30;
+
+void startup_sailgen_sail_ones(void)
+{    CREATE(lbits)(&zghz30);
+}
+
+void sailgen_sail_ones(lbits *z8zE2, sail_int zn)
+{
+  RECREATE(lbits)(&zghz30);
+  zeros(&zghz30, zn);
+  not_bits((*(&z8zE2)), zghz30);
+end_function_391: ;
+  goto end_function_408;
+end_block_exception_392: ;
+  goto end_function_408;
+end_function_408: ;
+}
+
+
+
+void finish_sailgen_sail_ones(void)
+{    KILL(lbits)(&zghz30);
+}
+
+bool sailgen_not(bool zb)
+{
+  bool z8zE3;
+  z8zE3 = not(zb);
+end_function_389: ;
+  return z8zE3;
+end_block_exception_390: ;
+
+  return false;
+}
+
+void sailgen_zzero_extend(lbits *z8zE4, sail_int zm, lbits zv)
+{
+  zero_extend((*(&z8zE4)), zv, zm);
+end_function_387: ;
+  goto end_function_407;
+end_block_exception_388: ;
+  goto end_function_407;
+end_function_407: ;
+}
+
+void sailgen_zzeros_implicit(lbits *z8zE5, sail_int zn)
+{
+  zeros((*(&z8zE5)), zn);
+end_function_385: ;
+  goto end_function_406;
+end_block_exception_386: ;
+  goto end_function_406;
+end_function_406: ;
+}
+
+void sailgen_ones(lbits *z8zE6, sail_int zn)
+{
+  sailgen_sail_ones((*(&z8zE6)), zn);
+end_function_383: ;
+  goto end_function_405;
+end_block_exception_384: ;
+  goto end_function_405;
+end_function_405: ;
+}
+
+uint64_t sailgen_bool_bits_forwards(bool zargz3)
+{
+  uint64_t z8zE7;
+  uint64_t z3zE337;
   {
-    __label__ case_363, case_362, finish_match_361;
-
-    struct zoptionzIz8bzCbz9zK zgaz3334;
-    CREATE(zoptionzIz8bzCbz9zK)(&zgaz3334);
-    sailgen_getCapBoundsBits(&zgaz3334, zcap);
-    {
-      if (zgaz3334.kind != Kind_zNonezIz8bzCbz9zK) goto case_363;
-      struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 zgsz3298;
-      CREATE(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgsz3298);
-      COPY(sail_string)(&((&zgsz3298)->ztup0), "0 (malformed)");
-      COPY(sail_string)(&((&zgsz3298)->ztup1), "0 (malformed)");
-      zgsz3298.ztup2 = true;
-      COPY(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgaz3339, zgsz3298);
-      KILL(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgsz3298);
-      goto finish_match_361;
-    }
-  case_363: ;
-    {
-      /* complete */
-      uint64_t zbase;
-      zbase = CONVERT_OF(fbits, lbits)(zgaz3334.variants.zSomezIz8bzCbz9zK.ztup0, true);
-      RECREATE(lbits)(&zghz3375);
-      COPY(lbits)(&zghz3375, zgaz3334.variants.zSomezIz8bzCbz9zK.ztup1);
-      sail_string zgaz3337;
-      CREATE(sail_string)(&zgaz3337);
-      {
-        RECREATE(lbits)(&zghz3378);
-        CONVERT_OF(lbits, fbits)(&zghz3378, zbase, UINT64_C(64) , true);
-        string_of_lbits(&zgaz3337, zghz3378);
-      }
-      sail_string zgaz3338;
-      CREATE(sail_string)(&zgaz3338);
-      {
-        RECREATE(lbits)(&zghz3376);
-        {
-          int64_t zgaz3335;
-          zgaz3335 = (zcap_len_width + INT64_C(3));
-          {
-            RECREATE(sail_int)(&zghz3377);
-            CONVERT_OF(sail_int, mach_int)(&zghz3377, zgaz3335);
-            sailgen_zzero_extend(&zghz3376, zghz3377, zghz3375);
-          }
-        }
-        string_of_lbits(&zgaz3338, zghz3376);
-      }
-      struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 zgsz3296;
-      CREATE(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgsz3296);
-      COPY(sail_string)(&((&zgsz3296)->ztup0), zgaz3337);
-      COPY(sail_string)(&((&zgsz3296)->ztup1), zgaz3338);
-      zgsz3296.ztup2 = false;
-      COPY(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgaz3339, zgsz3296);
-      KILL(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgsz3296);
-      KILL(sail_string)(&zgaz3338);
-      KILL(sail_string)(&zgaz3337);
-      goto finish_match_361;
-    }
-  case_362: ;
-  finish_match_361: ;
-    KILL(zoptionzIz8bzCbz9zK)(&zgaz3334);
+    bool zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE339;
+    z3zE339 = eq_bool(zp0z3, true);
+    if (!(z3zE339)) {  goto case_375;  }
+    z3zE337 = UINT64_C(0b1);
+    goto finish_match_373;
   }
-  sail_string zgsz3300;
-  CREATE(sail_string)(&zgsz3300);
+case_375: ;
   {
-    __label__ case_370, finish_match_369;
+    bool zuz34;
+    zuz34 = zargz3;
+    bool z3zE338;
+    z3zE338 = eq_bool(zuz34, false);
+    if (!(z3zE338)) {  goto case_374;  }
+    z3zE337 = UINT64_C(0b0);
+    goto finish_match_373;
+  }
+case_374: ;
+finish_match_373: ;
+  z8zE7 = z3zE337;
+end_function_376: ;
+  return z8zE7;
+end_block_exception_377: ;
 
-    sail_string zbase_str;
-    CREATE(sail_string)(&zbase_str);
-    COPY(sail_string)(&zbase_str, zgaz3339.ztup0);
-    sail_string ztop_str;
-    CREATE(sail_string)(&ztop_str);
-    COPY(sail_string)(&ztop_str, zgaz3339.ztup1);
-    bool zbounds_malformed;
-    zbounds_malformed = zgaz3339.ztup2;
-    sail_string zlen_str;
-    CREATE(sail_string)(&zlen_str);
-    {
-      RECREATE(lbits)(&zghz3372);
-      {
-        int64_t zgaz3403;
-        zgaz3403 = (zcap_len_width + INT64_C(3));
-        RECREATE(sail_int)(&zghz3373);
-        sailgen_getCapLength(&zghz3373, zcap);
-        {
-          RECREATE(sail_int)(&zghz3374);
-          CONVERT_OF(sail_int, mach_int)(&zghz3374, zgaz3403);
-          sailgen_to_bits(&zghz3372, zghz3374, zghz3373);
-        }
-      }
-      string_of_lbits(&zlen_str, zghz3372);
-    }
-    struct ztuple_z8z5stringzCz0z5boolz9 zgaz3364;
-    CREATE(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3364);
-    {
-      __label__ case_368, case_367, finish_match_366;
+  return UINT64_C(0);
+}
 
-      struct zoptionzIRArchPermszK zgaz3340;
-      CREATE(zoptionzIRArchPermszK)(&zgaz3340);
-      sailgen_getArchPerms(&zgaz3340, zcap);
-      {
-        if (zgaz3340.kind != Kind_zNonezIRArchPermszK) goto case_368;
-        struct ztuple_z8z5stringzCz0z5boolz9 zgsz3304;
-        CREATE(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3304);
-        COPY(sail_string)(&((&zgsz3304)->ztup0), "(malformed)");
-        zgsz3304.ztup1 = true;
-        COPY(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3364, zgsz3304);
-        KILL(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3304);
-        goto finish_match_366;
-      }
-    case_368: ;
-      {
-        /* complete */
-        struct zArchPerms zghz3371;
-        zghz3371 = zgaz3340.variants.zSomezIRArchPermszK;
-        sail_string zgaz3363;
-        CREATE(sail_string)(&zgaz3363);
-        {
-          sail_string zgaz3361;
-          CREATE(sail_string)(&zgaz3361);
-          {
-            bool zgaz3341;
-            zgaz3341 = zghz3371.zR;
-            if (zgaz3341) {  COPY(sail_string)(&zgaz3361, "R");  } else {  COPY(sail_string)(&zgaz3361, "");  }
-          }
-          sail_string zgaz3362;
-          CREATE(sail_string)(&zgaz3362);
-          {
-            sail_string zgaz3359;
-            CREATE(sail_string)(&zgaz3359);
-            {
-              bool zgaz3342;
-              zgaz3342 = zghz3371.zW;
-              if (zgaz3342) {  COPY(sail_string)(&zgaz3359, "W");  } else {  COPY(sail_string)(&zgaz3359, "");  }
-            }
-            sail_string zgaz3360;
-            CREATE(sail_string)(&zgaz3360);
-            {
-              sail_string zgaz3357;
-              CREATE(sail_string)(&zgaz3357);
-              {
-                bool zgaz3343;
-                zgaz3343 = zghz3371.zC;
-                if (zgaz3343) {  COPY(sail_string)(&zgaz3357, "C");  } else {  COPY(sail_string)(&zgaz3357, "");  }
-              }
-              sail_string zgaz3358;
-              CREATE(sail_string)(&zgaz3358);
-              {
-                sail_string zgaz3355;
-                CREATE(sail_string)(&zgaz3355);
-                {
-                  bool zgaz3344;
-                  zgaz3344 = zghz3371.zX;
-                  if (zgaz3344) {  COPY(sail_string)(&zgaz3355, "X");  } else {  COPY(sail_string)(&zgaz3355, "");  }
-                }
-                sail_string zgaz3356;
-                CREATE(sail_string)(&zgaz3356);
-                {
-                  sail_string zgaz3353;
-                  CREATE(sail_string)(&zgaz3353);
-                  {
-                    bool zgaz3345;
-                    zgaz3345 = zghz3371.zLM;
-                    if (zgaz3345) {  COPY(sail_string)(&zgaz3353, "Lm");  } else {  COPY(sail_string)(&zgaz3353, "");  }
-                  }
-                  sail_string zgaz3354;
-                  CREATE(sail_string)(&zgaz3354);
-                  {
-                    sail_string zgaz3351;
-                    CREATE(sail_string)(&zgaz3351);
-                    {
-                      bool zgaz3346;
-                      zgaz3346 = zghz3371.zASR;
-                      if (zgaz3346) {  COPY(sail_string)(&zgaz3351, "Asr");  } else {
-                        COPY(sail_string)(&zgaz3351, "");
-                      }
-                    }
-                    sail_string zgaz3352;
-                    CREATE(sail_string)(&zgaz3352);
-                    {
-                      sail_string zgaz3349;
-                      CREATE(sail_string)(&zgaz3349);
-                      {
-                        bool zgaz3347;
-                        zgaz3347 = zghz3371.zSL;
-                        if (zgaz3347) {  COPY(sail_string)(&zgaz3349, "Sl");  } else {
-                          COPY(sail_string)(&zgaz3349, "");
-                        }
-                      }
-                      sail_string zgaz3350;
-                      CREATE(sail_string)(&zgaz3350);
-                      {
-                        bool zgaz3348;
-                        zgaz3348 = zghz3371.zEL;
-                        if (zgaz3348) {  COPY(sail_string)(&zgaz3350, "El");  } else {
-                          COPY(sail_string)(&zgaz3350, "");
-                        }
-                      }
-                      concat_str(&zgaz3352, zgaz3349, zgaz3350);
-                      KILL(sail_string)(&zgaz3350);
-                      KILL(sail_string)(&zgaz3349);
-                    }
-                    concat_str(&zgaz3354, zgaz3351, zgaz3352);
-                    KILL(sail_string)(&zgaz3352);
-                    KILL(sail_string)(&zgaz3351);
-                  }
-                  concat_str(&zgaz3356, zgaz3353, zgaz3354);
-                  KILL(sail_string)(&zgaz3354);
-                  KILL(sail_string)(&zgaz3353);
-                }
-                concat_str(&zgaz3358, zgaz3355, zgaz3356);
-                KILL(sail_string)(&zgaz3356);
-                KILL(sail_string)(&zgaz3355);
-              }
-              concat_str(&zgaz3360, zgaz3357, zgaz3358);
-              KILL(sail_string)(&zgaz3358);
-              KILL(sail_string)(&zgaz3357);
-            }
-            concat_str(&zgaz3362, zgaz3359, zgaz3360);
-            KILL(sail_string)(&zgaz3360);
-            KILL(sail_string)(&zgaz3359);
-          }
-          concat_str(&zgaz3363, zgaz3361, zgaz3362);
-          KILL(sail_string)(&zgaz3362);
-          KILL(sail_string)(&zgaz3361);
-        }
-        struct ztuple_z8z5stringzCz0z5boolz9 zgsz3302;
-        CREATE(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3302);
-        COPY(sail_string)(&((&zgsz3302)->ztup0), zgaz3363);
-        zgsz3302.ztup1 = false;
-        COPY(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3364, zgsz3302);
-        KILL(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3302);
-        KILL(sail_string)(&zgaz3363);
-        goto finish_match_366;
-      }
-    case_367: ;
-    finish_match_366: ;
-      KILL(zoptionzIRArchPermszK)(&zgaz3340);
-    }
-    sail_string zgsz3306;
-    CREATE(sail_string)(&zgsz3306);
-    {
-      __label__ case_372, finish_match_371;
+uint64_t sailgen_bool_bits_forwards_infallible(bool zargz3)
+{
+  uint64_t z8zE8;
+  uint64_t z3zE340;
+  {
+    bool zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE342;
+    z3zE342 = eq_bool(zp0z3, true);
+    if (!(z3zE342)) {  goto case_380;  }
+    z3zE340 = UINT64_C(0b1);
+    goto finish_match_378;
+  }
+case_380: ;
+  {
+    bool zuz35;
+    zuz35 = zargz3;
+    bool z3zE341;
+    z3zE341 = eq_bool(zuz35, false);
+    if (!(z3zE341)) {  goto case_379;  }
+    z3zE340 = UINT64_C(0b0);
+    goto finish_match_378;
+  }
+case_379: ;
+finish_match_378: ;
+  z8zE8 = z3zE340;
+end_function_381: ;
+  return z8zE8;
+end_block_exception_382: ;
 
-      sail_string zarch_perms_str;
-      CREATE(sail_string)(&zarch_perms_str);
-      COPY(sail_string)(&zarch_perms_str, zgaz3364.ztup0);
-      bool zperms_malformed;
-      zperms_malformed = zgaz3364.ztup1;
-      struct ztuple_z8z5stringzCz0z5boolz9 zgaz3367;
-      CREATE(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3367);
-      {
-        bool zgaz3366;
-        {
-          bool zgaz3365;
-          zgaz3365 = sailgen_capReservedValid(zcap);
-          zgaz3366 = sailgen_not(zgaz3365);
-        }
-        if (zgaz3366) {
-          struct ztuple_z8z5stringzCz0z5boolz9 zgsz3308;
-          CREATE(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3308);
-          COPY(sail_string)(&((&zgsz3308)->ztup0), " (has non-zero reserved bits)");
-          zgsz3308.ztup1 = true;
-          COPY(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3367, zgsz3308);
-          KILL(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3308);
-        } else {
-          struct ztuple_z8z5stringzCz0z5boolz9 zgsz3307;
-          CREATE(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3307);
-          COPY(sail_string)(&((&zgsz3307)->ztup0), "");
-          zgsz3307.ztup1 = false;
-          COPY(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3367, zgsz3307);
-          KILL(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3307);
-        }
-      }
-      sail_string zgsz3309;
-      CREATE(sail_string)(&zgsz3309);
-      {
-        sail_string zres_str;
-        CREATE(sail_string)(&zres_str);
-        COPY(sail_string)(&zres_str, zgaz3367.ztup0);
-        bool zreserved_malformed;
-        zreserved_malformed = zgaz3367.ztup1;
-        sail_string zraw_str;
-        CREATE(sail_string)(&zraw_str);
-        {
-          bool zgaz3399;
-          {
-            if (zbounds_malformed) {  zgaz3399 = true;  } else {
-              bool zgsz3310;
-              if (zperms_malformed) {  zgsz3310 = true;  } else {  zgsz3310 = zreserved_malformed;  }
-              zgaz3399 = zgsz3310;
-            }
-          }
-          if (zgaz3399) {
-            sail_string zgaz3402;
-            CREATE(sail_string)(&zgaz3402);
-            {
-              uint64_t zgaz3401;
-              {
-                struct zEncMetadata zghz3370;
-                zghz3370 = sailgen_capToMetadataBits(zcap);
-                zgaz3401 = zghz3370.zbits;
-              }
-              {
-                RECREATE(lbits)(&zghz3369);
-                CONVERT_OF(lbits, fbits)(&zghz3369, zgaz3401, UINT64_C(64) , true);
-                string_of_lbits(&zgaz3402, zghz3369);
-              }
-            }
-            concat_str(&zraw_str, " raw:", zgaz3402);
-            KILL(sail_string)(&zgaz3402);
-          } else {  COPY(sail_string)(&zraw_str, "");  }
-        }
-        sail_string zcheri_mode;
-        CREATE(sail_string)(&zcheri_mode);
-        {
-          __label__ case_375, case_374, finish_match_373;
+  return UINT64_C(0);
+}
 
-          enum zExecutionMode zgaz3398;
-          zgaz3398 = sailgen_getCapMode(zcap);
-          {
-            if ((zCapPtrMode != zgaz3398)) goto case_375;
-            COPY(sail_string)(&zcheri_mode, "CapPtrMode");
-            goto finish_match_373;
-          }
-        case_375: ;
-          {
-            /* complete */
-            COPY(sail_string)(&zcheri_mode, "Integer");
-            goto finish_match_373;
-          }
-        case_374: ;
-        finish_match_373: ;
-        }
-        sail_string zgaz3397;
-        CREATE(sail_string)(&zgaz3397);
-        {
-          sail_string zgaz3395;
-          CREATE(sail_string)(&zgaz3395);
-          {
-            bool zgaz3368;
-            zgaz3368 = zcap.ztag;
-            if (zgaz3368) {  COPY(sail_string)(&zgaz3395, "1");  } else {  COPY(sail_string)(&zgaz3395, "0");  }
-          }
-          sail_string zgaz3396;
-          CREATE(sail_string)(&zgaz3396);
-          {
-            sail_string zgaz3394;
-            CREATE(sail_string)(&zgaz3394);
-            {
-              sail_string zgaz3392;
-              CREATE(sail_string)(&zgaz3392);
-              {
-                uint64_t zgaz3369;
-                zgaz3369 = zcap.zaddress;
-                {
-                  RECREATE(lbits)(&zghz3368);
-                  CONVERT_OF(lbits, fbits)(&zghz3368, zgaz3369, UINT64_C(64) , true);
-                  string_of_lbits(&zgaz3392, zghz3368);
-                }
-              }
-              sail_string zgaz3393;
-              CREATE(sail_string)(&zgaz3393);
-              {
-                sail_string zgaz3391;
-                CREATE(sail_string)(&zgaz3391);
-                {
-                  sail_string zgaz3390;
-                  CREATE(sail_string)(&zgaz3390);
-                  {
-                    sail_string zgaz3389;
-                    CREATE(sail_string)(&zgaz3389);
-                    {
-                      sail_string zgaz3388;
-                      CREATE(sail_string)(&zgaz3388);
-                      {
-                        sail_string zgaz3387;
-                        CREATE(sail_string)(&zgaz3387);
-                        {
-                          sail_string zgaz3386;
-                          CREATE(sail_string)(&zgaz3386);
-                          {
-                            sail_string zgaz3385;
-                            CREATE(sail_string)(&zgaz3385);
-                            {
-                              sail_string zgaz3383;
-                              CREATE(sail_string)(&zgaz3383);
-                              {
-                                bool zgaz3370;
-                                zgaz3370 = zcap.zsealed;
-                                if (zgaz3370) {  COPY(sail_string)(&zgaz3383, "1");  } else {
-                                  COPY(sail_string)(&zgaz3383, "0");
-                                }
-                              }
-                              sail_string zgaz3384;
-                              CREATE(sail_string)(&zgaz3384);
-                              {
-                                sail_string zgaz3382;
-                                CREATE(sail_string)(&zgaz3382);
-                                {
-                                  sail_string zgaz3381;
-                                  CREATE(sail_string)(&zgaz3381);
-                                  {
-                                    sail_string zgaz3380;
-                                    CREATE(sail_string)(&zgaz3380);
-                                    {
-                                      sail_string zgaz3378;
-                                      CREATE(sail_string)(&zgaz3378);
-                                      {
-                                        uint64_t zgaz3371;
-                                        zgaz3371 = zcap.zsd_perms;
-                                        {
-                                          RECREATE(lbits)(&zghz3367);
-                                          CONVERT_OF(lbits, fbits)(&zghz3367, zgaz3371, UINT64_C(4) , true);
-                                          string_of_lbits(&zgaz3378, zghz3367);
-                                        }
-                                      }
-                                      sail_string zgaz3379;
-                                      CREATE(sail_string)(&zgaz3379);
-                                      {
-                                        sail_string zgaz3377;
-                                        CREATE(sail_string)(&zgaz3377);
-                                        {
-                                          sail_string zgaz3375;
-                                          CREATE(sail_string)(&zgaz3375);
-                                          {
-                                            uint64_t zgaz3372;
-                                            zgaz3372 = zcap.zcl;
-                                            {
-                                              RECREATE(lbits)(&zghz3366);
-                                              CONVERT_OF(lbits, fbits)(&zghz3366, zgaz3372, UINT64_C(1) , true);
-                                              string_of_lbits(&zgaz3375, zghz3366);
-                                            }
-                                          }
-                                          sail_string zgaz3376;
-                                          CREATE(sail_string)(&zgaz3376);
-                                          {
-                                            sail_string zgaz3374;
-                                            CREATE(sail_string)(&zgaz3374);
-                                            {
-                                              sail_string zgaz3373;
-                                              CREATE(sail_string)(&zgaz3373);
-                                              concat_str(&zgaz3373, zraw_str, zres_str);
-                                              concat_str(&zgaz3374, zcheri_mode, zgaz3373);
-                                              KILL(sail_string)(&zgaz3373);
-                                            }
-                                            concat_str(&zgaz3376, " mode:", zgaz3374);
-                                            KILL(sail_string)(&zgaz3374);
-                                          }
-                                          concat_str(&zgaz3377, zgaz3375, zgaz3376);
-                                          KILL(sail_string)(&zgaz3376);
-                                          KILL(sail_string)(&zgaz3375);
-                                        }
-                                        concat_str(&zgaz3379, " level:", zgaz3377);
-                                        KILL(sail_string)(&zgaz3377);
-                                      }
-                                      concat_str(&zgaz3380, zgaz3378, zgaz3379);
-                                      KILL(sail_string)(&zgaz3379);
-                                      KILL(sail_string)(&zgaz3378);
-                                    }
-                                    concat_str(&zgaz3381, " sdperms:", zgaz3380);
-                                    KILL(sail_string)(&zgaz3380);
-                                  }
-                                  concat_str(&zgaz3382, zarch_perms_str, zgaz3381);
-                                  KILL(sail_string)(&zgaz3381);
-                                }
-                                concat_str(&zgaz3384, " perms:", zgaz3382);
-                                KILL(sail_string)(&zgaz3382);
-                              }
-                              concat_str(&zgaz3385, zgaz3383, zgaz3384);
-                              KILL(sail_string)(&zgaz3384);
-                              KILL(sail_string)(&zgaz3383);
-                            }
-                            concat_str(&zgaz3386, " sealed:", zgaz3385);
-                            KILL(sail_string)(&zgaz3385);
-                          }
-                          concat_str(&zgaz3387, zlen_str, zgaz3386);
-                          KILL(sail_string)(&zgaz3386);
-                        }
-                        concat_str(&zgaz3388, " length:", zgaz3387);
-                        KILL(sail_string)(&zgaz3387);
-                      }
-                      concat_str(&zgaz3389, ztop_str, zgaz3388);
-                      KILL(sail_string)(&zgaz3388);
-                    }
-                    concat_str(&zgaz3390, " top:", zgaz3389);
-                    KILL(sail_string)(&zgaz3389);
-                  }
-                  concat_str(&zgaz3391, zbase_str, zgaz3390);
-                  KILL(sail_string)(&zgaz3390);
-                }
-                concat_str(&zgaz3393, " base:", zgaz3391);
-                KILL(sail_string)(&zgaz3391);
-              }
-              concat_str(&zgaz3394, zgaz3392, zgaz3393);
-              KILL(sail_string)(&zgaz3393);
-              KILL(sail_string)(&zgaz3392);
-            }
-            concat_str(&zgaz3396, " address:", zgaz3394);
-            KILL(sail_string)(&zgaz3394);
-          }
-          concat_str(&zgaz3397, zgaz3395, zgaz3396);
-          KILL(sail_string)(&zgaz3396);
-          KILL(sail_string)(&zgaz3395);
-        }
-        concat_str(&zgsz3309, "t:", zgaz3397);
-        KILL(sail_string)(&zgaz3397);
-        KILL(sail_string)(&zcheri_mode);
-        KILL(sail_string)(&zraw_str);
-        KILL(sail_string)(&zres_str);
-        goto finish_match_371;
-      }
-    case_372: ;
-      sail_match_failure("capToString");
-    finish_match_371: ;
-      COPY(sail_string)(&zgsz3306, zgsz3309);
-      KILL(sail_string)(&zgsz3309);
-      KILL(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3367);
-      KILL(sail_string)(&zarch_perms_str);
-      goto finish_match_369;
-    }
-  case_370: ;
-    sail_match_failure("capToString");
-  finish_match_369: ;
-    COPY(sail_string)(&zgsz3300, zgsz3306);
-    KILL(sail_string)(&zgsz3306);
-    KILL(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3364);
-    KILL(sail_string)(&zlen_str);
-    KILL(sail_string)(&ztop_str);
-    KILL(sail_string)(&zbase_str);
-    goto finish_match_364;
+bool sailgen_bool_bits_backwards(uint64_t zargz3)
+{
+  bool z8zE9;
+  bool z3zE331;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE333;
+    z3zE333 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE333)) {  goto case_365;  }
+    z3zE331 = true;
+    goto finish_match_363;
   }
 case_365: ;
-  sail_match_failure("capToString");
-finish_match_364: ;
-  COPY(sail_string)((*(&zcbz379)), zgsz3300);
-  KILL(sail_string)(&zgsz3300);
-  KILL(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgaz3339);
-end_function_376: ;
+  {
+    z3zE331 = false;
+    goto finish_match_363;
+  }
+case_364: ;
+finish_match_363: ;
+  z8zE9 = z3zE331;
+end_function_366: ;
+  return z8zE9;
+end_block_exception_367: ;
+
+  return false;
+}
+
+bool sailgen_bool_bits_backwards_infallible(uint64_t zargz3)
+{
+  bool z8zE10;
+  bool z3zE334;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE336;
+    z3zE336 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE336)) {  goto case_370;  }
+    z3zE334 = true;
+    goto finish_match_368;
+  }
+case_370: ;
+  {
+    z3zE334 = false;
+    goto finish_match_368;
+  }
+case_369: ;
+finish_match_368: ;
+  z8zE10 = z3zE334;
+end_function_371: ;
+  return z8zE10;
+end_block_exception_372: ;
+
+  return false;
+}
+
+bool sailgen_bool_bits_backwards_matches(uint64_t zargz3)
+{
+  bool z8zE11;
+  bool z3zE327;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE330;
+    z3zE330 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE330)) {  goto case_360;  }
+    z3zE327 = true;
+    goto finish_match_357;
+  }
+case_360: ;
+  {
+    uint64_t zuz33;
+    zuz33 = zargz3;
+    bool z3zE329;
+    z3zE329 = (zuz33 == UINT64_C(0b0));
+    if (!(z3zE329)) {  goto case_359;  }
+    z3zE327 = true;
+    goto finish_match_357;
+  }
+case_359: ;
+  {
+    z3zE327 = false;
+    goto finish_match_357;
+  }
+case_358: ;
+finish_match_357: ;
+  z8zE11 = z3zE327;
+end_function_361: ;
+  return z8zE11;
+end_block_exception_362: ;
+
+  return false;
+}
+
+sail_int zghz31;
+
+void startup_sailgen_to_bits(void)
+{    CREATE(sail_int)(&zghz31);
+}
+
+void sailgen_to_bits(lbits *z8zE12, sail_int zl, sail_int zn)
+{
+  {
+    RECREATE(sail_int)(&zghz31);
+    CONVERT_OF(sail_int, mach_int)(&zghz31, INT64_C(0));
+    get_slice_int((*(&z8zE12)), zl, zn, zghz31);
+  }
+end_function_355: ;
+  goto end_function_404;
+end_block_exception_356: ;
+  goto end_function_404;
+end_function_404: ;
+}
+
+
+
+void finish_sailgen_to_bits(void)
+{    KILL(sail_int)(&zghz31);
+}
+
+sail_int zghz32;
+sail_int zghz33;
+
+void startup_sailgen_z8operatorz0zI_uz9(void)
+{
+  CREATE(sail_int)(&zghz32);
+  CREATE(sail_int)(&zghz33);
+}
+
+bool sailgen_z8operatorz0zI_uz9(lbits zx, lbits zy)
+{
+  bool z8zE13;
+  RECREATE(sail_int)(&zghz32);
+  sail_unsigned(&zghz32, zx);
+  RECREATE(sail_int)(&zghz33);
+  sail_unsigned(&zghz33, zy);
+  z8zE13 = lt(zghz32, zghz33);
+end_function_353: ;
+  return z8zE13;
+end_block_exception_354: ;
+
+  return false;
+}
+
+
+
+void finish_sailgen_z8operatorz0zI_uz9(void)
+{
+  KILL(sail_int)(&zghz33);
+  KILL(sail_int)(&zghz32);
+}
+
+sail_int zghz34;
+sail_int zghz35;
+
+void startup_sailgen_z8operatorz0zK_uz9(void)
+{
+  CREATE(sail_int)(&zghz34);
+  CREATE(sail_int)(&zghz35);
+}
+
+bool sailgen_z8operatorz0zK_uz9(lbits zx, lbits zy)
+{
+  bool z8zE14;
+  RECREATE(sail_int)(&zghz34);
+  sail_unsigned(&zghz34, zx);
+  RECREATE(sail_int)(&zghz35);
+  sail_unsigned(&zghz35, zy);
+  z8zE14 = gt(zghz34, zghz35);
+end_function_351: ;
+  return z8zE14;
+end_block_exception_352: ;
+
+  return false;
+}
+
+
+
+void finish_sailgen_z8operatorz0zK_uz9(void)
+{
+  KILL(sail_int)(&zghz35);
+  KILL(sail_int)(&zghz34);
+}
+
+void create_letbind_0(void) {
+
+  int64_t z3zE0;
+  z3zE0 = INT64_C(6);
+  zlog2_xlen = z3zE0;
+let_end_13: ;
+}
+void kill_letbind_0(void) {
+}
+
+void create_letbind_1(void) {
+
+  int64_t z3zE1;
+  z3zE1 = INT64_C(3);
+  zlog2_xlen_bytes = z3zE1;
+let_end_14: ;
+}
+void kill_letbind_1(void) {
+}
+
+void create_letbind_2(void) {
+
+  int64_t z3zE2;
+  z3zE2 = INT64_C(8);
+  zxlen_bytes = z3zE2;
+let_end_15: ;
+}
+void kill_letbind_2(void) {
+}
+
+void create_letbind_3(void) {
+
+  int64_t z3zE3;
+  z3zE3 = INT64_C(64);
+  zxlen = z3zE3;
+let_end_16: ;
+}
+void kill_letbind_3(void) {
+}
+
+void create_letbind_4(void) {
+
+  int64_t z3zE4;
+  z3zE4 = INT64_C(16);
+  zasidlen = z3zE4;
+let_end_17: ;
+}
+void kill_letbind_4(void) {
+}
+
+sail_int zghz36;
+sail_int zghz37;
+
+void startup_sailgen_MAX(void)
+{
+  CREATE(sail_int)(&zghz36);
+  CREATE(sail_int)(&zghz37);
+}
+
+void sailgen_MAX(sail_int *z8zE15, sail_int zn)
+{
+  RECREATE(sail_int)(&zghz36);
+  pow2(&zghz36, zn);
+  {
+    RECREATE(sail_int)(&zghz37);
+    CONVERT_OF(sail_int, mach_int)(&zghz37, INT64_C(1));
+    sub_int((*(&z8zE15)), zghz36, zghz37);
+  }
+end_function_349: ;
   goto end_function_403;
-end_block_exception_377: ;
+end_block_exception_350: ;
   goto end_function_403;
 end_function_403: ;
 }
 
 
 
-static void finish_sailgen_capToString(void)
+void finish_sailgen_MAX(void)
 {
-  KILL(lbits)(&zghz3378);
-  KILL(sail_int)(&zghz3377);
-  KILL(lbits)(&zghz3376);
-  KILL(lbits)(&zghz3375);
-  KILL(sail_int)(&zghz3374);
-  KILL(sail_int)(&zghz3373);
-  KILL(lbits)(&zghz3372);
-  KILL(lbits)(&zghz3369);
-  KILL(lbits)(&zghz3368);
-  KILL(lbits)(&zghz3367);
-  KILL(lbits)(&zghz3366);
+  KILL(sail_int)(&zghz37);
+  KILL(sail_int)(&zghz36);
 }
 
-static uint64_t sailgen_getRepresentableAlignmentMask(uint64_t);
-
-struct zCapability zghz3379;
-sail_int zghz3380;
-lbits zghz3381;
-lbits zghz3382;
-sail_int zghz3383;
-lbits zghz3384;
-lbits zghz3385;
-lbits zghz3386;
-lbits zghz3387;
-
-static void startup_sailgen_getRepresentableAlignmentMask(void)
+uint64_t sailgen_execution_mode_encdec_forwards(enum zExecutionMode zargz3)
 {
-
-  CREATE(sail_int)(&zghz3380);
-  CREATE(lbits)(&zghz3381);
-  CREATE(lbits)(&zghz3382);
-  CREATE(sail_int)(&zghz3383);
-  CREATE(lbits)(&zghz3384);
-  CREATE(lbits)(&zghz3385);
-  CREATE(lbits)(&zghz3386);
-  CREATE(lbits)(&zghz3387);
-}
-
-static uint64_t sailgen_getRepresentableAlignmentMask(uint64_t zlen)
-{
-  __label__ case_380, finish_match_379, end_function_381, end_block_exception_382;
-
-  uint64_t zcbz380;
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgaz3407;
+  uint64_t z8zE16;
+  uint64_t z3zE321;
   {
-    RECREATE(lbits)(&zghz3385);
-    {
-      RECREATE(lbits)(&zghz3386);
-      CONVERT_OF(lbits, fbits)(&zghz3386, UINT64_C(0b0), UINT64_C(1) , true);
-      RECREATE(lbits)(&zghz3387);
-      CONVERT_OF(lbits, fbits)(&zghz3387, zlen, UINT64_C(64) , true);
-      append(&zghz3385, zghz3386, zghz3387);
-    }
-    zgaz3407 = sailgen_setCapBounds(zinfinite_cap, UINT64_C(0x0000000000000000), zghz3385);
+    if ((zIntPtrMode != zargz3)) goto case_341;
+    z3zE321 = UINT64_C(0b1);
+    goto finish_match_339;
   }
+case_341: ;
   {
-    bool z_exact;
-    z_exact = zgaz3407.ztup0;
-    struct zCapability zghz3379;
-    zghz3379 = zgaz3407.ztup1;
-    bool zgaz3408;
-    zgaz3408 = zghz3379.zinternal_exponent;
-    if (zgaz3408) {
-      int64_t ze;
-      ze = zghz3379.zE;
+    /* complete */
+    z3zE321 = UINT64_C(0b0);
+    goto finish_match_339;
+  }
+case_340: ;
+finish_match_339: ;
+  z8zE16 = z3zE321;
+end_function_342: ;
+  return z8zE16;
+end_block_exception_343: ;
+
+  return UINT64_C(0);
+}
+
+uint64_t sailgen_execution_mode_encdec_forwards_infallible(enum zExecutionMode zargz3)
+{
+  uint64_t z8zE17;
+  uint64_t z3zE324;
+  {
+    if ((zIntPtrMode != zargz3)) goto case_346;
+    z3zE324 = UINT64_C(0b1);
+    goto finish_match_344;
+  }
+case_346: ;
+  {
+    /* complete */
+    z3zE324 = UINT64_C(0b0);
+    goto finish_match_344;
+  }
+case_345: ;
+finish_match_344: ;
+  z8zE17 = z3zE324;
+end_function_347: ;
+  return z8zE17;
+end_block_exception_348: ;
+
+  return UINT64_C(0);
+}
+
+enum zExecutionMode sailgen_execution_mode_encdec_backwards(uint64_t zargz3)
+{
+  enum zExecutionMode z8zE18;
+  enum zExecutionMode z3zE315;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE317;
+    z3zE317 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE317)) {  goto case_331;  }
+    z3zE315 = zIntPtrMode;
+    goto finish_match_329;
+  }
+case_331: ;
+  {
+    z3zE315 = zCapPtrMode;
+    goto finish_match_329;
+  }
+case_330: ;
+finish_match_329: ;
+  z8zE18 = z3zE315;
+end_function_332: ;
+  return z8zE18;
+end_block_exception_333: ;
+
+  return ((enum zExecutionMode)0);
+}
+
+enum zExecutionMode sailgen_execution_mode_encdec_backwards_infallible(uint64_t zargz3)
+{
+  enum zExecutionMode z8zE19;
+  enum zExecutionMode z3zE318;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE320;
+    z3zE320 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE320)) {  goto case_336;  }
+    z3zE318 = zIntPtrMode;
+    goto finish_match_334;
+  }
+case_336: ;
+  {
+    z3zE318 = zCapPtrMode;
+    goto finish_match_334;
+  }
+case_335: ;
+finish_match_334: ;
+  z8zE19 = z3zE318;
+end_function_337: ;
+  return z8zE19;
+end_block_exception_338: ;
+
+  return ((enum zExecutionMode)0);
+}
+
+bool sailgen_execution_mode_encdec_backwards_matches(uint64_t zargz3)
+{
+  bool z8zE20;
+  bool z3zE311;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE314;
+    z3zE314 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE314)) {  goto case_326;  }
+    z3zE311 = true;
+    goto finish_match_323;
+  }
+case_326: ;
+  {
+    uint64_t zuz32;
+    zuz32 = zargz3;
+    bool z3zE313;
+    z3zE313 = (zuz32 == UINT64_C(0b0));
+    if (!(z3zE313)) {  goto case_325;  }
+    z3zE311 = true;
+    goto finish_match_323;
+  }
+case_325: ;
+  {
+    z3zE311 = false;
+    goto finish_match_323;
+  }
+case_324: ;
+finish_match_323: ;
+  z8zE20 = z3zE311;
+end_function_327: ;
+  return z8zE20;
+end_block_exception_328: ;
+
+  return false;
+}
+
+void create_letbind_5(void) {
+
+  struct zArchPerms z3zE6;
+  struct zArchPerms z3zE5;
+  z3zE5.zASR = false;
+  z3zE5.zC = false;
+  z3zE5.zEL = false;
+  z3zE5.zLM = false;
+  z3zE5.zR = false;
+  z3zE5.zSL = false;
+  z3zE5.zW = false;
+  z3zE5.zX = false;
+  z3zE6 = z3zE5;
+  znull_perms = z3zE6;
+let_end_22: ;
+}
+void kill_letbind_5(void) {
+}
+
+void create_letbind_6(void) {
+
+  int64_t z3zE7;
+  z3zE7 = INT64_C(4);
+  zlog2_cap_sizze = z3zE7;
+let_end_23: ;
+}
+void kill_letbind_6(void) {
+}
+
+void create_letbind_7(void) {
+
+  int64_t z3zE8;
+  z3zE8 = INT64_C(4);
+  zcap_sd_perms_width = z3zE8;
+let_end_24: ;
+}
+void kill_letbind_7(void) {
+}
+
+void create_letbind_8(void) {
+
+  int64_t z3zE9;
+  z3zE9 = INT64_C(7);
+  zcap_reserved_1_width = z3zE9;
+let_end_25: ;
+}
+void kill_letbind_8(void) {
+}
+
+void create_letbind_9(void) {
+
+  int64_t z3zE10;
+  z3zE10 = INT64_C(15);
+  zcap_reserved_0_width = z3zE10;
+let_end_26: ;
+}
+void kill_letbind_9(void) {
+}
+
+void create_letbind_10(void) {
+
+  int64_t z3zE11;
+  z3zE11 = INT64_C(14);
+  zcap_mantissa_width = z3zE11;
+let_end_27: ;
+}
+void kill_letbind_10(void) {
+}
+
+void create_letbind_11(void) {
+
+  int64_t z3zE12;
+  z3zE12 = INT64_C(6);
+  zcap_E_width = z3zE12;
+let_end_28: ;
+}
+void kill_letbind_11(void) {
+}
+
+void create_letbind_12(void) {
+
+  int64_t z3zE13;
+  z3zE13 = INT64_C(9);
+  zcap_AP_M_width = z3zE13;
+let_end_29: ;
+}
+void kill_letbind_12(void) {
+}
+
+void create_letbind_13(void) {
+
+  bool z3zE14;
+  z3zE14 = false;
+  zcap_use_L8 = z3zE14;
+let_end_30: ;
+}
+void kill_letbind_13(void) {
+}
+
+struct zEncMetadata zghz38;
+struct zEncMetadata zghz39;
+
+void startup_sailgen_Mk_EncMetadata(void)
+{
+
+
+}
+
+struct zEncMetadata sailgen_Mk_EncMetadata(uint64_t zv)
+{
+  struct zEncMetadata zghz38;
+  struct zEncMetadata zghz39;
+  zghz39.zbits = zv;
+  zghz38 = zghz39;
+end_function_321: ;
+  return zghz38;
+end_block_exception_322: ;
+  struct zEncMetadata z8zE83 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE83;
+}
+
+
+
+void finish_sailgen_Mk_EncMetadata(void)
+{
+}
+
+uint64_t sailgen__get_EncMetadata_AP_M(struct zEncMetadata zv)
+{
+  uint64_t z8zE22;
+  uint64_t z2zE422;
+  z2zE422 = zv.zbits;
+  z8zE22 = (safe_rshift(UINT64_MAX, 64 - 9) & (z2zE422 >> INT64_C(44)));
+end_function_319: ;
+  return z8zE22;
+end_block_exception_320: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz310;
+struct zEncMetadata zghz311;
+lbits zghz312;
+sail_int zghz313;
+sail_int zghz314;
+lbits zghz315;
+lbits zghz316;
+
+void startup_sailgen__update_EncMetadata_AP_M(void)
+{
+
+
+  CREATE(lbits)(&zghz312);
+  CREATE(sail_int)(&zghz313);
+  CREATE(sail_int)(&zghz314);
+  CREATE(lbits)(&zghz315);
+  CREATE(lbits)(&zghz316);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_AP_M(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz310;
+  uint64_t z2zE421;
+  {
+    uint64_t z2zE420;
+    z2zE420 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz312);
+      CONVERT_OF(lbits, fbits)(&zghz312, z2zE420, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz313);
+      CONVERT_OF(sail_int, mach_int)(&zghz313, INT64_C(52));
+      RECREATE(sail_int)(&zghz314);
+      CONVERT_OF(sail_int, mach_int)(&zghz314, INT64_C(44));
+      RECREATE(lbits)(&zghz315);
+      CONVERT_OF(lbits, fbits)(&zghz315, zx, UINT64_C(9) , true);
+      RECREATE(lbits)(&zghz316);
+      vector_update_subrange_lbits(&zghz316, zghz312, zghz313, zghz314, zghz315);
+      z2zE421 = CONVERT_OF(fbits, lbits)(zghz316, true);
+    }
+  }
+  struct zEncMetadata zghz311;
+  zghz311 = zv;
+  zghz311.zbits = z2zE421;
+  zghz310 = zghz311;
+end_function_317: ;
+  return zghz310;
+end_block_exception_318: ;
+  struct zEncMetadata z8zE84 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE84;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_AP_M(void)
+{
+  KILL(lbits)(&zghz316);
+  KILL(lbits)(&zghz315);
+  KILL(sail_int)(&zghz314);
+  KILL(sail_int)(&zghz313);
+  KILL(lbits)(&zghz312);
+}
+
+uint64_t sailgen__get_EncMetadata_BE(struct zEncMetadata zv)
+{
+  uint64_t z8zE24;
+  uint64_t z2zE419;
+  z2zE419 = zv.zbits;
+  z8zE24 = (safe_rshift(UINT64_MAX, 64 - 3) & (z2zE419 >> INT64_C(0)));
+end_function_315: ;
+  return z8zE24;
+end_block_exception_316: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz317;
+struct zEncMetadata zghz318;
+lbits zghz319;
+sail_int zghz320;
+sail_int zghz321;
+lbits zghz322;
+lbits zghz323;
+
+void startup_sailgen__update_EncMetadata_BE(void)
+{
+
+
+  CREATE(lbits)(&zghz319);
+  CREATE(sail_int)(&zghz320);
+  CREATE(sail_int)(&zghz321);
+  CREATE(lbits)(&zghz322);
+  CREATE(lbits)(&zghz323);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_BE(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz317;
+  uint64_t z2zE418;
+  {
+    uint64_t z2zE417;
+    z2zE417 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz319);
+      CONVERT_OF(lbits, fbits)(&zghz319, z2zE417, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz320);
+      CONVERT_OF(sail_int, mach_int)(&zghz320, INT64_C(2));
+      RECREATE(sail_int)(&zghz321);
+      CONVERT_OF(sail_int, mach_int)(&zghz321, INT64_C(0));
+      RECREATE(lbits)(&zghz322);
+      CONVERT_OF(lbits, fbits)(&zghz322, zx, UINT64_C(3) , true);
+      RECREATE(lbits)(&zghz323);
+      vector_update_subrange_lbits(&zghz323, zghz319, zghz320, zghz321, zghz322);
+      z2zE418 = CONVERT_OF(fbits, lbits)(zghz323, true);
+    }
+  }
+  struct zEncMetadata zghz318;
+  zghz318 = zv;
+  zghz318.zbits = z2zE418;
+  zghz317 = zghz318;
+end_function_313: ;
+  return zghz317;
+end_block_exception_314: ;
+  struct zEncMetadata z8zE85 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE85;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_BE(void)
+{
+  KILL(lbits)(&zghz323);
+  KILL(lbits)(&zghz322);
+  KILL(sail_int)(&zghz321);
+  KILL(sail_int)(&zghz320);
+  KILL(lbits)(&zghz319);
+}
+
+uint64_t sailgen__get_EncMetadata_Bm(struct zEncMetadata zv)
+{
+  uint64_t z8zE26;
+  uint64_t z2zE416;
+  z2zE416 = zv.zbits;
+  z8zE26 = (safe_rshift(UINT64_MAX, 64 - 11) & (z2zE416 >> INT64_C(3)));
+end_function_311: ;
+  return z8zE26;
+end_block_exception_312: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz324;
+struct zEncMetadata zghz325;
+lbits zghz326;
+sail_int zghz327;
+sail_int zghz328;
+lbits zghz329;
+lbits zghz330;
+
+void startup_sailgen__update_EncMetadata_Bm(void)
+{
+
+
+  CREATE(lbits)(&zghz326);
+  CREATE(sail_int)(&zghz327);
+  CREATE(sail_int)(&zghz328);
+  CREATE(lbits)(&zghz329);
+  CREATE(lbits)(&zghz330);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_Bm(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz324;
+  uint64_t z2zE415;
+  {
+    uint64_t z2zE414;
+    z2zE414 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz326);
+      CONVERT_OF(lbits, fbits)(&zghz326, z2zE414, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz327);
+      CONVERT_OF(sail_int, mach_int)(&zghz327, INT64_C(13));
+      RECREATE(sail_int)(&zghz328);
+      CONVERT_OF(sail_int, mach_int)(&zghz328, INT64_C(3));
+      RECREATE(lbits)(&zghz329);
+      CONVERT_OF(lbits, fbits)(&zghz329, zx, UINT64_C(11) , true);
+      RECREATE(lbits)(&zghz330);
+      vector_update_subrange_lbits(&zghz330, zghz326, zghz327, zghz328, zghz329);
+      z2zE415 = CONVERT_OF(fbits, lbits)(zghz330, true);
+    }
+  }
+  struct zEncMetadata zghz325;
+  zghz325 = zv;
+  zghz325.zbits = z2zE415;
+  zghz324 = zghz325;
+end_function_309: ;
+  return zghz324;
+end_block_exception_310: ;
+  struct zEncMetadata z8zE86 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE86;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_Bm(void)
+{
+  KILL(lbits)(&zghz330);
+  KILL(lbits)(&zghz329);
+  KILL(sail_int)(&zghz328);
+  KILL(sail_int)(&zghz327);
+  KILL(lbits)(&zghz326);
+}
+
+uint64_t sailgen__get_EncMetadata_CL(struct zEncMetadata zv)
+{
+  uint64_t z8zE28;
+  uint64_t z2zE413;
+  z2zE413 = zv.zbits;
+  z8zE28 = (safe_rshift(UINT64_MAX, 64 - 1) & (z2zE413 >> INT64_C(43)));
+end_function_307: ;
+  return z8zE28;
+end_block_exception_308: ;
+
+  return UINT64_C(0);
+}
+
+struct zEncMetadata zghz331;
+struct zEncMetadata zghz332;
+lbits zghz333;
+sail_int zghz334;
+sail_int zghz335;
+lbits zghz336;
+lbits zghz337;
+
+void startup_sailgen__update_EncMetadata_CL(void)
+{
+
+
+  CREATE(lbits)(&zghz333);
+  CREATE(sail_int)(&zghz334);
+  CREATE(sail_int)(&zghz335);
+  CREATE(lbits)(&zghz336);
+  CREATE(lbits)(&zghz337);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_CL(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz331;
+  uint64_t z2zE412;
+  {
+    uint64_t z2zE411;
+    z2zE411 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz333);
+      CONVERT_OF(lbits, fbits)(&zghz333, z2zE411, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz334);
+      CONVERT_OF(sail_int, mach_int)(&zghz334, INT64_C(43));
+      RECREATE(sail_int)(&zghz335);
+      CONVERT_OF(sail_int, mach_int)(&zghz335, INT64_C(43));
+      RECREATE(lbits)(&zghz336);
+      CONVERT_OF(lbits, fbits)(&zghz336, zx, UINT64_C(1) , true);
+      RECREATE(lbits)(&zghz337);
+      vector_update_subrange_lbits(&zghz337, zghz333, zghz334, zghz335, zghz336);
+      z2zE412 = CONVERT_OF(fbits, lbits)(zghz337, true);
+    }
+  }
+  struct zEncMetadata zghz332;
+  zghz332 = zv;
+  zghz332.zbits = z2zE412;
+  zghz331 = zghz332;
+end_function_305: ;
+  return zghz331;
+end_block_exception_306: ;
+  struct zEncMetadata z8zE87 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE87;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_CL(void)
+{
+  KILL(lbits)(&zghz337);
+  KILL(lbits)(&zghz336);
+  KILL(sail_int)(&zghz335);
+  KILL(sail_int)(&zghz334);
+  KILL(lbits)(&zghz333);
+}
+
+uint64_t sailgen__get_EncMetadata_CT(struct zEncMetadata zv)
+{
+  uint64_t z8zE30;
+  uint64_t z2zE410;
+  z2zE410 = zv.zbits;
+  z8zE30 = (safe_rshift(UINT64_MAX, 64 - 1) & (z2zE410 >> INT64_C(27)));
+end_function_303: ;
+  return z8zE30;
+end_block_exception_304: ;
+
+  return UINT64_C(0);
+}
+
+struct zEncMetadata zghz338;
+struct zEncMetadata zghz339;
+lbits zghz340;
+sail_int zghz341;
+sail_int zghz342;
+lbits zghz343;
+lbits zghz344;
+
+void startup_sailgen__update_EncMetadata_CT(void)
+{
+
+
+  CREATE(lbits)(&zghz340);
+  CREATE(sail_int)(&zghz341);
+  CREATE(sail_int)(&zghz342);
+  CREATE(lbits)(&zghz343);
+  CREATE(lbits)(&zghz344);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_CT(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz338;
+  uint64_t z2zE409;
+  {
+    uint64_t z2zE408;
+    z2zE408 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz340);
+      CONVERT_OF(lbits, fbits)(&zghz340, z2zE408, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz341);
+      CONVERT_OF(sail_int, mach_int)(&zghz341, INT64_C(27));
+      RECREATE(sail_int)(&zghz342);
+      CONVERT_OF(sail_int, mach_int)(&zghz342, INT64_C(27));
+      RECREATE(lbits)(&zghz343);
+      CONVERT_OF(lbits, fbits)(&zghz343, zx, UINT64_C(1) , true);
+      RECREATE(lbits)(&zghz344);
+      vector_update_subrange_lbits(&zghz344, zghz340, zghz341, zghz342, zghz343);
+      z2zE409 = CONVERT_OF(fbits, lbits)(zghz344, true);
+    }
+  }
+  struct zEncMetadata zghz339;
+  zghz339 = zv;
+  zghz339.zbits = z2zE409;
+  zghz338 = zghz339;
+end_function_301: ;
+  return zghz338;
+end_block_exception_302: ;
+  struct zEncMetadata z8zE88 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE88;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_CT(void)
+{
+  KILL(lbits)(&zghz344);
+  KILL(lbits)(&zghz343);
+  KILL(sail_int)(&zghz342);
+  KILL(sail_int)(&zghz341);
+  KILL(lbits)(&zghz340);
+}
+
+uint64_t sailgen__get_EncMetadata_EF(struct zEncMetadata zv)
+{
+  uint64_t z8zE32;
+  uint64_t z2zE407;
+  z2zE407 = zv.zbits;
+  z8zE32 = (safe_rshift(UINT64_MAX, 64 - 1) & (z2zE407 >> INT64_C(26)));
+end_function_299: ;
+  return z8zE32;
+end_block_exception_300: ;
+
+  return UINT64_C(0);
+}
+
+struct zEncMetadata zghz345;
+struct zEncMetadata zghz346;
+lbits zghz347;
+sail_int zghz348;
+sail_int zghz349;
+lbits zghz350;
+lbits zghz351;
+
+void startup_sailgen__update_EncMetadata_EF(void)
+{
+
+
+  CREATE(lbits)(&zghz347);
+  CREATE(sail_int)(&zghz348);
+  CREATE(sail_int)(&zghz349);
+  CREATE(lbits)(&zghz350);
+  CREATE(lbits)(&zghz351);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_EF(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz345;
+  uint64_t z2zE406;
+  {
+    uint64_t z2zE405;
+    z2zE405 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz347);
+      CONVERT_OF(lbits, fbits)(&zghz347, z2zE405, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz348);
+      CONVERT_OF(sail_int, mach_int)(&zghz348, INT64_C(26));
+      RECREATE(sail_int)(&zghz349);
+      CONVERT_OF(sail_int, mach_int)(&zghz349, INT64_C(26));
+      RECREATE(lbits)(&zghz350);
+      CONVERT_OF(lbits, fbits)(&zghz350, zx, UINT64_C(1) , true);
+      RECREATE(lbits)(&zghz351);
+      vector_update_subrange_lbits(&zghz351, zghz347, zghz348, zghz349, zghz350);
+      z2zE406 = CONVERT_OF(fbits, lbits)(zghz351, true);
+    }
+  }
+  struct zEncMetadata zghz346;
+  zghz346 = zv;
+  zghz346.zbits = z2zE406;
+  zghz345 = zghz346;
+end_function_297: ;
+  return zghz345;
+end_block_exception_298: ;
+  struct zEncMetadata z8zE89 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE89;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_EF(void)
+{
+  KILL(lbits)(&zghz351);
+  KILL(lbits)(&zghz350);
+  KILL(sail_int)(&zghz349);
+  KILL(sail_int)(&zghz348);
+  KILL(lbits)(&zghz347);
+}
+
+uint64_t sailgen__get_EncMetadata_SDP(struct zEncMetadata zv)
+{
+  uint64_t z8zE34;
+  uint64_t z2zE404;
+  z2zE404 = zv.zbits;
+  z8zE34 = (safe_rshift(UINT64_MAX, 64 - 4) & (z2zE404 >> INT64_C(53)));
+end_function_295: ;
+  return z8zE34;
+end_block_exception_296: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz352;
+struct zEncMetadata zghz353;
+lbits zghz354;
+sail_int zghz355;
+sail_int zghz356;
+lbits zghz357;
+lbits zghz358;
+
+void startup_sailgen__update_EncMetadata_SDP(void)
+{
+
+
+  CREATE(lbits)(&zghz354);
+  CREATE(sail_int)(&zghz355);
+  CREATE(sail_int)(&zghz356);
+  CREATE(lbits)(&zghz357);
+  CREATE(lbits)(&zghz358);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_SDP(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz352;
+  uint64_t z2zE403;
+  {
+    uint64_t z2zE402;
+    z2zE402 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz354);
+      CONVERT_OF(lbits, fbits)(&zghz354, z2zE402, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz355);
+      CONVERT_OF(sail_int, mach_int)(&zghz355, INT64_C(56));
+      RECREATE(sail_int)(&zghz356);
+      CONVERT_OF(sail_int, mach_int)(&zghz356, INT64_C(53));
+      RECREATE(lbits)(&zghz357);
+      CONVERT_OF(lbits, fbits)(&zghz357, zx, UINT64_C(4) , true);
+      RECREATE(lbits)(&zghz358);
+      vector_update_subrange_lbits(&zghz358, zghz354, zghz355, zghz356, zghz357);
+      z2zE403 = CONVERT_OF(fbits, lbits)(zghz358, true);
+    }
+  }
+  struct zEncMetadata zghz353;
+  zghz353 = zv;
+  zghz353.zbits = z2zE403;
+  zghz352 = zghz353;
+end_function_293: ;
+  return zghz352;
+end_block_exception_294: ;
+  struct zEncMetadata z8zE90 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE90;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_SDP(void)
+{
+  KILL(lbits)(&zghz358);
+  KILL(lbits)(&zghz357);
+  KILL(sail_int)(&zghz356);
+  KILL(sail_int)(&zghz355);
+  KILL(lbits)(&zghz354);
+}
+
+uint64_t sailgen__get_EncMetadata_TE(struct zEncMetadata zv)
+{
+  uint64_t z8zE36;
+  uint64_t z2zE401;
+  z2zE401 = zv.zbits;
+  z8zE36 = (safe_rshift(UINT64_MAX, 64 - 3) & (z2zE401 >> INT64_C(14)));
+end_function_291: ;
+  return z8zE36;
+end_block_exception_292: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz359;
+struct zEncMetadata zghz360;
+lbits zghz361;
+sail_int zghz362;
+sail_int zghz363;
+lbits zghz364;
+lbits zghz365;
+
+void startup_sailgen__update_EncMetadata_TE(void)
+{
+
+
+  CREATE(lbits)(&zghz361);
+  CREATE(sail_int)(&zghz362);
+  CREATE(sail_int)(&zghz363);
+  CREATE(lbits)(&zghz364);
+  CREATE(lbits)(&zghz365);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_TE(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz359;
+  uint64_t z2zE400;
+  {
+    uint64_t z2zE399;
+    z2zE399 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz361);
+      CONVERT_OF(lbits, fbits)(&zghz361, z2zE399, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz362);
+      CONVERT_OF(sail_int, mach_int)(&zghz362, INT64_C(16));
+      RECREATE(sail_int)(&zghz363);
+      CONVERT_OF(sail_int, mach_int)(&zghz363, INT64_C(14));
+      RECREATE(lbits)(&zghz364);
+      CONVERT_OF(lbits, fbits)(&zghz364, zx, UINT64_C(3) , true);
+      RECREATE(lbits)(&zghz365);
+      vector_update_subrange_lbits(&zghz365, zghz361, zghz362, zghz363, zghz364);
+      z2zE400 = CONVERT_OF(fbits, lbits)(zghz365, true);
+    }
+  }
+  struct zEncMetadata zghz360;
+  zghz360 = zv;
+  zghz360.zbits = z2zE400;
+  zghz359 = zghz360;
+end_function_289: ;
+  return zghz359;
+end_block_exception_290: ;
+  struct zEncMetadata z8zE91 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE91;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_TE(void)
+{
+  KILL(lbits)(&zghz365);
+  KILL(lbits)(&zghz364);
+  KILL(sail_int)(&zghz363);
+  KILL(sail_int)(&zghz362);
+  KILL(lbits)(&zghz361);
+}
+
+uint64_t sailgen__get_EncMetadata_Tm(struct zEncMetadata zv)
+{
+  uint64_t z8zE38;
+  uint64_t z2zE398;
+  z2zE398 = zv.zbits;
+  z8zE38 = (safe_rshift(UINT64_MAX, 64 - 9) & (z2zE398 >> INT64_C(17)));
+end_function_287: ;
+  return z8zE38;
+end_block_exception_288: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz366;
+struct zEncMetadata zghz367;
+lbits zghz368;
+sail_int zghz369;
+sail_int zghz370;
+lbits zghz371;
+lbits zghz372;
+
+void startup_sailgen__update_EncMetadata_Tm(void)
+{
+
+
+  CREATE(lbits)(&zghz368);
+  CREATE(sail_int)(&zghz369);
+  CREATE(sail_int)(&zghz370);
+  CREATE(lbits)(&zghz371);
+  CREATE(lbits)(&zghz372);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_Tm(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz366;
+  uint64_t z2zE397;
+  {
+    uint64_t z2zE396;
+    z2zE396 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz368);
+      CONVERT_OF(lbits, fbits)(&zghz368, z2zE396, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz369);
+      CONVERT_OF(sail_int, mach_int)(&zghz369, INT64_C(25));
+      RECREATE(sail_int)(&zghz370);
+      CONVERT_OF(sail_int, mach_int)(&zghz370, INT64_C(17));
+      RECREATE(lbits)(&zghz371);
+      CONVERT_OF(lbits, fbits)(&zghz371, zx, UINT64_C(9) , true);
+      RECREATE(lbits)(&zghz372);
+      vector_update_subrange_lbits(&zghz372, zghz368, zghz369, zghz370, zghz371);
+      z2zE397 = CONVERT_OF(fbits, lbits)(zghz372, true);
+    }
+  }
+  struct zEncMetadata zghz367;
+  zghz367 = zv;
+  zghz367.zbits = z2zE397;
+  zghz366 = zghz367;
+end_function_285: ;
+  return zghz366;
+end_block_exception_286: ;
+  struct zEncMetadata z8zE92 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE92;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_Tm(void)
+{
+  KILL(lbits)(&zghz372);
+  KILL(lbits)(&zghz371);
+  KILL(sail_int)(&zghz370);
+  KILL(sail_int)(&zghz369);
+  KILL(lbits)(&zghz368);
+}
+
+uint64_t sailgen__get_EncMetadata_reserved_0(struct zEncMetadata zv)
+{
+  uint64_t z8zE40;
+  uint64_t z2zE395;
+  z2zE395 = zv.zbits;
+  z8zE40 = (safe_rshift(UINT64_MAX, 64 - 15) & (z2zE395 >> INT64_C(28)));
+end_function_283: ;
+  return z8zE40;
+end_block_exception_284: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz373;
+struct zEncMetadata zghz374;
+lbits zghz375;
+sail_int zghz376;
+sail_int zghz377;
+lbits zghz378;
+lbits zghz379;
+
+void startup_sailgen__update_EncMetadata_reserved_0(void)
+{
+
+
+  CREATE(lbits)(&zghz375);
+  CREATE(sail_int)(&zghz376);
+  CREATE(sail_int)(&zghz377);
+  CREATE(lbits)(&zghz378);
+  CREATE(lbits)(&zghz379);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_reserved_0(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz373;
+  uint64_t z2zE394;
+  {
+    uint64_t z2zE393;
+    z2zE393 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz375);
+      CONVERT_OF(lbits, fbits)(&zghz375, z2zE393, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz376);
+      CONVERT_OF(sail_int, mach_int)(&zghz376, INT64_C(42));
+      RECREATE(sail_int)(&zghz377);
+      CONVERT_OF(sail_int, mach_int)(&zghz377, INT64_C(28));
+      RECREATE(lbits)(&zghz378);
+      CONVERT_OF(lbits, fbits)(&zghz378, zx, UINT64_C(15) , true);
+      RECREATE(lbits)(&zghz379);
+      vector_update_subrange_lbits(&zghz379, zghz375, zghz376, zghz377, zghz378);
+      z2zE394 = CONVERT_OF(fbits, lbits)(zghz379, true);
+    }
+  }
+  struct zEncMetadata zghz374;
+  zghz374 = zv;
+  zghz374.zbits = z2zE394;
+  zghz373 = zghz374;
+end_function_281: ;
+  return zghz373;
+end_block_exception_282: ;
+  struct zEncMetadata z8zE93 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE93;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_reserved_0(void)
+{
+  KILL(lbits)(&zghz379);
+  KILL(lbits)(&zghz378);
+  KILL(sail_int)(&zghz377);
+  KILL(sail_int)(&zghz376);
+  KILL(lbits)(&zghz375);
+}
+
+uint64_t sailgen__get_EncMetadata_reserved_1(struct zEncMetadata zv)
+{
+  uint64_t z8zE42;
+  uint64_t z2zE392;
+  z2zE392 = zv.zbits;
+  z8zE42 = (safe_rshift(UINT64_MAX, 64 - 7) & (z2zE392 >> INT64_C(57)));
+end_function_279: ;
+  return z8zE42;
+end_block_exception_280: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz380;
+struct zEncMetadata zghz381;
+lbits zghz382;
+sail_int zghz383;
+sail_int zghz384;
+lbits zghz385;
+lbits zghz386;
+
+void startup_sailgen__update_EncMetadata_reserved_1(void)
+{
+
+
+  CREATE(lbits)(&zghz382);
+  CREATE(sail_int)(&zghz383);
+  CREATE(sail_int)(&zghz384);
+  CREATE(lbits)(&zghz385);
+  CREATE(lbits)(&zghz386);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_reserved_1(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz380;
+  uint64_t z2zE391;
+  {
+    uint64_t z2zE390;
+    z2zE390 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz382);
+      CONVERT_OF(lbits, fbits)(&zghz382, z2zE390, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz383);
+      CONVERT_OF(sail_int, mach_int)(&zghz383, INT64_C(63));
+      RECREATE(sail_int)(&zghz384);
+      CONVERT_OF(sail_int, mach_int)(&zghz384, INT64_C(57));
+      RECREATE(lbits)(&zghz385);
+      CONVERT_OF(lbits, fbits)(&zghz385, zx, UINT64_C(7) , true);
+      RECREATE(lbits)(&zghz386);
+      vector_update_subrange_lbits(&zghz386, zghz382, zghz383, zghz384, zghz385);
+      z2zE391 = CONVERT_OF(fbits, lbits)(zghz386, true);
+    }
+  }
+  struct zEncMetadata zghz381;
+  zghz381 = zv;
+  zghz381.zbits = z2zE391;
+  zghz380 = zghz381;
+end_function_277: ;
+  return zghz380;
+end_block_exception_278: ;
+  struct zEncMetadata z8zE94 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE94;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_reserved_1(void)
+{
+  KILL(lbits)(&zghz386);
+  KILL(lbits)(&zghz385);
+  KILL(sail_int)(&zghz384);
+  KILL(sail_int)(&zghz383);
+  KILL(lbits)(&zghz382);
+}
+
+struct zArchPerms zghz387;
+
+void startup_sailgen_ap_m_encdec_forwards(void)
+{
+}
+
+struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_ap_m_encdec_forwards(uint64_t zargz3)
+{
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z8zE44;
+  uint64_t zhead_expz3;
+  zhead_expz3 = zargz3;
+  struct zoptionzIz8RArchPermszCEExecutionModez5z9zK z2zE389;
+  CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&z2zE389);
+  {
+    {
+      uint64_t zmapping0z3;
+      zmapping0z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(8)));
+      uint64_t zmapping1z3;
+      zmapping1z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(7)));
+      uint64_t zmapping2z3;
+      zmapping2z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(6)));
+      uint64_t zmapping3z3;
+      zmapping3z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(5)));
+      uint64_t zmapping4z3;
+      zmapping4z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(4)));
+      uint64_t zmapping5z3;
+      zmapping5z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(3)));
+      uint64_t zmapping6z3;
+      zmapping6z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(2)));
+      uint64_t zmapping7z3;
+      zmapping7z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(1)));
+      uint64_t zmapping8z3;
+      zmapping8z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(0)));
+      bool z2zE388;
+      z2zE388 = sailgen_execution_mode_encdec_backwards_matches(zmapping0z3);
+      bool z3zE246;
+      if (z2zE388) {
+        bool z2zE387;
+        z2zE387 = sailgen_bool_bits_backwards_matches(zmapping1z3);
+        bool z3zE245;
+        if (z2zE387) {
+          bool z2zE386;
+          z2zE386 = sailgen_bool_bits_backwards_matches(zmapping2z3);
+          bool z3zE244;
+          if (z2zE386) {
+            bool z2zE385;
+            z2zE385 = sailgen_bool_bits_backwards_matches(zmapping3z3);
+            bool z3zE243;
+            if (z2zE385) {
+              bool z2zE384;
+              z2zE384 = sailgen_bool_bits_backwards_matches(zmapping4z3);
+              bool z3zE242;
+              if (z2zE384) {
+                bool z2zE383;
+                z2zE383 = sailgen_bool_bits_backwards_matches(zmapping5z3);
+                bool z3zE241;
+                if (z2zE383) {
+                  bool z2zE382;
+                  z2zE382 = sailgen_bool_bits_backwards_matches(zmapping6z3);
+                  bool z3zE240;
+                  if (z2zE382) {
+                    bool z2zE381;
+                    z2zE381 = sailgen_bool_bits_backwards_matches(zmapping7z3);
+                    bool z3zE239;
+                    if (z2zE381) {  z3zE239 = sailgen_bool_bits_backwards_matches(zmapping8z3);  } else {
+                      z3zE239 = false;
+                    }
+                    z3zE240 = z3zE239;
+                  } else {  z3zE240 = false;  }
+                  z3zE241 = z3zE240;
+                } else {  z3zE241 = false;  }
+                z3zE242 = z3zE241;
+              } else {  z3zE242 = false;  }
+              z3zE243 = z3zE242;
+            } else {  z3zE243 = false;  }
+            z3zE244 = z3zE243;
+          } else {  z3zE244 = false;  }
+          z3zE245 = z3zE244;
+        } else {  z3zE245 = false;  }
+        z3zE246 = z3zE245;
+      } else {  z3zE246 = false;  }
+      bool z3zE265;
+      z3zE265 = z3zE246;
+      if (!(z3zE265)) {  goto case_259;  }
+      struct ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolz9 z2zE369;
       {
-        bool zgaz3409;
-        zgaz3409 = (ze >= INT64_C(0));
-        unit zgsz3320;
-        zgsz3320 = sail_assert(zgaz3409, "src/cheri_cap_common.sail:688.17-688.18");
+        enum zExecutionMode z2zE360;
+        z2zE360 = sailgen_execution_mode_encdec_backwards_infallible(zmapping0z3);
+        bool z2zE361;
+        z2zE361 = sailgen_bool_bits_backwards_infallible(zmapping1z3);
+        bool z2zE362;
+        z2zE362 = sailgen_bool_bits_backwards_infallible(zmapping2z3);
+        bool z2zE363;
+        z2zE363 = sailgen_bool_bits_backwards_infallible(zmapping3z3);
+        bool z2zE364;
+        z2zE364 = sailgen_bool_bits_backwards_infallible(zmapping4z3);
+        bool z2zE365;
+        z2zE365 = sailgen_bool_bits_backwards_infallible(zmapping5z3);
+        bool z2zE366;
+        z2zE366 = sailgen_bool_bits_backwards_infallible(zmapping6z3);
+        bool z2zE367;
+        z2zE367 = sailgen_bool_bits_backwards_infallible(zmapping7z3);
+        bool z2zE368;
+        z2zE368 = sailgen_bool_bits_backwards_infallible(zmapping8z3);
+        struct ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolz9 z3zE247;
+        z3zE247.ztup0 = z2zE360;
+        z3zE247.ztup1 = z2zE361;
+        z3zE247.ztup2 = z2zE362;
+        z3zE247.ztup3 = z2zE363;
+        z3zE247.ztup4 = z2zE364;
+        z3zE247.ztup5 = z2zE365;
+        z3zE247.ztup6 = z2zE366;
+        z3zE247.ztup7 = z2zE367;
+        z3zE247.ztup8 = z2zE368;
+        z2zE369 = z3zE247;
       }
-      uint64_t zgaz3412;
       {
-        sbits zgaz3411;
+        enum zExecutionMode zM;
+        zM = z2zE369.ztup0;
+        bool zSL;
+        zSL = z2zE369.ztup1;
+        bool zEL;
+        zEL = z2zE369.ztup2;
+        bool zLM;
+        zLM = z2zE369.ztup3;
+        bool zASR;
+        zASR = z2zE369.ztup4;
+        bool zX;
+        zX = z2zE369.ztup5;
+        bool zR;
+        zR = z2zE369.ztup6;
+        bool zW;
+        zW = z2zE369.ztup7;
+        bool zC;
+        zC = z2zE369.ztup8;
+        bool z2zE380;
         {
-          int64_t zgaz3410;
-          zgaz3410 = (ze + zcap_xe_width);
+          bool z2zE370;
+          z2zE370 = sailgen_not(zASR);
+          bool z3zE250;
+          if (z2zE370) {  z3zE250 = true;  } else {  z3zE250 = zX;  }
+          z2zE380 = z3zE250;
+        }
+        bool z3zE261;
+        if (z2zE380) {
+          bool z2zE379;
           {
-            RECREATE(sail_int)(&zghz3383);
-            CONVERT_OF(sail_int, mach_int)(&zghz3383, zgaz3410);
-            RECREATE(lbits)(&zghz3384);
-            sailgen_ones(&zghz3384, zghz3383);
-            zgaz3411 = CONVERT_OF(sbits, lbits)(zghz3384, true);
+            bool z2zE371;
+            z2zE371 = sailgen_not(zC);
+            bool z3zE252;
+            if (z2zE371) {  z3zE252 = true;  } else {
+              bool z3zE251;
+              if (zR) {  z3zE251 = true;  } else {  z3zE251 = zW;  }
+              z3zE252 = z3zE251;
+            }
+            z2zE379 = z3zE252;
+          }
+          bool z3zE260;
+          if (z2zE379) {
+            bool z2zE378;
+            {
+              bool z2zE373;
+              {
+                enum zExecutionMode z2zE372;
+                z2zE372 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+                z2zE373 = eq_zExecutionMode(zM, z2zE372);
+              }
+              bool z3zE253;
+              if (z2zE373) {  z3zE253 = true;  } else {  z3zE253 = zX;  }
+              z2zE378 = z3zE253;
+            }
+            bool z3zE259;
+            if (z2zE378) {
+              bool z2zE377;
+              {
+                bool z2zE374;
+                z2zE374 = sailgen_not(zSL);
+                bool z3zE254;
+                if (z2zE374) {  z3zE254 = true;  } else {  z3zE254 = zC;  }
+                z2zE377 = z3zE254;
+              }
+              bool z3zE258;
+              if (z2zE377) {
+                bool z2zE376;
+                {
+                  bool z2zE375;
+                  {
+                    bool z3zE255;
+                    if (zEL) {  z3zE255 = true;  } else {  z3zE255 = zLM;  }
+                    z2zE375 = z3zE255;
+                  }
+                  z2zE376 = sailgen_not(z2zE375);
+                }
+                bool z3zE257;
+                if (z2zE376) {  z3zE257 = true;  } else {
+                  bool z3zE256;
+                  if (zC) {  z3zE256 = zR;  } else {  z3zE256 = false;  }
+                  z3zE257 = z3zE256;
+                }
+                z3zE258 = z3zE257;
+              } else {  z3zE258 = false;  }
+              z3zE259 = z3zE258;
+            } else {  z3zE259 = false;  }
+            z3zE260 = z3zE259;
+          } else {  z3zE260 = false;  }
+          z3zE261 = z3zE260;
+        } else {  z3zE261 = false;  }
+        bool z3zE264;
+        z3zE264 = z3zE261;
+        if (!(z3zE264)) {  goto case_262;  }
+        struct zArchPerms zghz387;
+        zghz387.zASR = zASR;
+        zghz387.zC = zC;
+        zghz387.zEL = zEL;
+        zghz387.zLM = zLM;
+        zghz387.zR = zR;
+        zghz387.zSL = zSL;
+        zghz387.zW = zW;
+        zghz387.zX = zX;
+        struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE263;
+        z3zE263.ztup0 = zghz387;
+        z3zE263.ztup1 = zM;
+        sailgen_SomezIz8RArchPermszCEExecutionModez5z9zK(&z2zE389, z3zE263);
+        goto finish_match_260;
+      }
+    case_262: ;
+      {
+        sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK(&z2zE389, UNIT);
+        goto finish_match_260;
+      }
+    case_261: ;
+    finish_match_260: ;
+      goto finish_match_257;
+    }
+  case_259: ;
+    {
+      sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK(&z2zE389, UNIT);
+      goto finish_match_257;
+    }
+  case_258: ;
+  finish_match_257: ;
+  }
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE266;
+  {
+    if (z2zE389.kind != Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK) goto case_264;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zresult;
+    zresult = z2zE389.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK;
+    z3zE266 = zresult;
+    goto finish_match_263;
+  }
+case_264: ;
+  sail_match_failure("ap_m_encdec_forwards");
+finish_match_263: ;
+  z8zE44 = z3zE266;
+  KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&z2zE389);
+end_function_265: ;
+  return z8zE44;
+end_block_exception_266: ;
+  struct zArchPerms z8zE96 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z8zE95 = { .ztup0 = z8zE96, .ztup1 = ((enum zExecutionMode)0) };
+  return z8zE95;
+}
+
+
+
+void finish_sailgen_ap_m_encdec_forwards(void)
+{
+}
+
+struct zArchPerms zghz388;
+
+void startup_sailgen_ap_m_encdec_forwards_infallible(void)
+{
+}
+
+struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_ap_m_encdec_forwards_infallible(uint64_t zargz3)
+{
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z8zE45;
+  uint64_t zhead_expz3;
+  zhead_expz3 = zargz3;
+  struct zoptionzIz8RArchPermszCEExecutionModez5z9zK z2zE389;
+  CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&z2zE389);
+  {
+    {
+      uint64_t zmapping0z3;
+      zmapping0z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(8)));
+      uint64_t zmapping1z3;
+      zmapping1z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(7)));
+      uint64_t zmapping2z3;
+      zmapping2z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(6)));
+      uint64_t zmapping3z3;
+      zmapping3z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(5)));
+      uint64_t zmapping4z3;
+      zmapping4z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(4)));
+      uint64_t zmapping5z3;
+      zmapping5z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(3)));
+      uint64_t zmapping6z3;
+      zmapping6z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(2)));
+      uint64_t zmapping7z3;
+      zmapping7z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(1)));
+      uint64_t zmapping8z3;
+      zmapping8z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(0)));
+      bool z2zE388;
+      z2zE388 = sailgen_execution_mode_encdec_backwards_matches(zmapping0z3);
+      bool z3zE277;
+      if (z2zE388) {
+        bool z2zE387;
+        z2zE387 = sailgen_bool_bits_backwards_matches(zmapping1z3);
+        bool z3zE276;
+        if (z2zE387) {
+          bool z2zE386;
+          z2zE386 = sailgen_bool_bits_backwards_matches(zmapping2z3);
+          bool z3zE275;
+          if (z2zE386) {
+            bool z2zE385;
+            z2zE385 = sailgen_bool_bits_backwards_matches(zmapping3z3);
+            bool z3zE274;
+            if (z2zE385) {
+              bool z2zE384;
+              z2zE384 = sailgen_bool_bits_backwards_matches(zmapping4z3);
+              bool z3zE273;
+              if (z2zE384) {
+                bool z2zE383;
+                z2zE383 = sailgen_bool_bits_backwards_matches(zmapping5z3);
+                bool z3zE272;
+                if (z2zE383) {
+                  bool z2zE382;
+                  z2zE382 = sailgen_bool_bits_backwards_matches(zmapping6z3);
+                  bool z3zE271;
+                  if (z2zE382) {
+                    bool z2zE381;
+                    z2zE381 = sailgen_bool_bits_backwards_matches(zmapping7z3);
+                    bool z3zE270;
+                    if (z2zE381) {  z3zE270 = sailgen_bool_bits_backwards_matches(zmapping8z3);  } else {
+                      z3zE270 = false;
+                    }
+                    z3zE271 = z3zE270;
+                  } else {  z3zE271 = false;  }
+                  z3zE272 = z3zE271;
+                } else {  z3zE272 = false;  }
+                z3zE273 = z3zE272;
+              } else {  z3zE273 = false;  }
+              z3zE274 = z3zE273;
+            } else {  z3zE274 = false;  }
+            z3zE275 = z3zE274;
+          } else {  z3zE275 = false;  }
+          z3zE276 = z3zE275;
+        } else {  z3zE276 = false;  }
+        z3zE277 = z3zE276;
+      } else {  z3zE277 = false;  }
+      bool z3zE296;
+      z3zE296 = z3zE277;
+      if (!(z3zE296)) {  goto case_269;  }
+      struct ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolz9 z2zE369;
+      {
+        enum zExecutionMode z2zE360;
+        z2zE360 = sailgen_execution_mode_encdec_backwards_infallible(zmapping0z3);
+        bool z2zE361;
+        z2zE361 = sailgen_bool_bits_backwards_infallible(zmapping1z3);
+        bool z2zE362;
+        z2zE362 = sailgen_bool_bits_backwards_infallible(zmapping2z3);
+        bool z2zE363;
+        z2zE363 = sailgen_bool_bits_backwards_infallible(zmapping3z3);
+        bool z2zE364;
+        z2zE364 = sailgen_bool_bits_backwards_infallible(zmapping4z3);
+        bool z2zE365;
+        z2zE365 = sailgen_bool_bits_backwards_infallible(zmapping5z3);
+        bool z2zE366;
+        z2zE366 = sailgen_bool_bits_backwards_infallible(zmapping6z3);
+        bool z2zE367;
+        z2zE367 = sailgen_bool_bits_backwards_infallible(zmapping7z3);
+        bool z2zE368;
+        z2zE368 = sailgen_bool_bits_backwards_infallible(zmapping8z3);
+        struct ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolz9 z3zE278;
+        z3zE278.ztup0 = z2zE360;
+        z3zE278.ztup1 = z2zE361;
+        z3zE278.ztup2 = z2zE362;
+        z3zE278.ztup3 = z2zE363;
+        z3zE278.ztup4 = z2zE364;
+        z3zE278.ztup5 = z2zE365;
+        z3zE278.ztup6 = z2zE366;
+        z3zE278.ztup7 = z2zE367;
+        z3zE278.ztup8 = z2zE368;
+        z2zE369 = z3zE278;
+      }
+      {
+        enum zExecutionMode zM;
+        zM = z2zE369.ztup0;
+        bool zSL;
+        zSL = z2zE369.ztup1;
+        bool zEL;
+        zEL = z2zE369.ztup2;
+        bool zLM;
+        zLM = z2zE369.ztup3;
+        bool zASR;
+        zASR = z2zE369.ztup4;
+        bool zX;
+        zX = z2zE369.ztup5;
+        bool zR;
+        zR = z2zE369.ztup6;
+        bool zW;
+        zW = z2zE369.ztup7;
+        bool zC;
+        zC = z2zE369.ztup8;
+        bool z2zE380;
+        {
+          bool z2zE370;
+          z2zE370 = sailgen_not(zASR);
+          bool z3zE281;
+          if (z2zE370) {  z3zE281 = true;  } else {  z3zE281 = zX;  }
+          z2zE380 = z3zE281;
+        }
+        bool z3zE292;
+        if (z2zE380) {
+          bool z2zE379;
+          {
+            bool z2zE371;
+            z2zE371 = sailgen_not(zC);
+            bool z3zE283;
+            if (z2zE371) {  z3zE283 = true;  } else {
+              bool z3zE282;
+              if (zR) {  z3zE282 = true;  } else {  z3zE282 = zW;  }
+              z3zE283 = z3zE282;
+            }
+            z2zE379 = z3zE283;
+          }
+          bool z3zE291;
+          if (z2zE379) {
+            bool z2zE378;
+            {
+              bool z2zE373;
+              {
+                enum zExecutionMode z2zE372;
+                z2zE372 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+                z2zE373 = eq_zExecutionMode(zM, z2zE372);
+              }
+              bool z3zE284;
+              if (z2zE373) {  z3zE284 = true;  } else {  z3zE284 = zX;  }
+              z2zE378 = z3zE284;
+            }
+            bool z3zE290;
+            if (z2zE378) {
+              bool z2zE377;
+              {
+                bool z2zE374;
+                z2zE374 = sailgen_not(zSL);
+                bool z3zE285;
+                if (z2zE374) {  z3zE285 = true;  } else {  z3zE285 = zC;  }
+                z2zE377 = z3zE285;
+              }
+              bool z3zE289;
+              if (z2zE377) {
+                bool z2zE376;
+                {
+                  bool z2zE375;
+                  {
+                    bool z3zE286;
+                    if (zEL) {  z3zE286 = true;  } else {  z3zE286 = zLM;  }
+                    z2zE375 = z3zE286;
+                  }
+                  z2zE376 = sailgen_not(z2zE375);
+                }
+                bool z3zE288;
+                if (z2zE376) {  z3zE288 = true;  } else {
+                  bool z3zE287;
+                  if (zC) {  z3zE287 = zR;  } else {  z3zE287 = false;  }
+                  z3zE288 = z3zE287;
+                }
+                z3zE289 = z3zE288;
+              } else {  z3zE289 = false;  }
+              z3zE290 = z3zE289;
+            } else {  z3zE290 = false;  }
+            z3zE291 = z3zE290;
+          } else {  z3zE291 = false;  }
+          z3zE292 = z3zE291;
+        } else {  z3zE292 = false;  }
+        bool z3zE295;
+        z3zE295 = z3zE292;
+        if (!(z3zE295)) {  goto case_272;  }
+        struct zArchPerms zghz388;
+        zghz388.zASR = zASR;
+        zghz388.zC = zC;
+        zghz388.zEL = zEL;
+        zghz388.zLM = zLM;
+        zghz388.zR = zR;
+        zghz388.zSL = zSL;
+        zghz388.zW = zW;
+        zghz388.zX = zX;
+        struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE294;
+        z3zE294.ztup0 = zghz388;
+        z3zE294.ztup1 = zM;
+        sailgen_SomezIz8RArchPermszCEExecutionModez5z9zK(&z2zE389, z3zE294);
+        goto finish_match_270;
+      }
+    case_272: ;
+      {
+        sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK(&z2zE389, UNIT);
+        goto finish_match_270;
+      }
+    case_271: ;
+    finish_match_270: ;
+      goto finish_match_267;
+    }
+  case_269: ;
+    {
+      sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK(&z2zE389, UNIT);
+      goto finish_match_267;
+    }
+  case_268: ;
+  finish_match_267: ;
+  }
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE297;
+  {
+    if (z2zE389.kind != Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK) goto case_274;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zresult;
+    zresult = z2zE389.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK;
+    z3zE297 = zresult;
+    goto finish_match_273;
+  }
+case_274: ;
+  sail_match_failure("ap_m_encdec_forwards_infallible");
+finish_match_273: ;
+  z8zE45 = z3zE297;
+  KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&z2zE389);
+end_function_275: ;
+  return z8zE45;
+end_block_exception_276: ;
+  struct zArchPerms z8zE98 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z8zE97 = { .ztup0 = z8zE98, .ztup1 = ((enum zExecutionMode)0) };
+  return z8zE97;
+}
+
+
+
+void finish_sailgen_ap_m_encdec_forwards_infallible(void)
+{
+}
+
+uint64_t sailgen_ap_m_encdec_backwards(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zargz3)
+{
+  uint64_t z8zE46;
+  uint64_t z3zE209;
+  {
+    bool zR;
+    zR = zargz3.ztup0.zR;
+    bool zW;
+    zW = zargz3.ztup0.zW;
+    bool zC;
+    zC = zargz3.ztup0.zC;
+    bool zX;
+    zX = zargz3.ztup0.zX;
+    bool zLM;
+    zLM = zargz3.ztup0.zLM;
+    bool zSL;
+    zSL = zargz3.ztup0.zSL;
+    bool zEL;
+    zEL = zargz3.ztup0.zEL;
+    bool zASR;
+    zASR = zargz3.ztup0.zASR;
+    enum zExecutionMode zM;
+    zM = zargz3.ztup1;
+    bool z2zE359;
+    {
+      bool z2zE349;
+      z2zE349 = sailgen_not(zASR);
+      bool z3zE210;
+      if (z2zE349) {  z3zE210 = true;  } else {  z3zE210 = zX;  }
+      z2zE359 = z3zE210;
+    }
+    bool z3zE221;
+    if (z2zE359) {
+      bool z2zE358;
+      {
+        bool z2zE350;
+        z2zE350 = sailgen_not(zC);
+        bool z3zE212;
+        if (z2zE350) {  z3zE212 = true;  } else {
+          bool z3zE211;
+          if (zR) {  z3zE211 = true;  } else {  z3zE211 = zW;  }
+          z3zE212 = z3zE211;
+        }
+        z2zE358 = z3zE212;
+      }
+      bool z3zE220;
+      if (z2zE358) {
+        bool z2zE357;
+        {
+          bool z2zE352;
+          {
+            enum zExecutionMode z2zE351;
+            z2zE351 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+            z2zE352 = eq_zExecutionMode(zM, z2zE351);
+          }
+          bool z3zE213;
+          if (z2zE352) {  z3zE213 = true;  } else {  z3zE213 = zX;  }
+          z2zE357 = z3zE213;
+        }
+        bool z3zE219;
+        if (z2zE357) {
+          bool z2zE356;
+          {
+            bool z2zE353;
+            z2zE353 = sailgen_not(zSL);
+            bool z3zE214;
+            if (z2zE353) {  z3zE214 = true;  } else {  z3zE214 = zC;  }
+            z2zE356 = z3zE214;
+          }
+          bool z3zE218;
+          if (z2zE356) {
+            bool z2zE355;
+            {
+              bool z2zE354;
+              {
+                bool z3zE215;
+                if (zEL) {  z3zE215 = true;  } else {  z3zE215 = zLM;  }
+                z2zE354 = z3zE215;
+              }
+              z2zE355 = sailgen_not(z2zE354);
+            }
+            bool z3zE217;
+            if (z2zE355) {  z3zE217 = true;  } else {
+              bool z3zE216;
+              if (zC) {  z3zE216 = zR;  } else {  z3zE216 = false;  }
+              z3zE217 = z3zE216;
+            }
+            z3zE218 = z3zE217;
+          } else {  z3zE218 = false;  }
+          z3zE219 = z3zE218;
+        } else {  z3zE219 = false;  }
+        z3zE220 = z3zE219;
+      } else {  z3zE220 = false;  }
+      z3zE221 = z3zE220;
+    } else {  z3zE221 = false;  }
+    bool z3zE222;
+    z3zE222 = z3zE221;
+    if (!(z3zE222)) {  goto case_250;  }
+    uint64_t z2zE347;
+    z2zE347 = sailgen_execution_mode_encdec_forwards(zM);
+    uint64_t z2zE348;
+    {
+      uint64_t z2zE345;
+      z2zE345 = sailgen_bool_bits_forwards(zSL);
+      uint64_t z2zE346;
+      {
+        uint64_t z2zE343;
+        z2zE343 = sailgen_bool_bits_forwards(zEL);
+        uint64_t z2zE344;
+        {
+          uint64_t z2zE341;
+          z2zE341 = sailgen_bool_bits_forwards(zLM);
+          uint64_t z2zE342;
+          {
+            uint64_t z2zE339;
+            z2zE339 = sailgen_bool_bits_forwards(zASR);
+            uint64_t z2zE340;
+            {
+              uint64_t z2zE337;
+              z2zE337 = sailgen_bool_bits_forwards(zX);
+              uint64_t z2zE338;
+              {
+                uint64_t z2zE335;
+                z2zE335 = sailgen_bool_bits_forwards(zR);
+                uint64_t z2zE336;
+                {
+                  uint64_t z2zE333;
+                  z2zE333 = sailgen_bool_bits_forwards(zW);
+                  uint64_t z2zE334;
+                  z2zE334 = sailgen_bool_bits_forwards(zC);
+                  z2zE336 = (z2zE333 << 1) | z2zE334;
+                }
+                z2zE338 = (z2zE335 << 2) | z2zE336;
+              }
+              z2zE340 = (z2zE337 << 3) | z2zE338;
+            }
+            z2zE342 = (z2zE339 << 4) | z2zE340;
+          }
+          z2zE344 = (z2zE341 << 5) | z2zE342;
+        }
+        z2zE346 = (z2zE343 << 6) | z2zE344;
+      }
+      z2zE348 = (z2zE345 << 7) | z2zE346;
+    }
+    z3zE209 = (z2zE347 << 8) | z2zE348;
+    goto finish_match_249;
+  }
+case_250: ;
+  sail_match_failure("ap_m_encdec_backwards");
+finish_match_249: ;
+  z8zE46 = z3zE209;
+end_function_251: ;
+  return z8zE46;
+end_block_exception_252: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+uint64_t sailgen_ap_m_encdec_backwards_infallible(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zargz3)
+{
+  uint64_t z8zE47;
+  uint64_t z3zE223;
+  {
+    bool zR;
+    zR = zargz3.ztup0.zR;
+    bool zW;
+    zW = zargz3.ztup0.zW;
+    bool zC;
+    zC = zargz3.ztup0.zC;
+    bool zX;
+    zX = zargz3.ztup0.zX;
+    bool zLM;
+    zLM = zargz3.ztup0.zLM;
+    bool zSL;
+    zSL = zargz3.ztup0.zSL;
+    bool zEL;
+    zEL = zargz3.ztup0.zEL;
+    bool zASR;
+    zASR = zargz3.ztup0.zASR;
+    enum zExecutionMode zM;
+    zM = zargz3.ztup1;
+    bool z2zE359;
+    {
+      bool z2zE349;
+      z2zE349 = sailgen_not(zASR);
+      bool z3zE224;
+      if (z2zE349) {  z3zE224 = true;  } else {  z3zE224 = zX;  }
+      z2zE359 = z3zE224;
+    }
+    bool z3zE235;
+    if (z2zE359) {
+      bool z2zE358;
+      {
+        bool z2zE350;
+        z2zE350 = sailgen_not(zC);
+        bool z3zE226;
+        if (z2zE350) {  z3zE226 = true;  } else {
+          bool z3zE225;
+          if (zR) {  z3zE225 = true;  } else {  z3zE225 = zW;  }
+          z3zE226 = z3zE225;
+        }
+        z2zE358 = z3zE226;
+      }
+      bool z3zE234;
+      if (z2zE358) {
+        bool z2zE357;
+        {
+          bool z2zE352;
+          {
+            enum zExecutionMode z2zE351;
+            z2zE351 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+            z2zE352 = eq_zExecutionMode(zM, z2zE351);
+          }
+          bool z3zE227;
+          if (z2zE352) {  z3zE227 = true;  } else {  z3zE227 = zX;  }
+          z2zE357 = z3zE227;
+        }
+        bool z3zE233;
+        if (z2zE357) {
+          bool z2zE356;
+          {
+            bool z2zE353;
+            z2zE353 = sailgen_not(zSL);
+            bool z3zE228;
+            if (z2zE353) {  z3zE228 = true;  } else {  z3zE228 = zC;  }
+            z2zE356 = z3zE228;
+          }
+          bool z3zE232;
+          if (z2zE356) {
+            bool z2zE355;
+            {
+              bool z2zE354;
+              {
+                bool z3zE229;
+                if (zEL) {  z3zE229 = true;  } else {  z3zE229 = zLM;  }
+                z2zE354 = z3zE229;
+              }
+              z2zE355 = sailgen_not(z2zE354);
+            }
+            bool z3zE231;
+            if (z2zE355) {  z3zE231 = true;  } else {
+              bool z3zE230;
+              if (zC) {  z3zE230 = zR;  } else {  z3zE230 = false;  }
+              z3zE231 = z3zE230;
+            }
+            z3zE232 = z3zE231;
+          } else {  z3zE232 = false;  }
+          z3zE233 = z3zE232;
+        } else {  z3zE233 = false;  }
+        z3zE234 = z3zE233;
+      } else {  z3zE234 = false;  }
+      z3zE235 = z3zE234;
+    } else {  z3zE235 = false;  }
+    bool z3zE236;
+    z3zE236 = z3zE235;
+    if (!(z3zE236)) {  goto case_254;  }
+    uint64_t z2zE347;
+    z2zE347 = sailgen_execution_mode_encdec_forwards(zM);
+    uint64_t z2zE348;
+    {
+      uint64_t z2zE345;
+      z2zE345 = sailgen_bool_bits_forwards(zSL);
+      uint64_t z2zE346;
+      {
+        uint64_t z2zE343;
+        z2zE343 = sailgen_bool_bits_forwards(zEL);
+        uint64_t z2zE344;
+        {
+          uint64_t z2zE341;
+          z2zE341 = sailgen_bool_bits_forwards(zLM);
+          uint64_t z2zE342;
+          {
+            uint64_t z2zE339;
+            z2zE339 = sailgen_bool_bits_forwards(zASR);
+            uint64_t z2zE340;
+            {
+              uint64_t z2zE337;
+              z2zE337 = sailgen_bool_bits_forwards(zX);
+              uint64_t z2zE338;
+              {
+                uint64_t z2zE335;
+                z2zE335 = sailgen_bool_bits_forwards(zR);
+                uint64_t z2zE336;
+                {
+                  uint64_t z2zE333;
+                  z2zE333 = sailgen_bool_bits_forwards(zW);
+                  uint64_t z2zE334;
+                  z2zE334 = sailgen_bool_bits_forwards(zC);
+                  z2zE336 = (z2zE333 << 1) | z2zE334;
+                }
+                z2zE338 = (z2zE335 << 2) | z2zE336;
+              }
+              z2zE340 = (z2zE337 << 3) | z2zE338;
+            }
+            z2zE342 = (z2zE339 << 4) | z2zE340;
+          }
+          z2zE344 = (z2zE341 << 5) | z2zE342;
+        }
+        z2zE346 = (z2zE343 << 6) | z2zE344;
+      }
+      z2zE348 = (z2zE345 << 7) | z2zE346;
+    }
+    z3zE223 = (z2zE347 << 8) | z2zE348;
+    goto finish_match_253;
+  }
+case_254: ;
+finish_match_253: ;
+  z8zE47 = z3zE223;
+end_function_255: ;
+  return z8zE47;
+end_block_exception_256: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+bool sailgen_ap_m_encdec_forwards_matches(uint64_t zargz3)
+{
+  bool z8zE48;
+  uint64_t zhead_expz3;
+  zhead_expz3 = zargz3;
+  struct zoptionzIozK z2zE332;
+  CREATE(zoptionzIozK)(&z2zE332);
+  {
+    {
+      uint64_t zmapping0z3;
+      zmapping0z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(8)));
+      uint64_t zmapping1z3;
+      zmapping1z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(7)));
+      uint64_t zmapping2z3;
+      zmapping2z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(6)));
+      uint64_t zmapping3z3;
+      zmapping3z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(5)));
+      uint64_t zmapping4z3;
+      zmapping4z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(4)));
+      uint64_t zmapping5z3;
+      zmapping5z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(3)));
+      uint64_t zmapping6z3;
+      zmapping6z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(2)));
+      uint64_t zmapping7z3;
+      zmapping7z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(1)));
+      uint64_t zmapping8z3;
+      zmapping8z3 = (safe_rshift(UINT64_MAX, 64 - 1) & (zhead_expz3 >> INT64_C(0)));
+      bool z2zE331;
+      z2zE331 = sailgen_execution_mode_encdec_backwards_matches(zmapping0z3);
+      bool z3zE186;
+      if (z2zE331) {
+        bool z2zE330;
+        z2zE330 = sailgen_bool_bits_backwards_matches(zmapping1z3);
+        bool z3zE185;
+        if (z2zE330) {
+          bool z2zE329;
+          z2zE329 = sailgen_bool_bits_backwards_matches(zmapping2z3);
+          bool z3zE184;
+          if (z2zE329) {
+            bool z2zE328;
+            z2zE328 = sailgen_bool_bits_backwards_matches(zmapping3z3);
+            bool z3zE183;
+            if (z2zE328) {
+              bool z2zE327;
+              z2zE327 = sailgen_bool_bits_backwards_matches(zmapping4z3);
+              bool z3zE182;
+              if (z2zE327) {
+                bool z2zE326;
+                z2zE326 = sailgen_bool_bits_backwards_matches(zmapping5z3);
+                bool z3zE181;
+                if (z2zE326) {
+                  bool z2zE325;
+                  z2zE325 = sailgen_bool_bits_backwards_matches(zmapping6z3);
+                  bool z3zE180;
+                  if (z2zE325) {
+                    bool z2zE324;
+                    z2zE324 = sailgen_bool_bits_backwards_matches(zmapping7z3);
+                    bool z3zE179;
+                    if (z2zE324) {  z3zE179 = sailgen_bool_bits_backwards_matches(zmapping8z3);  } else {
+                      z3zE179 = false;
+                    }
+                    z3zE180 = z3zE179;
+                  } else {  z3zE180 = false;  }
+                  z3zE181 = z3zE180;
+                } else {  z3zE181 = false;  }
+                z3zE182 = z3zE181;
+              } else {  z3zE182 = false;  }
+              z3zE183 = z3zE182;
+            } else {  z3zE183 = false;  }
+            z3zE184 = z3zE183;
+          } else {  z3zE184 = false;  }
+          z3zE185 = z3zE184;
+        } else {  z3zE185 = false;  }
+        z3zE186 = z3zE185;
+      } else {  z3zE186 = false;  }
+      bool z3zE203;
+      z3zE203 = z3zE186;
+      if (!(z3zE203)) {  goto case_238;  }
+      struct ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolz9 z2zE312;
+      {
+        enum zExecutionMode z2zE303;
+        z2zE303 = sailgen_execution_mode_encdec_backwards_infallible(zmapping0z3);
+        bool z2zE304;
+        z2zE304 = sailgen_bool_bits_backwards_infallible(zmapping1z3);
+        bool z2zE305;
+        z2zE305 = sailgen_bool_bits_backwards_infallible(zmapping2z3);
+        bool z2zE306;
+        z2zE306 = sailgen_bool_bits_backwards_infallible(zmapping3z3);
+        bool z2zE307;
+        z2zE307 = sailgen_bool_bits_backwards_infallible(zmapping4z3);
+        bool z2zE308;
+        z2zE308 = sailgen_bool_bits_backwards_infallible(zmapping5z3);
+        bool z2zE309;
+        z2zE309 = sailgen_bool_bits_backwards_infallible(zmapping6z3);
+        bool z2zE310;
+        z2zE310 = sailgen_bool_bits_backwards_infallible(zmapping7z3);
+        bool z2zE311;
+        z2zE311 = sailgen_bool_bits_backwards_infallible(zmapping8z3);
+        struct ztuple_z8z5enumz0zzExecutionModezCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolzCz0z5boolz9 z3zE187;
+        z3zE187.ztup0 = z2zE303;
+        z3zE187.ztup1 = z2zE304;
+        z3zE187.ztup2 = z2zE305;
+        z3zE187.ztup3 = z2zE306;
+        z3zE187.ztup4 = z2zE307;
+        z3zE187.ztup5 = z2zE308;
+        z3zE187.ztup6 = z2zE309;
+        z3zE187.ztup7 = z2zE310;
+        z3zE187.ztup8 = z2zE311;
+        z2zE312 = z3zE187;
+      }
+      {
+        enum zExecutionMode zM;
+        zM = z2zE312.ztup0;
+        bool zSL;
+        zSL = z2zE312.ztup1;
+        bool zEL;
+        zEL = z2zE312.ztup2;
+        bool zLM;
+        zLM = z2zE312.ztup3;
+        bool zASR;
+        zASR = z2zE312.ztup4;
+        bool zX;
+        zX = z2zE312.ztup5;
+        bool zR;
+        zR = z2zE312.ztup6;
+        bool zW;
+        zW = z2zE312.ztup7;
+        bool zC;
+        zC = z2zE312.ztup8;
+        bool z2zE323;
+        {
+          bool z2zE313;
+          z2zE313 = sailgen_not(zASR);
+          bool z3zE190;
+          if (z2zE313) {  z3zE190 = true;  } else {  z3zE190 = zX;  }
+          z2zE323 = z3zE190;
+        }
+        bool z3zE201;
+        if (z2zE323) {
+          bool z2zE322;
+          {
+            bool z2zE314;
+            z2zE314 = sailgen_not(zC);
+            bool z3zE192;
+            if (z2zE314) {  z3zE192 = true;  } else {
+              bool z3zE191;
+              if (zR) {  z3zE191 = true;  } else {  z3zE191 = zW;  }
+              z3zE192 = z3zE191;
+            }
+            z2zE322 = z3zE192;
+          }
+          bool z3zE200;
+          if (z2zE322) {
+            bool z2zE321;
+            {
+              bool z2zE316;
+              {
+                enum zExecutionMode z2zE315;
+                z2zE315 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+                z2zE316 = eq_zExecutionMode(zM, z2zE315);
+              }
+              bool z3zE193;
+              if (z2zE316) {  z3zE193 = true;  } else {  z3zE193 = zX;  }
+              z2zE321 = z3zE193;
+            }
+            bool z3zE199;
+            if (z2zE321) {
+              bool z2zE320;
+              {
+                bool z2zE317;
+                z2zE317 = sailgen_not(zSL);
+                bool z3zE194;
+                if (z2zE317) {  z3zE194 = true;  } else {  z3zE194 = zC;  }
+                z2zE320 = z3zE194;
+              }
+              bool z3zE198;
+              if (z2zE320) {
+                bool z2zE319;
+                {
+                  bool z2zE318;
+                  {
+                    bool z3zE195;
+                    if (zEL) {  z3zE195 = true;  } else {  z3zE195 = zLM;  }
+                    z2zE318 = z3zE195;
+                  }
+                  z2zE319 = sailgen_not(z2zE318);
+                }
+                bool z3zE197;
+                if (z2zE319) {  z3zE197 = true;  } else {
+                  bool z3zE196;
+                  if (zC) {  z3zE196 = zR;  } else {  z3zE196 = false;  }
+                  z3zE197 = z3zE196;
+                }
+                z3zE198 = z3zE197;
+              } else {  z3zE198 = false;  }
+              z3zE199 = z3zE198;
+            } else {  z3zE199 = false;  }
+            z3zE200 = z3zE199;
+          } else {  z3zE200 = false;  }
+          z3zE201 = z3zE200;
+        } else {  z3zE201 = false;  }
+        bool z3zE202;
+        z3zE202 = z3zE201;
+        if (!(z3zE202)) {  goto case_241;  }
+        sailgen_SomezIozK(&z2zE332, true);
+        goto finish_match_239;
+      }
+    case_241: ;
+      {
+        sailgen_NonezIozK(&z2zE332, UNIT);
+        goto finish_match_239;
+      }
+    case_240: ;
+    finish_match_239: ;
+      goto finish_match_236;
+    }
+  case_238: ;
+    {
+      sailgen_NonezIozK(&z2zE332, UNIT);
+      goto finish_match_236;
+    }
+  case_237: ;
+  finish_match_236: ;
+  }
+  bool z3zE204;
+  {
+    if (z2zE332.kind != Kind_zSomezIozK) goto case_246;
+    bool zresult;
+    zresult = z2zE332.variants.zSomezIozK;
+    z3zE204 = zresult;
+    goto finish_match_242;
+  }
+case_246: ;
+  {
+    /* complete */
+    bool z3zE205;
+    {
+      z3zE205 = false;
+      goto finish_match_244;
+    }
+  case_245: ;
+  finish_match_244: ;
+    z3zE204 = z3zE205;
+    goto finish_match_242;
+  }
+case_243: ;
+finish_match_242: ;
+  z8zE48 = z3zE204;
+  KILL(zoptionzIozK)(&z2zE332);
+end_function_247: ;
+  return z8zE48;
+end_block_exception_248: ;
+
+  return false;
+}
+
+void create_letbind_14(void) {
+
+  uint64_t z3zE15;
+  z3zE15 = UINT64_C(0b000000000);
+  znull_ap_m = z3zE15;
+let_end_57: ;
+}
+void kill_letbind_14(void) {
+}
+
+void create_letbind_15(void) {
+
+  uint64_t z3zE16;
+  z3zE16 = UINT64_C(0b111111111);
+  zinfinite_ap_m = z3zE16;
+let_end_58: ;
+}
+void kill_letbind_15(void) {
+}
+
+struct zArchPerms zghz389;
+struct zArchPerms zghz390;
+struct zArchPerms zghz391;
+struct zArchPerms zghz392;
+struct zArchPerms zghz393;
+struct zArchPerms zghz394;
+struct zArchPerms zghz395;
+struct zArchPerms zghz396;
+struct zArchPerms zghz397;
+struct zArchPerms zghz398;
+
+void startup_sailgen_legalizzePermsAndMode(void)
+{
+
+
+
+
+
+
+
+
+
+
+}
+
+struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_legalizzePermsAndMode(struct zArchPerms zperms, enum zExecutionMode zmode)
+{
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z8zE49;
+  struct zArchPerms zghz389;
+  {
+    bool z2zE302;
+    {
+      bool z2zE301;
+      z2zE301 = zperms.zR;
+      bool z3zE168;
+      if (z2zE301) {  z3zE168 = true;  } else {  z3zE168 = zperms.zW;  }
+      z2zE302 = z3zE168;
+    }
+    if (z2zE302) {  zghz389 = zperms;  } else {
+      struct zArchPerms zghz398;
+      zghz398 = zperms;
+      zghz398.zC = false;
+      zghz389 = zghz398;
+    }
+  }
+  struct zArchPerms zghz390;
+  {
+    bool z2zE300;
+    {
+      bool z2zE299;
+      z2zE299 = zghz389.zC;
+      bool z3zE170;
+      if (z2zE299) {  z3zE170 = zghz389.zR;  } else {  z3zE170 = false;  }
+      z2zE300 = z3zE170;
+    }
+    if (z2zE300) {  zghz390 = zghz389;  } else {
+      struct zArchPerms zghz397;
+      zghz397 = zghz389;
+      zghz397.zEL = false;
+      zghz390 = zghz397;
+    }
+  }
+  struct zArchPerms zghz391;
+  {
+    bool z2zE298;
+    {
+      bool z2zE297;
+      z2zE297 = zghz390.zC;
+      bool z3zE172;
+      if (z2zE297) {  z3zE172 = zghz390.zR;  } else {  z3zE172 = false;  }
+      z2zE298 = z3zE172;
+    }
+    if (z2zE298) {  zghz391 = zghz390;  } else {
+      struct zArchPerms zghz396;
+      zghz396 = zghz390;
+      zghz396.zLM = false;
+      zghz391 = zghz396;
+    }
+  }
+  struct zArchPerms zghz392;
+  {
+    bool z2zE296;
+    z2zE296 = zghz391.zC;
+    if (z2zE296) {  zghz392 = zghz391;  } else {
+      struct zArchPerms zghz395;
+      zghz395 = zghz391;
+      zghz395.zSL = false;
+      zghz392 = zghz395;
+    }
+  }
+  struct zArchPerms zghz393;
+  {
+    bool z2zE295;
+    z2zE295 = zghz392.zX;
+    if (z2zE295) {  zghz393 = zghz392;  } else {
+      struct zArchPerms zghz394;
+      zghz394 = zghz392;
+      zghz394.zASR = false;
+      zghz393 = zghz394;
+    }
+  }
+  enum zExecutionMode z1zE11;
+  {
+    bool z2zE294;
+    z2zE294 = zghz393.zX;
+    if (z2zE294) {  z1zE11 = zmode;  } else {  z1zE11 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));  }
+  }
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE176;
+  z3zE176.ztup0 = zghz393;
+  z3zE176.ztup1 = z1zE11;
+  z8zE49 = z3zE176;
+end_function_234: ;
+  return z8zE49;
+end_block_exception_235: ;
+  struct zArchPerms z8zE100 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z8zE99 = { .ztup0 = z8zE100, .ztup1 = ((enum zExecutionMode)0) };
+  return z8zE99;
+}
+
+
+
+void finish_sailgen_legalizzePermsAndMode(void)
+{
+}
+
+uint64_t sailgen_getMetadataL8(struct zEncMetadata zmeta)
+{
+  uint64_t z8zE50;
+  z8zE50 = UINT64_C(0b0);
+end_function_232: ;
+  return z8zE50;
+end_block_exception_233: ;
+
+  return UINT64_C(0);
+}
+
+struct zEncMetadata zghz399;
+
+void startup_sailgen_setMetadataL8(void)
+{
+}
+
+struct zEncMetadata sailgen_setMetadataL8(struct zEncMetadata zmeta, uint64_t zL8)
+{
+  struct zEncMetadata zghz399;
+  zghz399 = zmeta;
+end_function_230: ;
+  return zghz399;
+end_block_exception_231: ;
+  struct zEncMetadata z8zE101 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE101;
+}
+
+
+
+void finish_sailgen_setMetadataL8(void)
+{
+}
+
+uint64_t sailgen_getMetadataInternalExponent(struct zEncMetadata zmeta)
+{
+  uint64_t z8zE52;
+  uint64_t z2zE292;
+  z2zE292 = sailgen__get_EncMetadata_TE(zmeta);
+  uint64_t z2zE293;
+  z2zE293 = sailgen__get_EncMetadata_BE(zmeta);
+  z8zE52 = (z2zE292 << 3) | z2zE293;
+end_function_228: ;
+  return z8zE52;
+end_block_exception_229: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+void create_letbind_16(void) {
+
+  int64_t z3zE17;
+  z3zE17 = INT64_C(16);
+  zcap_sizze = z3zE17;
+let_end_63: ;
+}
+void kill_letbind_16(void) {
+}
+
+void create_letbind_17(void) {
+
+  int64_t z3zE18;
+  z3zE18 = INT64_C(64);
+  zcap_addr_width = z3zE18;
+let_end_64: ;
+}
+void kill_letbind_17(void) {
+}
+
+void create_letbind_18(void) {
+
+  int64_t z3zE19;
+  z3zE19 = INT64_C(65);
+  zcap_len_width = z3zE19;
+let_end_65: ;
+}
+void kill_letbind_18(void) {
+}
+
+void create_letbind_19(void) {    CREATE(sail_int)(&zcap_max_addr);
+
+  sail_int z3zE20;
+  CREATE(sail_int)(&z3zE20);
+  {
+    sail_int z3zE400;
+    CREATE(sail_int)(&z3zE400);
+    CONVERT_OF(sail_int, mach_int)(&z3zE400, zcap_addr_width);
+    sailgen_MAX(&z3zE20, z3zE400);
+    KILL(sail_int)(&z3zE400);
+  }
+  COPY(sail_int)(&zcap_max_addr, z3zE20);
+  KILL(sail_int)(&z3zE20);
+let_end_66: ;
+}
+void kill_letbind_19(void) {    KILL(sail_int)(&zcap_max_addr);
+}
+
+void create_letbind_20(void) {
+
+  int64_t z3zE21;
+  z3zE21 = INT64_C(3);
+  zcap_xe_width = z3zE21;
+let_end_67: ;
+}
+void kill_letbind_20(void) {
+}
+
+void create_letbind_21(void) {
+
+  int64_t z3zE22;
+  z3zE22 = INT64_C(52);
+  zcap_max_E = z3zE22;
+let_end_68: ;
+}
+void kill_letbind_21(void) {
+}
+
+void create_letbind_22(void) {
+
+  int64_t z3zE23;
+  z3zE23 = INT64_C(-11);
+  zcap_min_E = z3zE23;
+let_end_69: ;
+}
+void kill_letbind_22(void) {
+}
+
+void create_letbind_23(void) {
+
+  int64_t z3zE24;
+  z3zE24 = INT64_C(1);
+  zlvlbits = z3zE24;
+let_end_70: ;
+}
+void kill_letbind_23(void) {
+}
+
+uint64_t sailgen_internal_exponent_encdec_forwards(bool zargz3)
+{
+  uint64_t z8zE53;
+  uint64_t z3zE162;
+  {
+    bool zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE164;
+    z3zE164 = eq_bool(zp0z3, false);
+    if (!(z3zE164)) {  goto case_220;  }
+    z3zE162 = UINT64_C(0b1);
+    goto finish_match_218;
+  }
+case_220: ;
+  {
+    bool zuz30;
+    zuz30 = zargz3;
+    bool z3zE163;
+    z3zE163 = eq_bool(zuz30, true);
+    if (!(z3zE163)) {  goto case_219;  }
+    z3zE162 = UINT64_C(0b0);
+    goto finish_match_218;
+  }
+case_219: ;
+finish_match_218: ;
+  z8zE53 = z3zE162;
+end_function_221: ;
+  return z8zE53;
+end_block_exception_222: ;
+
+  return UINT64_C(0);
+}
+
+uint64_t sailgen_internal_exponent_encdec_forwards_infallible(bool zargz3)
+{
+  uint64_t z8zE54;
+  uint64_t z3zE165;
+  {
+    bool zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE167;
+    z3zE167 = eq_bool(zp0z3, false);
+    if (!(z3zE167)) {  goto case_225;  }
+    z3zE165 = UINT64_C(0b1);
+    goto finish_match_223;
+  }
+case_225: ;
+  {
+    bool zuz31;
+    zuz31 = zargz3;
+    bool z3zE166;
+    z3zE166 = eq_bool(zuz31, true);
+    if (!(z3zE166)) {  goto case_224;  }
+    z3zE165 = UINT64_C(0b0);
+    goto finish_match_223;
+  }
+case_224: ;
+finish_match_223: ;
+  z8zE54 = z3zE165;
+end_function_226: ;
+  return z8zE54;
+end_block_exception_227: ;
+
+  return UINT64_C(0);
+}
+
+bool sailgen_internal_exponent_encdec_backwards(uint64_t zargz3)
+{
+  bool z8zE55;
+  bool z3zE156;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE158;
+    z3zE158 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE158)) {  goto case_210;  }
+    z3zE156 = false;
+    goto finish_match_208;
+  }
+case_210: ;
+  {
+    z3zE156 = true;
+    goto finish_match_208;
+  }
+case_209: ;
+finish_match_208: ;
+  z8zE55 = z3zE156;
+end_function_211: ;
+  return z8zE55;
+end_block_exception_212: ;
+
+  return false;
+}
+
+bool sailgen_internal_exponent_encdec_backwards_infallible(uint64_t zargz3)
+{
+  bool z8zE56;
+  bool z3zE159;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE161;
+    z3zE161 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE161)) {  goto case_215;  }
+    z3zE159 = false;
+    goto finish_match_213;
+  }
+case_215: ;
+  {
+    z3zE159 = true;
+    goto finish_match_213;
+  }
+case_214: ;
+finish_match_213: ;
+  z8zE56 = z3zE159;
+end_function_216: ;
+  return z8zE56;
+end_block_exception_217: ;
+
+  return false;
+}
+
+struct zCapability zghz3100;
+struct zCapability zghz3101;
+sail_int zghz3102;
+
+void startup_sailgen_undefined_Capability(void)
+{
+
+
+  CREATE(sail_int)(&zghz3102);
+}
+
+struct zCapability sailgen_undefined_Capability(unit z3zE153)
+{
+  struct zCapability zghz3100;
+  struct zCapability zghz3101;
+  zghz3101.zB = UINT64_C(0b00000000000000);
+  RECREATE(sail_int)(&zghz3102);
+  CONVERT_OF(sail_int, mach_int)(&zghz3102, INT64_C(-11));
+  zghz3101.zE = CONVERT_OF(mach_int, sail_int)(zghz3102);
+  zghz3101.zT = UINT64_C(0b00000000000000);
+  zghz3101.zaddress = UINT64_C(0x0000000000000000);
+  zghz3101.zap_m = UINT64_C(0b000000000);
+  zghz3101.zcl = UINT64_C(0b0);
+  zghz3101.zinternal_exponent = false;
+  zghz3101.zreserved_0 = UINT64_C(0b000000000000000);
+  zghz3101.zreserved_1 = UINT64_C(0b0000000);
+  zghz3101.zsd_perms = UINT64_C(0x0);
+  zghz3101.zsealed = false;
+  zghz3101.ztag = false;
+  zghz3100 = zghz3101;
+end_function_206: ;
+  return zghz3100;
+end_block_exception_207: ;
+  struct zCapability z8zE102 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  return z8zE102;
+}
+
+
+
+void finish_sailgen_undefined_Capability(void)
+{    KILL(sail_int)(&zghz3102);
+}
+
+struct zCapability zghz3103;
+struct zEncMetadata zghz3104;
+struct zCapability zghz3105;
+struct zCapability zghz3106;
+sail_int zghz3107;
+sail_int zghz3108;
+lbits zghz3109;
+lbits zghz3110;
+lbits zghz3111;
+lbits zghz3112;
+lbits zghz3113;
+lbits zghz3114;
+lbits zghz3115;
+lbits zghz3116;
+sail_int zghz3117;
+sail_int zghz3118;
+lbits zghz3119;
+lbits zghz3120;
+lbits zghz3121;
+lbits zghz3122;
+sail_int zghz3123;
+sail_int zghz3124;
+lbits zghz3125;
+sail_int zghz3126;
+sail_int zghz3127;
+sail_int zghz3128;
+lbits zghz3129;
+sail_int zghz3130;
+sail_int zghz3131;
+sail_int zghz3132;
+lbits zghz3133;
+sail_int zghz3134;
+sail_int zghz3135;
+sail_int zghz3136;
+
+void startup_sailgen_bitsToCap(void)
+{
+
+
+
+
+  CREATE(sail_int)(&zghz3107);
+  CREATE(sail_int)(&zghz3108);
+  CREATE(lbits)(&zghz3109);
+  CREATE(lbits)(&zghz3110);
+  CREATE(lbits)(&zghz3111);
+  CREATE(lbits)(&zghz3112);
+  CREATE(lbits)(&zghz3113);
+  CREATE(lbits)(&zghz3114);
+  CREATE(lbits)(&zghz3115);
+  CREATE(lbits)(&zghz3116);
+  CREATE(sail_int)(&zghz3117);
+  CREATE(sail_int)(&zghz3118);
+  CREATE(lbits)(&zghz3119);
+  CREATE(lbits)(&zghz3120);
+  CREATE(lbits)(&zghz3121);
+  CREATE(lbits)(&zghz3122);
+  CREATE(sail_int)(&zghz3123);
+  CREATE(sail_int)(&zghz3124);
+  CREATE(lbits)(&zghz3125);
+  CREATE(sail_int)(&zghz3126);
+  CREATE(sail_int)(&zghz3127);
+  CREATE(sail_int)(&zghz3128);
+  CREATE(lbits)(&zghz3129);
+  CREATE(sail_int)(&zghz3130);
+  CREATE(sail_int)(&zghz3131);
+  CREATE(sail_int)(&zghz3132);
+  CREATE(lbits)(&zghz3133);
+  CREATE(sail_int)(&zghz3134);
+  CREATE(sail_int)(&zghz3135);
+  CREATE(sail_int)(&zghz3136);
+}
+
+struct zCapability sailgen_bitsToCap(bool ztag, lbits zcap_bits)
+{
+  struct zCapability zghz3103;
+  struct zEncMetadata zghz3104;
+  {
+    uint64_t z2zE291;
+    {
+      int64_t z2zE290;
+      {
+        int64_t z2zE289;
+        {
+          RECREATE(sail_int)(&zghz3134);
+          CONVERT_OF(sail_int, mach_int)(&zghz3134, zxlen);
+          RECREATE(sail_int)(&zghz3135);
+          CONVERT_OF(sail_int, mach_int)(&zghz3135, INT64_C(2));
+          RECREATE(sail_int)(&zghz3136);
+          mult_int(&zghz3136, zghz3134, zghz3135);
+          z2zE289 = CONVERT_OF(mach_int, sail_int)(zghz3136);
+        }
+        z2zE290 = (z2zE289 - INT64_C(1));
+      }
+      {
+        RECREATE(sail_int)(&zghz3131);
+        CONVERT_OF(sail_int, mach_int)(&zghz3131, z2zE290);
+        RECREATE(sail_int)(&zghz3132);
+        CONVERT_OF(sail_int, mach_int)(&zghz3132, zxlen);
+        RECREATE(lbits)(&zghz3133);
+        vector_subrange_lbits(&zghz3133, zcap_bits, zghz3131, zghz3132);
+        z2zE291 = CONVERT_OF(fbits, lbits)(zghz3133, true);
+      }
+    }
+    zghz3104 = sailgen_Mk_EncMetadata(z2zE291);
+  }
+  bool zinternal_exponent;
+  {
+    uint64_t z2zE288;
+    z2zE288 = sailgen__get_EncMetadata_EF(zghz3104);
+    zinternal_exponent = sailgen_internal_exponent_encdec_backwards(z2zE288);
+  }
+  struct zCapability zghz3105;
+  {
+    int64_t zMW;
+    zMW = zcap_mantissa_width;
+    int64_t zE;
+    if (zinternal_exponent) {
+      int64_t z2zE287;
+      {
+        uint64_t z2zE286;
+        z2zE286 = sailgen_getMetadataInternalExponent(zghz3104);
+        {
+          RECREATE(lbits)(&zghz3129);
+          CONVERT_OF(lbits, fbits)(&zghz3129, z2zE286, UINT64_C(6) , true);
+          RECREATE(sail_int)(&zghz3130);
+          sail_unsigned(&zghz3130, zghz3129);
+          z2zE287 = CONVERT_OF(mach_int, sail_int)(zghz3130);
+        }
+      }
+      {
+        RECREATE(sail_int)(&zghz3126);
+        CONVERT_OF(sail_int, mach_int)(&zghz3126, zcap_max_E);
+        RECREATE(sail_int)(&zghz3127);
+        CONVERT_OF(sail_int, mach_int)(&zghz3127, z2zE287);
+        RECREATE(sail_int)(&zghz3128);
+        sub_int(&zghz3128, zghz3126, zghz3127);
+        zE = CONVERT_OF(mach_int, sail_int)(zghz3128);
+      }
+    } else {  zE = INT64_C(0);  }
+    uint64_t zLMSB;
+    if (zinternal_exponent) {  zLMSB = UINT64_C(0b01);  } else {
+      uint64_t z2zE285;
+      z2zE285 = sailgen_getMetadataL8(zghz3104);
+      zLMSB = (UINT64_C(0b0) << 1) | z2zE285;
+    }
+    uint64_t zT_low;
+    {
+      bool z2zE284;
+      z2zE284 = sailgen_not(zinternal_exponent);
+      if (z2zE284) {  zT_low = sailgen__get_EncMetadata_TE(zghz3104);  } else {  zT_low = UINT64_C(0b000);  }
+    }
+    uint64_t zB_low;
+    {
+      bool z2zE283;
+      z2zE283 = sailgen_not(zinternal_exponent);
+      if (z2zE283) {  zB_low = sailgen__get_EncMetadata_BE(zghz3104);  } else {  zB_low = UINT64_C(0b000);  }
+    }
+    sbits zT;
+    {
+      uint64_t z2zE282;
+      z2zE282 = sailgen__get_EncMetadata_Tm(zghz3104);
+      zT = CONVERT_OF(sbits, fbits)((z2zE282 << 3) | zT_low, UINT64_C(12) , true);
+    }
+    sbits zB;
+    {
+      uint64_t z2zE281;
+      z2zE281 = sailgen__get_EncMetadata_Bm(zghz3104);
+      zB = CONVERT_OF(sbits, fbits)((z2zE281 << 3) | zB_low, UINT64_C(14) , true);
+    }
+    uint64_t zLCout;
+    {
+      bool z2zE280;
+      {
+        sbits z2zE279;
+        {
+          int64_t z2zE278;
+          z2zE278 = (zMW - INT64_C(3));
+          {
+            RECREATE(lbits)(&zghz3122);
+            CONVERT_OF(lbits, sbits)(&zghz3122, zB, true);
+            RECREATE(sail_int)(&zghz3123);
+            CONVERT_OF(sail_int, mach_int)(&zghz3123, z2zE278);
+            RECREATE(sail_int)(&zghz3124);
+            CONVERT_OF(sail_int, mach_int)(&zghz3124, INT64_C(0));
+            RECREATE(lbits)(&zghz3125);
+            vector_subrange_lbits(&zghz3125, zghz3122, zghz3123, zghz3124);
+            z2zE279 = CONVERT_OF(sbits, lbits)(zghz3125, true);
           }
         }
         {
-          RECREATE(sail_int)(&zghz3380);
-          CONVERT_OF(sail_int, mach_int)(&zghz3380, INT64_C(64));
-          RECREATE(lbits)(&zghz3381);
-          CONVERT_OF(lbits, sbits)(&zghz3381, zgaz3411, true);
-          RECREATE(lbits)(&zghz3382);
-          sailgen_zzero_extend(&zghz3382, zghz3380, zghz3381);
-          zgaz3412 = CONVERT_OF(fbits, lbits)(zghz3382, true);
+          RECREATE(lbits)(&zghz3120);
+          CONVERT_OF(lbits, sbits)(&zghz3120, zT, true);
+          RECREATE(lbits)(&zghz3121);
+          CONVERT_OF(lbits, sbits)(&zghz3121, z2zE279, true);
+          z2zE280 = sailgen_z8operatorz0zI_uz9(zghz3120, zghz3121);
         }
       }
-      zcbz380 = (~(zgaz3412) & UINT64_C(0xFFFFFFFFFFFFFFFF));
-    } else {  zcbz380 = UINT64_C(0xFFFFFFFFFFFFFFFF);  }
-    goto finish_match_379;
+      if (z2zE280) {  zLCout = UINT64_C(0b01);  } else {  zLCout = UINT64_C(0b00);  }
+    }
+    sbits z1zE5;
+    {
+      sbits z2zE277;
+      {
+        sbits z2zE276;
+        {
+          sbits z2zE275;
+          {
+            int64_t z2zE273;
+            z2zE273 = (zMW - INT64_C(1));
+            int64_t z2zE274;
+            z2zE274 = (zMW - INT64_C(2));
+            {
+              RECREATE(lbits)(&zghz3116);
+              CONVERT_OF(lbits, sbits)(&zghz3116, zB, true);
+              RECREATE(sail_int)(&zghz3117);
+              CONVERT_OF(sail_int, mach_int)(&zghz3117, z2zE273);
+              RECREATE(sail_int)(&zghz3118);
+              CONVERT_OF(sail_int, mach_int)(&zghz3118, z2zE274);
+              RECREATE(lbits)(&zghz3119);
+              vector_subrange_lbits(&zghz3119, zghz3116, zghz3117, zghz3118);
+              z2zE275 = CONVERT_OF(sbits, lbits)(zghz3119, true);
+            }
+          }
+          {
+            RECREATE(lbits)(&zghz3113);
+            CONVERT_OF(lbits, sbits)(&zghz3113, z2zE275, true);
+            RECREATE(lbits)(&zghz3114);
+            CONVERT_OF(lbits, fbits)(&zghz3114, zLCout, UINT64_C(2) , true);
+            RECREATE(lbits)(&zghz3115);
+            add_bits(&zghz3115, zghz3113, zghz3114);
+            z2zE276 = CONVERT_OF(sbits, lbits)(zghz3115, true);
+          }
+        }
+        {
+          RECREATE(lbits)(&zghz3110);
+          CONVERT_OF(lbits, sbits)(&zghz3110, z2zE276, true);
+          RECREATE(lbits)(&zghz3111);
+          CONVERT_OF(lbits, fbits)(&zghz3111, zLMSB, UINT64_C(2) , true);
+          RECREATE(lbits)(&zghz3112);
+          add_bits(&zghz3112, zghz3110, zghz3111);
+          z2zE277 = CONVERT_OF(sbits, lbits)(zghz3112, true);
+        }
+      }
+      z1zE5 = append_ss(z2zE277, zT);
+    }
+    uint64_t z2zE264;
+    z2zE264 = sailgen__get_EncMetadata_SDP(zghz3104);
+    uint64_t z2zE265;
+    z2zE265 = sailgen__get_EncMetadata_AP_M(zghz3104);
+    uint64_t z2zE266;
+    z2zE266 = sailgen__get_EncMetadata_CL(zghz3104);
+    bool z2zE268;
+    {
+      uint64_t z2zE267;
+      z2zE267 = sailgen__get_EncMetadata_CT(zghz3104);
+      z2zE268 = sailgen_bool_bits_backwards(z2zE267);
+    }
+    uint64_t z2zE269;
+    z2zE269 = sailgen__get_EncMetadata_reserved_0(zghz3104);
+    uint64_t z2zE270;
+    z2zE270 = sailgen__get_EncMetadata_reserved_1(zghz3104);
+    uint64_t z2zE272;
+    {
+      int64_t z2zE271;
+      z2zE271 = (zxlen - INT64_C(1));
+      {
+        RECREATE(sail_int)(&zghz3107);
+        CONVERT_OF(sail_int, mach_int)(&zghz3107, z2zE271);
+        RECREATE(sail_int)(&zghz3108);
+        CONVERT_OF(sail_int, mach_int)(&zghz3108, INT64_C(0));
+        RECREATE(lbits)(&zghz3109);
+        vector_subrange_lbits(&zghz3109, zcap_bits, zghz3107, zghz3108);
+        z2zE272 = CONVERT_OF(fbits, lbits)(zghz3109, true);
+      }
+    }
+    struct zCapability zghz3106;
+    zghz3106.zB = CONVERT_OF(fbits, sbits)(zB, true);
+    zghz3106.zE = zE;
+    zghz3106.zT = CONVERT_OF(fbits, sbits)(z1zE5, true);
+    zghz3106.zaddress = z2zE272;
+    zghz3106.zap_m = z2zE265;
+    zghz3106.zcl = z2zE266;
+    zghz3106.zinternal_exponent = zinternal_exponent;
+    zghz3106.zreserved_0 = z2zE269;
+    zghz3106.zreserved_1 = z2zE270;
+    zghz3106.zsd_perms = z2zE264;
+    zghz3106.zsealed = z2zE268;
+    zghz3106.ztag = ztag;
+    zghz3105 = zghz3106;
+    goto finish_match_202;
   }
-case_380: ;
+case_203: ;
+  sail_match_failure("bitsToCap");
+finish_match_202: ;
+  zghz3103 = zghz3105;
+end_function_204: ;
+  return zghz3103;
+end_block_exception_205: ;
+  struct zCapability z8zE103 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  return z8zE103;
+}
+
+
+
+void finish_sailgen_bitsToCap(void)
+{
+  KILL(sail_int)(&zghz3136);
+  KILL(sail_int)(&zghz3135);
+  KILL(sail_int)(&zghz3134);
+  KILL(lbits)(&zghz3133);
+  KILL(sail_int)(&zghz3132);
+  KILL(sail_int)(&zghz3131);
+  KILL(sail_int)(&zghz3130);
+  KILL(lbits)(&zghz3129);
+  KILL(sail_int)(&zghz3128);
+  KILL(sail_int)(&zghz3127);
+  KILL(sail_int)(&zghz3126);
+  KILL(lbits)(&zghz3125);
+  KILL(sail_int)(&zghz3124);
+  KILL(sail_int)(&zghz3123);
+  KILL(lbits)(&zghz3122);
+  KILL(lbits)(&zghz3121);
+  KILL(lbits)(&zghz3120);
+  KILL(lbits)(&zghz3119);
+  KILL(sail_int)(&zghz3118);
+  KILL(sail_int)(&zghz3117);
+  KILL(lbits)(&zghz3116);
+  KILL(lbits)(&zghz3115);
+  KILL(lbits)(&zghz3114);
+  KILL(lbits)(&zghz3113);
+  KILL(lbits)(&zghz3112);
+  KILL(lbits)(&zghz3111);
+  KILL(lbits)(&zghz3110);
+  KILL(lbits)(&zghz3109);
+  KILL(sail_int)(&zghz3108);
+  KILL(sail_int)(&zghz3107);
+}
+
+struct zEncMetadata zghz3137;
+struct zEncMetadata zghz3138;
+struct zEncMetadata zghz3139;
+struct zEncMetadata zghz3140;
+struct zEncMetadata zghz3141;
+struct zEncMetadata zghz3142;
+struct zEncMetadata zghz3143;
+struct zEncMetadata zghz3144;
+struct zEncMetadata zghz3145;
+struct zEncMetadata zghz3146;
+struct zEncMetadata zghz3147;
+struct zEncMetadata zghz3148;
+struct zEncMetadata zghz3149;
+struct zEncMetadata zghz3150;
+sail_int zghz3151;
+sail_int zghz3152;
+sail_int zghz3153;
+sail_int zghz3154;
+sail_int zghz3155;
+lbits zghz3156;
+sail_int zghz3157;
+sail_int zghz3158;
+sail_int zghz3159;
+
+void startup_sailgen_capToMetadataBits(void)
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  CREATE(sail_int)(&zghz3151);
+  CREATE(sail_int)(&zghz3152);
+  CREATE(sail_int)(&zghz3153);
+  CREATE(sail_int)(&zghz3154);
+  CREATE(sail_int)(&zghz3155);
+  CREATE(lbits)(&zghz3156);
+  CREATE(sail_int)(&zghz3157);
+  CREATE(sail_int)(&zghz3158);
+  CREATE(sail_int)(&zghz3159);
+}
+
+struct zEncMetadata sailgen_capToMetadataBits(struct zCapability zcap)
+{
+  struct zEncMetadata zghz3137;
+  uint64_t zE;
+  {
+    int64_t z2zE263;
+    {
+      int64_t z2zE262;
+      z2zE262 = zcap.zE;
+      {
+        RECREATE(sail_int)(&zghz3157);
+        CONVERT_OF(sail_int, mach_int)(&zghz3157, zcap_max_E);
+        RECREATE(sail_int)(&zghz3158);
+        CONVERT_OF(sail_int, mach_int)(&zghz3158, z2zE262);
+        RECREATE(sail_int)(&zghz3159);
+        sub_int(&zghz3159, zghz3157, zghz3158);
+        z2zE263 = CONVERT_OF(mach_int, sail_int)(zghz3159);
+      }
+    }
+    {
+      RECREATE(sail_int)(&zghz3154);
+      CONVERT_OF(sail_int, mach_int)(&zghz3154, zcap_E_width);
+      RECREATE(sail_int)(&zghz3155);
+      CONVERT_OF(sail_int, mach_int)(&zghz3155, z2zE263);
+      RECREATE(lbits)(&zghz3156);
+      sailgen_to_bits(&zghz3156, zghz3154, zghz3155);
+      zE = CONVERT_OF(fbits, lbits)(zghz3156, true);
+    }
+  }
+  struct ztuple_z8z5bv1zCz0z5bv3zCz0z5bv3z9 z2zE236;
+  {
+    bool z2zE218;
+    z2zE218 = zcap.zinternal_exponent;
+    if (z2zE218) {
+      uint64_t z2zE223;
+      {
+        int64_t z2zE219;
+        z2zE219 = (zcap_E_width - INT64_C(1));
+        z2zE223 = (UINT64_C(1) & (zE >> z2zE219));
+      }
+      uint64_t z2zE224;
+      {
+        int64_t z2zE221;
+        {
+          int64_t z2zE220;
+          {
+            RECREATE(sail_int)(&zghz3151);
+            CONVERT_OF(sail_int, mach_int)(&zghz3151, zcap_xe_width);
+            RECREATE(sail_int)(&zghz3152);
+            CONVERT_OF(sail_int, mach_int)(&zghz3152, INT64_C(2));
+            RECREATE(sail_int)(&zghz3153);
+            mult_int(&zghz3153, zghz3151, zghz3152);
+            z2zE220 = CONVERT_OF(mach_int, sail_int)(zghz3153);
+          }
+          z2zE221 = (z2zE220 - INT64_C(1));
+        }
+        z2zE224 = (safe_rshift(UINT64_MAX, 64 - 3) & (zE >> zcap_xe_width));
+      }
+      uint64_t z2zE225;
+      {
+        int64_t z2zE222;
+        z2zE222 = (zcap_xe_width - INT64_C(1));
+        z2zE225 = (safe_rshift(UINT64_MAX, 64 - 3) & (zE >> INT64_C(0)));
+      }
+      struct ztuple_z8z5bv1zCz0z5bv3zCz0z5bv3z9 z3zE145;
+      z3zE145.ztup0 = z2zE223;
+      z3zE145.ztup1 = z2zE224;
+      z3zE145.ztup2 = z2zE225;
+      z2zE236 = z3zE145;
+    } else {
+      uint64_t z2zE233;
+      {
+        uint64_t z2zE228;
+        {
+          uint64_t z2zE226;
+          z2zE226 = zcap.zT;
+          uint64_t z2zE227;
+          z2zE227 = zcap.zB;
+          z2zE228 = ((z2zE226 - z2zE227) & UINT64_C(0b11111111111111));
+        }
+        z2zE233 = (UINT64_C(1) & (z2zE228 >> INT64_C(8)));
+      }
+      uint64_t z2zE234;
+      {
+        uint64_t z2zE229;
+        z2zE229 = zcap.zT;
+        int64_t z2zE230;
+        z2zE230 = (zcap_xe_width - INT64_C(1));
+        z2zE234 = (safe_rshift(UINT64_MAX, 64 - 3) & (z2zE229 >> INT64_C(0)));
+      }
+      uint64_t z2zE235;
+      {
+        uint64_t z2zE231;
+        z2zE231 = zcap.zB;
+        int64_t z2zE232;
+        z2zE232 = (zcap_xe_width - INT64_C(1));
+        z2zE235 = (safe_rshift(UINT64_MAX, 64 - 3) & (z2zE231 >> INT64_C(0)));
+      }
+      struct ztuple_z8z5bv1zCz0z5bv3zCz0z5bv3z9 z3zE144;
+      z3zE144.ztup0 = z2zE233;
+      z3zE144.ztup1 = z2zE234;
+      z3zE144.ztup2 = z2zE235;
+      z2zE236 = z3zE144;
+    }
+  }
+  struct zEncMetadata zghz3138;
+  {
+    uint64_t zL8;
+    zL8 = z2zE236.ztup0;
+    uint64_t zTE;
+    zTE = z2zE236.ztup1;
+    uint64_t zBE;
+    zBE = z2zE236.ztup2;
+    int64_t zMW;
+    zMW = zcap_mantissa_width;
+    struct zEncMetadata zghz3139;
+    {
+      struct zEncMetadata zghz3140;
+      {
+        struct zEncMetadata zghz3141;
+        {
+          struct zEncMetadata zghz3142;
+          {
+            struct zEncMetadata zghz3143;
+            {
+              struct zEncMetadata zghz3144;
+              {
+                struct zEncMetadata zghz3145;
+                {
+                  struct zEncMetadata zghz3146;
+                  {
+                    struct zEncMetadata zghz3147;
+                    {
+                      struct zEncMetadata zghz3148;
+                      {
+                        struct zEncMetadata zghz3149;
+                        {
+                          uint64_t z2zE237;
+                          z2zE237 = zcap.zsd_perms;
+                          struct zEncMetadata zghz3150;
+                          zghz3150.zbits = UINT64_C(0x0000000000000000);
+                          zghz3149 = sailgen__update_EncMetadata_SDP(zghz3150, z2zE237);
+                        }
+                        uint64_t z2zE239;
+                        z2zE239 = zcap.zap_m;
+                        zghz3148 = sailgen__update_EncMetadata_AP_M(zghz3149, z2zE239);
+                      }
+                      uint64_t z2zE241;
+                      z2zE241 = zcap.zcl;
+                      zghz3147 = sailgen__update_EncMetadata_CL(zghz3148, z2zE241);
+                    }
+                    uint64_t z2zE244;
+                    {
+                      bool z2zE242;
+                      z2zE242 = zcap.zsealed;
+                      z2zE244 = sailgen_bool_bits_forwards(z2zE242);
+                    }
+                    zghz3146 = sailgen__update_EncMetadata_CT(zghz3147, z2zE244);
+                  }
+                  uint64_t z2zE247;
+                  {
+                    bool z2zE245;
+                    z2zE245 = zcap.zinternal_exponent;
+                    z2zE247 = sailgen_internal_exponent_encdec_forwards(z2zE245);
+                  }
+                  zghz3145 = sailgen__update_EncMetadata_EF(zghz3146, z2zE247);
+                }
+                uint64_t z2zE251;
+                {
+                  uint64_t z2zE248;
+                  z2zE248 = zcap.zT;
+                  int64_t z2zE249;
+                  z2zE249 = (zMW - INT64_C(3));
+                  z2zE251 = (safe_rshift(UINT64_MAX, 64 - 9) & (z2zE248 >> zcap_xe_width));
+                }
+                zghz3144 = sailgen__update_EncMetadata_Tm(zghz3145, z2zE251);
+              }
+              uint64_t z2zE255;
+              {
+                uint64_t z2zE252;
+                z2zE252 = zcap.zB;
+                int64_t z2zE253;
+                z2zE253 = (zMW - INT64_C(1));
+                z2zE255 = (safe_rshift(UINT64_MAX, 64 - 11) & (z2zE252 >> zcap_xe_width));
+              }
+              zghz3143 = sailgen__update_EncMetadata_Bm(zghz3144, z2zE255);
+            }
+            zghz3142 = sailgen__update_EncMetadata_TE(zghz3143, zTE);
+          }
+          zghz3141 = sailgen__update_EncMetadata_BE(zghz3142, zBE);
+        }
+        uint64_t z2zE259;
+        z2zE259 = zcap.zreserved_1;
+        zghz3140 = sailgen__update_EncMetadata_reserved_1(zghz3141, z2zE259);
+      }
+      uint64_t z2zE261;
+      z2zE261 = zcap.zreserved_0;
+      zghz3139 = sailgen__update_EncMetadata_reserved_0(zghz3140, z2zE261);
+    }
+    uint64_t z3zE148;
+    z3zE148 = UINT64_C(0b0);
+    z3zE148 = update_fbits(z3zE148, INT64_C(0), zL8);
+    zghz3138 = sailgen_setMetadataL8(zghz3139, z3zE148);
+    goto finish_match_198;
+  }
+case_199: ;
+  sail_match_failure("capToMetadataBits");
+finish_match_198: ;
+  zghz3137 = zghz3138;
+end_function_200: ;
+  return zghz3137;
+end_block_exception_201: ;
+  struct zEncMetadata z8zE104 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE104;
+}
+
+
+
+void finish_sailgen_capToMetadataBits(void)
+{
+  KILL(sail_int)(&zghz3159);
+  KILL(sail_int)(&zghz3158);
+  KILL(sail_int)(&zghz3157);
+  KILL(lbits)(&zghz3156);
+  KILL(sail_int)(&zghz3155);
+  KILL(sail_int)(&zghz3154);
+  KILL(sail_int)(&zghz3153);
+  KILL(sail_int)(&zghz3152);
+  KILL(sail_int)(&zghz3151);
+}
+
+void create_letbind_24(void) {
+
+  struct zCapability z3zE26;
+  uint64_t z2zE2;
+  {
+    uint64_t z2zE1;
+    {
+      int64_t z2zE0;
+      z2zE0 = (zcap_mantissa_width - INT64_C(2));
+      {
+        sail_int z3zE440;
+        CREATE(sail_int)(&z3zE440);
+        CONVERT_OF(sail_int, mach_int)(&z3zE440, z2zE0);
+        lbits z3zE441;
+        CREATE(lbits)(&z3zE441);
+        sailgen_zzeros_implicit(&z3zE441, z3zE440);
+        z2zE1 = CONVERT_OF(fbits, lbits)(z3zE441, true);
+        KILL(lbits)(&z3zE441);
+        KILL(sail_int)(&z3zE440);
+      }
+    }
+    z2zE2 = (UINT64_C(0b01) << 12) | z2zE1;
+  }
+  struct zCapability z3zE25;
+  z3zE25.zB = UINT64_C(0b00000000000000);
+  z3zE25.zE = zcap_max_E;
+  z3zE25.zT = z2zE2;
+  z3zE25.zaddress = UINT64_C(0x0000000000000000);
+  z3zE25.zap_m = znull_ap_m;
+  z3zE25.zcl = UINT64_C(0b0);
+  z3zE25.zinternal_exponent = true;
+  z3zE25.zreserved_0 = UINT64_C(0b000000000000000);
+  z3zE25.zreserved_1 = UINT64_C(0b0000000);
+  z3zE25.zsd_perms = UINT64_C(0x0);
+  z3zE25.zsealed = false;
+  z3zE25.ztag = false;
+  z3zE26 = z3zE25;
+  znull_cap = z3zE26;
+let_end_76: ;
+}
+void kill_letbind_24(void) {
+}
+
+void create_letbind_25(void) {
+
+  struct zCapability z3zE28;
+  struct zCapability z3zE27;
+  z3zE27 = znull_cap;
+  z3zE27.zap_m = zinfinite_ap_m;
+  z3zE27.zcl = UINT64_C(0b1);
+  z3zE27.zsd_perms = UINT64_C(0xF);
+  z3zE27.ztag = true;
+  z3zE28 = z3zE27;
+  zinfinite_cap = z3zE28;
+let_end_77: ;
+}
+void kill_letbind_25(void) {
+}
+
+sail_int zghz3160;
+lbits zghz3161;
+
+void startup_sailgen_boundsMalformed(void)
+{
+  CREATE(sail_int)(&zghz3160);
+  CREATE(lbits)(&zghz3161);
+}
+
+bool sailgen_boundsMalformed(struct zCapability zcap)
+{
+  bool z8zE60;
+  bool z2zE217;
+  z2zE217 = zcap.zinternal_exponent;
+  bool z3zE143;
+  if (z2zE217) {
+    int64_t zMW;
+    zMW = zcap_mantissa_width;
+    bool zmalformedMSB;
+    {
+      bool z2zE216;
+      {
+        bool z2zE209;
+        {
+          int64_t z2zE206;
+          z2zE206 = zcap.zE;
+          z2zE209 = (z2zE206 == zcap_max_E);
+        }
+        bool z3zE137;
+        if (z2zE209) {
+          uint64_t z2zE207;
+          z2zE207 = zcap.zB;
+          uint64_t z2zE208;
+          {
+            RECREATE(sail_int)(&zghz3160);
+            CONVERT_OF(sail_int, mach_int)(&zghz3160, zMW);
+            RECREATE(lbits)(&zghz3161);
+            sailgen_zzeros_implicit(&zghz3161, zghz3160);
+            z2zE208 = CONVERT_OF(fbits, lbits)(zghz3161, true);
+          }
+          z3zE137 = (z2zE207 != z2zE208);
+        } else {  z3zE137 = false;  }
+        z2zE216 = z3zE137;
+      }
+      bool z3zE139;
+      if (z2zE216) {  z3zE139 = true;  } else {
+        bool z2zE215;
+        {
+          int64_t z2zE210;
+          z2zE210 = zcap.zE;
+          int64_t z2zE211;
+          z2zE211 = (zcap_max_E - INT64_C(1));
+          z2zE215 = (z2zE210 == z2zE211);
+        }
+        bool z3zE138;
+        if (z2zE215) {
+          uint64_t z2zE214;
+          {
+            uint64_t z2zE212;
+            z2zE212 = zcap.zB;
+            int64_t z2zE213;
+            z2zE213 = (zMW - INT64_C(1));
+            z2zE214 = (UINT64_C(1) & (z2zE212 >> z2zE213));
+          }
+          z3zE138 = (z2zE214 != UINT64_C(0b0));
+        } else {  z3zE138 = false;  }
+        z3zE139 = z3zE138;
+      }
+      zmalformedMSB = z3zE139;
+    }
+    bool zmalformedLSB;
+    {
+      bool z2zE205;
+      {
+        int64_t z2zE203;
+        z2zE203 = zcap.zE;
+        z2zE205 = (z2zE203 < INT64_C(0));
+      }
+      bool z3zE141;
+      if (z2zE205) {  z3zE141 = true;  } else {
+        bool z3zE140;
+        if (zcap_use_L8) {
+          int64_t z2zE204;
+          z2zE204 = zcap.zE;
+          z3zE140 = (z2zE204 == INT64_C(0));
+        } else {  z3zE140 = false;  }
+        z3zE141 = z3zE140;
+      }
+      zmalformedLSB = z3zE141;
+    }
+    bool z3zE142;
+    if (zmalformedMSB) {  z3zE142 = true;  } else {  z3zE142 = zmalformedLSB;  }
+    z3zE143 = z3zE142;
+  } else {  z3zE143 = false;  }
+  z8zE60 = z3zE143;
+end_function_196: ;
+  return z8zE60;
+end_block_exception_197: ;
+
+  return false;
+}
+
+
+
+void finish_sailgen_boundsMalformed(void)
+{
+  KILL(lbits)(&zghz3161);
+  KILL(sail_int)(&zghz3160);
+}
+
+lbits zghz3162;
+lbits zghz3163;
+sail_int zghz3164;
+sail_int zghz3165;
+lbits zghz3166;
+sail_int zghz3167;
+sail_int zghz3168;
+lbits zghz3169;
+lbits zghz3170;
+sail_int zghz3171;
+sail_int zghz3172;
+lbits zghz3173;
+sail_int zghz3174;
+lbits zghz3175;
+sail_int zghz3176;
+lbits zghz3177;
+lbits zghz3178;
+lbits zghz3179;
+lbits zghz3180;
+sail_int zghz3181;
+lbits zghz3182;
+lbits zghz3183;
+sail_int zghz3184;
+lbits zghz3185;
+lbits zghz3186;
+sail_int zghz3187;
+lbits zghz3188;
+lbits zghz3189;
+lbits zghz3190;
+lbits zghz3191;
+sail_int zghz3192;
+lbits zghz3193;
+lbits zghz3194;
+sail_int zghz3195;
+lbits zghz3196;
+lbits zghz3197;
+sail_int zghz3198;
+lbits zghz3199;
+lbits zghz3200;
+lbits zghz3201;
+lbits zghz3202;
+lbits zghz3203;
+lbits zghz3204;
+lbits zghz3205;
+sail_int zghz3206;
+lbits zghz3207;
+lbits zghz3208;
+sail_int zghz3209;
+lbits zghz3210;
+lbits zghz3211;
+sail_int zghz3212;
+lbits zghz3213;
+
+void startup_sailgen_getCapBoundsBits(void)
+{
+  CREATE(lbits)(&zghz3162);
+  CREATE(lbits)(&zghz3163);
+  CREATE(sail_int)(&zghz3164);
+  CREATE(sail_int)(&zghz3165);
+  CREATE(lbits)(&zghz3166);
+  CREATE(sail_int)(&zghz3167);
+  CREATE(sail_int)(&zghz3168);
+  CREATE(lbits)(&zghz3169);
+  CREATE(lbits)(&zghz3170);
+  CREATE(sail_int)(&zghz3171);
+  CREATE(sail_int)(&zghz3172);
+  CREATE(lbits)(&zghz3173);
+  CREATE(sail_int)(&zghz3174);
+  CREATE(lbits)(&zghz3175);
+  CREATE(sail_int)(&zghz3176);
+  CREATE(lbits)(&zghz3177);
+  CREATE(lbits)(&zghz3178);
+  CREATE(lbits)(&zghz3179);
+  CREATE(lbits)(&zghz3180);
+  CREATE(sail_int)(&zghz3181);
+  CREATE(lbits)(&zghz3182);
+  CREATE(lbits)(&zghz3183);
+  CREATE(sail_int)(&zghz3184);
+  CREATE(lbits)(&zghz3185);
+  CREATE(lbits)(&zghz3186);
+  CREATE(sail_int)(&zghz3187);
+  CREATE(lbits)(&zghz3188);
+  CREATE(lbits)(&zghz3189);
+  CREATE(lbits)(&zghz3190);
+  CREATE(lbits)(&zghz3191);
+  CREATE(sail_int)(&zghz3192);
+  CREATE(lbits)(&zghz3193);
+  CREATE(lbits)(&zghz3194);
+  CREATE(sail_int)(&zghz3195);
+  CREATE(lbits)(&zghz3196);
+  CREATE(lbits)(&zghz3197);
+  CREATE(sail_int)(&zghz3198);
+  CREATE(lbits)(&zghz3199);
+  CREATE(lbits)(&zghz3200);
+  CREATE(lbits)(&zghz3201);
+  CREATE(lbits)(&zghz3202);
+  CREATE(lbits)(&zghz3203);
+  CREATE(lbits)(&zghz3204);
+  CREATE(lbits)(&zghz3205);
+  CREATE(sail_int)(&zghz3206);
+  CREATE(lbits)(&zghz3207);
+  CREATE(lbits)(&zghz3208);
+  CREATE(sail_int)(&zghz3209);
+  CREATE(lbits)(&zghz3210);
+  CREATE(lbits)(&zghz3211);
+  CREATE(sail_int)(&zghz3212);
+  CREATE(lbits)(&zghz3213);
+}
+
+void sailgen_getCapBoundsBits(struct zoptionzIz8bzCbz9zK *z8zE61, struct zCapability zc)
+{
+  bool z2zE168;
+  z2zE168 = sailgen_boundsMalformed(zc);
+  unit z3zE131;
+  if (z2zE168) {
+    struct zoptionzIz8bzCbz9zK z2zE169;
+    CREATE(zoptionzIz8bzCbz9zK)(&z2zE169);
+    sailgen_NonezIz8bzCbz9zK(&z2zE169, UNIT);
+    COPY(zoptionzIz8bzCbz9zK)((*(&z8zE61)), z2zE169);
+    goto cleanup_193;
+    /* unreachable after return */
+    KILL(zoptionzIz8bzCbz9zK)(&z2zE169);
+    goto end_cleanup_194;
+  cleanup_193: ;
+    KILL(zoptionzIz8bzCbz9zK)(&z2zE169);
+    goto end_function_192;
+  end_cleanup_194: ;
+  } else {  z3zE131 = UNIT;  }
+  int64_t zE;
+  zE = zc.zE;
+  bool z2zE170;
+  z2zE170 = (zE >= INT64_C(0));
+  unit z3zE132;
+  z3zE132 = sail_assert(z2zE170, "Cap is malformed if E<0");
+  uint64_t za;
+  za = zc.zaddress;
+  uint64_t za_mid;
+  {
+    uint64_t z2zE202;
+    {
+      RECREATE(lbits)(&zghz3211);
+      CONVERT_OF(lbits, fbits)(&zghz3211, za, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz3212);
+      CONVERT_OF(sail_int, mach_int)(&zghz3212, zE);
+      RECREATE(lbits)(&zghz3213);
+      shiftr(&zghz3213, zghz3211, zghz3212);
+      z2zE202 = CONVERT_OF(fbits, lbits)(zghz3213, true);
+    }
+    {
+      RECREATE(lbits)(&zghz3208);
+      CONVERT_OF(lbits, fbits)(&zghz3208, z2zE202, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz3209);
+      CONVERT_OF(sail_int, mach_int)(&zghz3209, zcap_mantissa_width);
+      RECREATE(lbits)(&zghz3210);
+      sail_truncate(&zghz3210, zghz3208, zghz3209);
+      za_mid = CONVERT_OF(fbits, lbits)(zghz3210, true);
+    }
+  }
+  uint64_t zR;
+  {
+    uint64_t z2zE200;
+    z2zE200 = zc.zB;
+    uint64_t z2zE201;
+    {
+      uint64_t z2zE199;
+      {
+        int64_t z2zE198;
+        z2zE198 = (zcap_mantissa_width - INT64_C(2));
+        {
+          RECREATE(sail_int)(&zghz3206);
+          CONVERT_OF(sail_int, mach_int)(&zghz3206, z2zE198);
+          RECREATE(lbits)(&zghz3207);
+          sailgen_zzeros_implicit(&zghz3207, zghz3206);
+          z2zE199 = CONVERT_OF(fbits, lbits)(zghz3207, true);
+        }
+      }
+      z2zE201 = (UINT64_C(0b01) << 12) | z2zE199;
+    }
+    zR = ((z2zE200 - z2zE201) & UINT64_C(0b11111111111111));
+  }
+  int64_t zaHi;
+  {
+    bool z2zE197;
+    {
+      RECREATE(lbits)(&zghz3204);
+      CONVERT_OF(lbits, fbits)(&zghz3204, za_mid, UINT64_C(14) , true);
+      RECREATE(lbits)(&zghz3205);
+      CONVERT_OF(lbits, fbits)(&zghz3205, zR, UINT64_C(14) , true);
+      z2zE197 = sailgen_z8operatorz0zI_uz9(zghz3204, zghz3205);
+    }
+    if (z2zE197) {  zaHi = INT64_C(1);  } else {  zaHi = INT64_C(0);  }
+  }
+  int64_t zbHi;
+  {
+    bool z2zE196;
+    {
+      uint64_t z2zE195;
+      z2zE195 = zc.zB;
+      {
+        RECREATE(lbits)(&zghz3202);
+        CONVERT_OF(lbits, fbits)(&zghz3202, z2zE195, UINT64_C(14) , true);
+        RECREATE(lbits)(&zghz3203);
+        CONVERT_OF(lbits, fbits)(&zghz3203, zR, UINT64_C(14) , true);
+        z2zE196 = sailgen_z8operatorz0zI_uz9(zghz3202, zghz3203);
+      }
+    }
+    if (z2zE196) {  zbHi = INT64_C(1);  } else {  zbHi = INT64_C(0);  }
+  }
+  int64_t ztHi;
+  {
+    bool z2zE194;
+    {
+      uint64_t z2zE193;
+      z2zE193 = zc.zT;
+      {
+        RECREATE(lbits)(&zghz3200);
+        CONVERT_OF(lbits, fbits)(&zghz3200, z2zE193, UINT64_C(14) , true);
+        RECREATE(lbits)(&zghz3201);
+        CONVERT_OF(lbits, fbits)(&zghz3201, zR, UINT64_C(14) , true);
+        z2zE194 = sailgen_z8operatorz0zI_uz9(zghz3200, zghz3201);
+      }
+    }
+    if (z2zE194) {  ztHi = INT64_C(1);  } else {  ztHi = INT64_C(0);  }
+  }
+  int64_t zcorrection_base;
+  zcorrection_base = (zbHi - zaHi);
+  int64_t zcorrection_top;
+  zcorrection_top = (ztHi - zaHi);
+  uint64_t za_top;
+  {
+    int64_t z2zE192;
+    z2zE192 = (zE + zcap_mantissa_width);
+    {
+      RECREATE(lbits)(&zghz3197);
+      CONVERT_OF(lbits, fbits)(&zghz3197, za, UINT64_C(64) , true);
+      RECREATE(sail_int)(&zghz3198);
+      CONVERT_OF(sail_int, mach_int)(&zghz3198, z2zE192);
+      RECREATE(lbits)(&zghz3199);
+      shiftr(&zghz3199, zghz3197, zghz3198);
+      za_top = CONVERT_OF(fbits, lbits)(zghz3199, true);
+    }
+  }
+  RECREATE(lbits)(&zghz3162);
+  {
+    RECREATE(lbits)(&zghz3186);
+    {
+      uint64_t z2zE189;
+      {
+        RECREATE(lbits)(&zghz3194);
+        CONVERT_OF(lbits, fbits)(&zghz3194, za_top, UINT64_C(64) , true);
+        RECREATE(sail_int)(&zghz3195);
+        CONVERT_OF(sail_int, mach_int)(&zghz3195, zcorrection_base);
+        RECREATE(lbits)(&zghz3196);
+        add_bits_int(&zghz3196, zghz3194, zghz3195);
+        z2zE189 = CONVERT_OF(fbits, lbits)(zghz3196, true);
+      }
+      RECREATE(lbits)(&zghz3188);
+      {
+        uint64_t z2zE187;
+        z2zE187 = zc.zB;
+        sbits z2zE188;
+        {
+          RECREATE(sail_int)(&zghz3192);
+          CONVERT_OF(sail_int, mach_int)(&zghz3192, zE);
+          RECREATE(lbits)(&zghz3193);
+          sailgen_zzeros_implicit(&zghz3193, zghz3192);
+          z2zE188 = CONVERT_OF(sbits, lbits)(zghz3193, true);
+        }
+        {
+          RECREATE(lbits)(&zghz3190);
+          CONVERT_OF(lbits, fbits)(&zghz3190, z2zE187, UINT64_C(14) , true);
+          RECREATE(lbits)(&zghz3191);
+          CONVERT_OF(lbits, sbits)(&zghz3191, z2zE188, true);
+          append(&zghz3188, zghz3190, zghz3191);
+        }
+      }
+      {
+        RECREATE(lbits)(&zghz3189);
+        CONVERT_OF(lbits, fbits)(&zghz3189, z2zE189, UINT64_C(64) , true);
+        append(&zghz3186, zghz3189, zghz3188);
+      }
+    }
+    {
+      RECREATE(sail_int)(&zghz3187);
+      CONVERT_OF(sail_int, mach_int)(&zghz3187, zcap_len_width);
+      sail_truncate(&zghz3162, zghz3186, zghz3187);
+    }
+  }
+  RECREATE(lbits)(&zghz3163);
+  {
+    RECREATE(lbits)(&zghz3175);
+    {
+      uint64_t z2zE184;
+      {
+        RECREATE(lbits)(&zghz3183);
+        CONVERT_OF(lbits, fbits)(&zghz3183, za_top, UINT64_C(64) , true);
+        RECREATE(sail_int)(&zghz3184);
+        CONVERT_OF(sail_int, mach_int)(&zghz3184, zcorrection_top);
+        RECREATE(lbits)(&zghz3185);
+        add_bits_int(&zghz3185, zghz3183, zghz3184);
+        z2zE184 = CONVERT_OF(fbits, lbits)(zghz3185, true);
+      }
+      RECREATE(lbits)(&zghz3177);
+      {
+        uint64_t z2zE182;
+        z2zE182 = zc.zT;
+        sbits z2zE183;
+        {
+          RECREATE(sail_int)(&zghz3181);
+          CONVERT_OF(sail_int, mach_int)(&zghz3181, zE);
+          RECREATE(lbits)(&zghz3182);
+          sailgen_zzeros_implicit(&zghz3182, zghz3181);
+          z2zE183 = CONVERT_OF(sbits, lbits)(zghz3182, true);
+        }
+        {
+          RECREATE(lbits)(&zghz3179);
+          CONVERT_OF(lbits, fbits)(&zghz3179, z2zE182, UINT64_C(14) , true);
+          RECREATE(lbits)(&zghz3180);
+          CONVERT_OF(lbits, sbits)(&zghz3180, z2zE183, true);
+          append(&zghz3177, zghz3179, zghz3180);
+        }
+      }
+      {
+        RECREATE(lbits)(&zghz3178);
+        CONVERT_OF(lbits, fbits)(&zghz3178, z2zE184, UINT64_C(64) , true);
+        append(&zghz3175, zghz3178, zghz3177);
+      }
+    }
+    {
+      RECREATE(sail_int)(&zghz3176);
+      CONVERT_OF(sail_int, mach_int)(&zghz3176, zcap_len_width);
+      sail_truncate(&zghz3163, zghz3175, zghz3176);
+    }
+  }
+  uint64_t zbase2;
+  {
+    uint64_t z2zE181;
+    {
+      uint64_t z2zE180;
+      {
+        int64_t z2zE179;
+        z2zE179 = (zcap_addr_width - INT64_C(1));
+        {
+          RECREATE(sail_int)(&zghz3174);
+          CONVERT_OF(sail_int, mach_int)(&zghz3174, z2zE179);
+          z2zE180 = bitvector_access(zghz3162, zghz3174);
+        }
+      }
+      uint64_t z3zE133;
+      z3zE133 = UINT64_C(0b0);
+      z3zE133 = update_fbits(z3zE133, INT64_C(0), z2zE180);
+      z2zE181 = z3zE133;
+    }
+    zbase2 = (UINT64_C(0b0) << 1) | z2zE181;
+  }
+  uint64_t ztop2;
+  {
+    int64_t z2zE178;
+    z2zE178 = (zcap_addr_width - INT64_C(1));
+    {
+      RECREATE(sail_int)(&zghz3171);
+      CONVERT_OF(sail_int, mach_int)(&zghz3171, zcap_addr_width);
+      RECREATE(sail_int)(&zghz3172);
+      CONVERT_OF(sail_int, mach_int)(&zghz3172, z2zE178);
+      RECREATE(lbits)(&zghz3173);
+      vector_subrange_lbits(&zghz3173, zghz3163, zghz3171, zghz3172);
+      ztop2 = CONVERT_OF(fbits, lbits)(zghz3173, true);
+    }
+  }
+  bool z2zE174;
+  {
+    bool z2zE173;
+    {
+      int64_t z2zE171;
+      z2zE171 = (zcap_max_E - INT64_C(1));
+      z2zE173 = (zE < z2zE171);
+    }
+    bool z3zE134;
+    if (z2zE173) {
+      uint64_t z2zE172;
+      z2zE172 = ((ztop2 - zbase2) & UINT64_C(0b11));
+      {
+        RECREATE(lbits)(&zghz3169);
+        CONVERT_OF(lbits, fbits)(&zghz3169, z2zE172, UINT64_C(2) , true);
+        RECREATE(lbits)(&zghz3170);
+        CONVERT_OF(lbits, fbits)(&zghz3170, UINT64_C(0b01), UINT64_C(2) , true);
+        z3zE134 = sailgen_z8operatorz0zK_uz9(zghz3169, zghz3170);
+      }
+    } else {  z3zE134 = false;  }
+    z2zE174 = z3zE134;
+  }
+  unit z3zE135;
+  if (z2zE174) {
+    uint64_t z2zE176;
+    {
+      uint64_t z2zE175;
+      {
+        RECREATE(sail_int)(&zghz3168);
+        CONVERT_OF(sail_int, mach_int)(&zghz3168, zcap_addr_width);
+        z2zE175 = bitvector_access(zghz3163, zghz3168);
+      }
+      z2zE176 = (~(z2zE175) & UINT64_C(0b1));
+    }
+    {
+      RECREATE(sail_int)(&zghz3167);
+      CONVERT_OF(sail_int, mach_int)(&zghz3167, zcap_addr_width);
+      update_lbits(&zghz3163, zghz3163, zghz3167, z2zE176);
+    }
+    z3zE135 = UNIT;
+  } else {  z3zE135 = UNIT;  }
+  uint64_t z1zE4;
+  {
+    int64_t z2zE177;
+    z2zE177 = (zcap_addr_width - INT64_C(1));
+    {
+      RECREATE(sail_int)(&zghz3164);
+      CONVERT_OF(sail_int, mach_int)(&zghz3164, z2zE177);
+      RECREATE(sail_int)(&zghz3165);
+      CONVERT_OF(sail_int, mach_int)(&zghz3165, INT64_C(0));
+      RECREATE(lbits)(&zghz3166);
+      vector_subrange_lbits(&zghz3166, zghz3162, zghz3164, zghz3165);
+      z1zE4 = CONVERT_OF(fbits, lbits)(zghz3166, true);
+    }
+  }
+  struct ztuple_z8z5bv64zCz0z5bvz9 z3zE136;
+  CREATE(ztuple_z8z5bv64zCz0z5bvz9)(&z3zE136);
+  z3zE136.ztup0 = z1zE4;
+  COPY(lbits)(&((&z3zE136)->ztup1), zghz3163);
+  {
+    struct ztuple_z8z5bvzCz0z5bvz9 z3zE490;
+    CREATE(ztuple_z8z5bvzCz0z5bvz9)(&z3zE490);
+    /* conversions */
+    CONVERT_OF(lbits, fbits)(&((&z3zE490)->ztup0), z3zE136.ztup0, UINT64_C(64) , true);
+    COPY(lbits)(&((&z3zE490)->ztup1), z3zE136.ztup1);
+    /* end conversions */
+    sailgen_SomezIz8bzCbz9zK((*(&z8zE61)), z3zE490);
+    KILL(ztuple_z8z5bvzCz0z5bvz9)(&z3zE490);
+  }
+  KILL(ztuple_z8z5bv64zCz0z5bvz9)(&z3zE136);
+end_function_192: ;
+  goto end_function_402;
+end_block_exception_195: ;
+  goto end_function_402;
+end_function_402: ;
+}
+
+
+
+void finish_sailgen_getCapBoundsBits(void)
+{
+  KILL(lbits)(&zghz3213);
+  KILL(sail_int)(&zghz3212);
+  KILL(lbits)(&zghz3211);
+  KILL(lbits)(&zghz3210);
+  KILL(sail_int)(&zghz3209);
+  KILL(lbits)(&zghz3208);
+  KILL(lbits)(&zghz3207);
+  KILL(sail_int)(&zghz3206);
+  KILL(lbits)(&zghz3205);
+  KILL(lbits)(&zghz3204);
+  KILL(lbits)(&zghz3203);
+  KILL(lbits)(&zghz3202);
+  KILL(lbits)(&zghz3201);
+  KILL(lbits)(&zghz3200);
+  KILL(lbits)(&zghz3199);
+  KILL(sail_int)(&zghz3198);
+  KILL(lbits)(&zghz3197);
+  KILL(lbits)(&zghz3196);
+  KILL(sail_int)(&zghz3195);
+  KILL(lbits)(&zghz3194);
+  KILL(lbits)(&zghz3193);
+  KILL(sail_int)(&zghz3192);
+  KILL(lbits)(&zghz3191);
+  KILL(lbits)(&zghz3190);
+  KILL(lbits)(&zghz3189);
+  KILL(lbits)(&zghz3188);
+  KILL(sail_int)(&zghz3187);
+  KILL(lbits)(&zghz3186);
+  KILL(lbits)(&zghz3185);
+  KILL(sail_int)(&zghz3184);
+  KILL(lbits)(&zghz3183);
+  KILL(lbits)(&zghz3182);
+  KILL(sail_int)(&zghz3181);
+  KILL(lbits)(&zghz3180);
+  KILL(lbits)(&zghz3179);
+  KILL(lbits)(&zghz3178);
+  KILL(lbits)(&zghz3177);
+  KILL(sail_int)(&zghz3176);
+  KILL(lbits)(&zghz3175);
+  KILL(sail_int)(&zghz3174);
+  KILL(lbits)(&zghz3173);
+  KILL(sail_int)(&zghz3172);
+  KILL(sail_int)(&zghz3171);
+  KILL(lbits)(&zghz3170);
+  KILL(lbits)(&zghz3169);
+  KILL(sail_int)(&zghz3168);
+  KILL(sail_int)(&zghz3167);
+  KILL(lbits)(&zghz3166);
+  KILL(sail_int)(&zghz3165);
+  KILL(sail_int)(&zghz3164);
+  KILL(lbits)(&zghz3163);
+  KILL(lbits)(&zghz3162);
+}
+
+lbits zghz3214;
+sail_int zghz3215;
+sail_int zghz3216;
+lbits zghz3217;
+
+void startup_sailgen_getCapBounds(void)
+{
+  CREATE(lbits)(&zghz3214);
+  CREATE(sail_int)(&zghz3215);
+  CREATE(sail_int)(&zghz3216);
+  CREATE(lbits)(&zghz3217);
+}
+
+void sailgen_getCapBounds(struct zoptionzIz8izCiz9zK *z8zE62, struct zCapability zcap)
+{
+  struct zoptionzIz8bzCbz9zK z2zE164;
+  CREATE(zoptionzIz8bzCbz9zK)(&z2zE164);
+  sailgen_getCapBoundsBits(&z2zE164, zcap);
+  struct zoptionzIz8izCiz9zK z3zE127;
+  CREATE(zoptionzIz8izCiz9zK)(&z3zE127);
+  {
+    if (z2zE164.kind != Kind_zNonezIz8bzCbz9zK) goto case_189;
+    sailgen_NonezIz8izCiz9zK(&z3zE127, UNIT);
+    goto finish_match_187;
+  }
+case_189: ;
+  {
+    /* complete */
+    uint64_t zbase;
+    zbase = CONVERT_OF(fbits, lbits)(z2zE164.variants.zSomezIz8bzCbz9zK.ztup0, true);
+    RECREATE(lbits)(&zghz3214);
+    COPY(lbits)(&zghz3214, z2zE164.variants.zSomezIz8bzCbz9zK.ztup1);
+    struct ztuple_z8z5izCz0z5iz9 z2zE167;
+    CREATE(ztuple_z8z5izCz0z5iz9)(&z2zE167);
+    {
+      RECREATE(sail_int)(&zghz3215);
+      {
+        RECREATE(lbits)(&zghz3217);
+        CONVERT_OF(lbits, fbits)(&zghz3217, zbase, UINT64_C(64) , true);
+        sail_unsigned(&zghz3215, zghz3217);
+      }
+      RECREATE(sail_int)(&zghz3216);
+      sail_unsigned(&zghz3216, zghz3214);
+      COPY(sail_int)(&((&z2zE167)->ztup0), zghz3215);
+      COPY(sail_int)(&((&z2zE167)->ztup1), zghz3216);
+    }
+    sailgen_SomezIz8izCiz9zK(&z3zE127, z2zE167);
+    KILL(ztuple_z8z5izCz0z5iz9)(&z2zE167);
+    goto finish_match_187;
+  }
+case_188: ;
+finish_match_187: ;
+  COPY(zoptionzIz8izCiz9zK)((*(&z8zE62)), z3zE127);
+  KILL(zoptionzIz8izCiz9zK)(&z3zE127);
+  KILL(zoptionzIz8bzCbz9zK)(&z2zE164);
+end_function_190: ;
+  goto end_function_401;
+end_block_exception_191: ;
+  goto end_function_401;
+end_function_401: ;
+}
+
+
+
+void finish_sailgen_getCapBounds(void)
+{
+  KILL(lbits)(&zghz3217);
+  KILL(sail_int)(&zghz3216);
+  KILL(sail_int)(&zghz3215);
+  KILL(lbits)(&zghz3214);
+}
+
+lbits zghz3218;
+lbits zghz3219;
+struct zCapability zghz3220;
+struct zCapability zghz3221;
+lbits zghz3222;
+lbits zghz3223;
+lbits zghz3224;
+lbits zghz3225;
+lbits zghz3226;
+sail_int zghz3227;
+lbits zghz3228;
+sail_int zghz3229;
+lbits zghz3230;
+lbits zghz3231;
+sail_int zghz3232;
+lbits zghz3233;
+lbits zghz3234;
+sail_int zghz3235;
+lbits zghz3236;
+sail_int zghz3237;
+lbits zghz3238;
+sail_int zghz3239;
+lbits zghz3240;
+lbits zghz3241;
+sail_int zghz3242;
+lbits zghz3243;
+lbits zghz3244;
+sail_int zghz3245;
+lbits zghz3246;
+sail_int zghz3247;
+lbits zghz3248;
+sail_int zghz3249;
+lbits zghz3250;
+lbits zghz3251;
+sail_int zghz3252;
+lbits zghz3253;
+sail_int zghz3254;
+lbits zghz3255;
+sail_int zghz3256;
+lbits zghz3257;
+lbits zghz3258;
+sail_int zghz3259;
+lbits zghz3260;
+sail_int zghz3261;
+lbits zghz3262;
+lbits zghz3263;
+sail_int zghz3264;
+lbits zghz3265;
+sail_int zghz3266;
+sail_int zghz3267;
+sail_int zghz3268;
+sail_int zghz3269;
+sail_int zghz3270;
+sail_int zghz3271;
+lbits zghz3272;
+sail_int zghz3273;
+sail_int zghz3274;
+sail_int zghz3275;
+lbits zghz3276;
+lbits zghz3277;
+lbits zghz3278;
+
+void startup_sailgen_setCapBounds(void)
+{
+  CREATE(lbits)(&zghz3218);
+  CREATE(lbits)(&zghz3219);
+
+
+  CREATE(lbits)(&zghz3222);
+  CREATE(lbits)(&zghz3223);
+  CREATE(lbits)(&zghz3224);
+  CREATE(lbits)(&zghz3225);
+  CREATE(lbits)(&zghz3226);
+  CREATE(sail_int)(&zghz3227);
+  CREATE(lbits)(&zghz3228);
+  CREATE(sail_int)(&zghz3229);
+  CREATE(lbits)(&zghz3230);
+  CREATE(lbits)(&zghz3231);
+  CREATE(sail_int)(&zghz3232);
+  CREATE(lbits)(&zghz3233);
+  CREATE(lbits)(&zghz3234);
+  CREATE(sail_int)(&zghz3235);
+  CREATE(lbits)(&zghz3236);
+  CREATE(sail_int)(&zghz3237);
+  CREATE(lbits)(&zghz3238);
+  CREATE(sail_int)(&zghz3239);
+  CREATE(lbits)(&zghz3240);
+  CREATE(lbits)(&zghz3241);
+  CREATE(sail_int)(&zghz3242);
+  CREATE(lbits)(&zghz3243);
+  CREATE(lbits)(&zghz3244);
+  CREATE(sail_int)(&zghz3245);
+  CREATE(lbits)(&zghz3246);
+  CREATE(sail_int)(&zghz3247);
+  CREATE(lbits)(&zghz3248);
+  CREATE(sail_int)(&zghz3249);
+  CREATE(lbits)(&zghz3250);
+  CREATE(lbits)(&zghz3251);
+  CREATE(sail_int)(&zghz3252);
+  CREATE(lbits)(&zghz3253);
+  CREATE(sail_int)(&zghz3254);
+  CREATE(lbits)(&zghz3255);
+  CREATE(sail_int)(&zghz3256);
+  CREATE(lbits)(&zghz3257);
+  CREATE(lbits)(&zghz3258);
+  CREATE(sail_int)(&zghz3259);
+  CREATE(lbits)(&zghz3260);
+  CREATE(sail_int)(&zghz3261);
+  CREATE(lbits)(&zghz3262);
+  CREATE(lbits)(&zghz3263);
+  CREATE(sail_int)(&zghz3264);
+  CREATE(lbits)(&zghz3265);
+  CREATE(sail_int)(&zghz3266);
+  CREATE(sail_int)(&zghz3267);
+  CREATE(sail_int)(&zghz3268);
+  CREATE(sail_int)(&zghz3269);
+  CREATE(sail_int)(&zghz3270);
+  CREATE(sail_int)(&zghz3271);
+  CREATE(lbits)(&zghz3272);
+  CREATE(sail_int)(&zghz3273);
+  CREATE(sail_int)(&zghz3274);
+  CREATE(sail_int)(&zghz3275);
+  CREATE(lbits)(&zghz3276);
+  CREATE(lbits)(&zghz3277);
+  CREATE(lbits)(&zghz3278);
+}
+
+struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_setCapBounds(struct zCapability zcap, uint64_t zbase, lbits ztop)
+{
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z8zE63;
+  RECREATE(lbits)(&zghz3218);
+  {
+    RECREATE(lbits)(&zghz3277);
+    CONVERT_OF(lbits, fbits)(&zghz3277, UINT64_C(0b0), UINT64_C(1) , true);
+    RECREATE(lbits)(&zghz3278);
+    CONVERT_OF(lbits, fbits)(&zghz3278, zbase, UINT64_C(64) , true);
+    append(&zghz3218, zghz3277, zghz3278);
+  }
+  RECREATE(lbits)(&zghz3219);
+  sub_bits(&zghz3219, ztop, zghz3218);
+  int64_t ze;
+  {
+    int64_t z2zE163;
+    {
+      uint64_t z2zE162;
+      {
+        int64_t z2zE161;
+        z2zE161 = (zcap_mantissa_width - INT64_C(1));
+        {
+          RECREATE(sail_int)(&zghz3274);
+          CONVERT_OF(sail_int, mach_int)(&zghz3274, zcap_addr_width);
+          RECREATE(sail_int)(&zghz3275);
+          CONVERT_OF(sail_int, mach_int)(&zghz3275, z2zE161);
+          RECREATE(lbits)(&zghz3276);
+          vector_subrange_lbits(&zghz3276, zghz3219, zghz3274, zghz3275);
+          z2zE162 = CONVERT_OF(fbits, lbits)(zghz3276, true);
+        }
+      }
+      {
+        RECREATE(lbits)(&zghz3272);
+        CONVERT_OF(lbits, fbits)(&zghz3272, z2zE162, UINT64_C(52) , true);
+        RECREATE(sail_int)(&zghz3273);
+        count_leading_zeros(&zghz3273, zghz3272);
+        z2zE163 = CONVERT_OF(mach_int, sail_int)(zghz3273);
+      }
+    }
+    {
+      RECREATE(sail_int)(&zghz3269);
+      CONVERT_OF(sail_int, mach_int)(&zghz3269, zcap_max_E);
+      RECREATE(sail_int)(&zghz3270);
+      CONVERT_OF(sail_int, mach_int)(&zghz3270, z2zE163);
+      RECREATE(sail_int)(&zghz3271);
+      sub_int(&zghz3271, zghz3269, zghz3270);
+      ze = CONVERT_OF(mach_int, sail_int)(zghz3271);
+    }
+  }
+  bool zie;
+  {
+    bool z2zE160;
+    {
+      RECREATE(sail_int)(&zghz3267);
+      CONVERT_OF(sail_int, mach_int)(&zghz3267, ze);
+      RECREATE(sail_int)(&zghz3268);
+      CONVERT_OF(sail_int, mach_int)(&zghz3268, INT64_C(0));
+      z2zE160 = sailgen_neq_int(zghz3267, zghz3268);
+    }
+    bool z3zE109;
+    if (z2zE160) {  z3zE109 = true;  } else {
+      bool z2zE159;
+      z2zE159 = sailgen_not(zcap_use_L8);
+      bool z3zE108;
+      if (z2zE159) {
+        uint64_t z2zE158;
+        {
+          int64_t z2zE157;
+          z2zE157 = (zcap_mantissa_width - INT64_C(2));
+          {
+            RECREATE(sail_int)(&zghz3266);
+            CONVERT_OF(sail_int, mach_int)(&zghz3266, z2zE157);
+            z2zE158 = bitvector_access(zghz3219, zghz3266);
+          }
+        }
+        z3zE108 = (z2zE158 == UINT64_C(0b1));
+      } else {  z3zE108 = false;  }
+      z3zE109 = z3zE108;
+    }
+    zie = z3zE109;
+  }
+  uint64_t zBbits;
+  {
+    RECREATE(lbits)(&zghz3263);
+    CONVERT_OF(lbits, fbits)(&zghz3263, zbase, UINT64_C(64) , true);
+    RECREATE(sail_int)(&zghz3264);
+    CONVERT_OF(sail_int, mach_int)(&zghz3264, zcap_mantissa_width);
+    RECREATE(lbits)(&zghz3265);
+    sail_truncate(&zghz3265, zghz3263, zghz3264);
+    zBbits = CONVERT_OF(fbits, lbits)(zghz3265, true);
+  }
+  uint64_t zTbits;
+  {
+    RECREATE(sail_int)(&zghz3261);
+    CONVERT_OF(sail_int, mach_int)(&zghz3261, zcap_mantissa_width);
+    RECREATE(lbits)(&zghz3262);
+    sail_truncate(&zghz3262, ztop, zghz3261);
+    zTbits = CONVERT_OF(fbits, lbits)(zghz3262, true);
+  }
+  bool zlostSignificantTop;
+  zlostSignificantTop = false;
+  bool zlostSignificantBase;
+  zlostSignificantBase = false;
+  bool zincE;
+  zincE = false;
+  unit z3zE110;
+  if (zie) {
+    uint64_t zB_ie;
+    {
+      uint64_t z2zE151;
+      {
+        int64_t z2zE150;
+        z2zE150 = (ze + zcap_xe_width);
+        {
+          RECREATE(lbits)(&zghz3258);
+          CONVERT_OF(lbits, fbits)(&zghz3258, zbase, UINT64_C(64) , true);
+          RECREATE(sail_int)(&zghz3259);
+          CONVERT_OF(sail_int, mach_int)(&zghz3259, z2zE150);
+          RECREATE(lbits)(&zghz3260);
+          shiftr(&zghz3260, zghz3258, zghz3259);
+          z2zE151 = CONVERT_OF(fbits, lbits)(zghz3260, true);
+        }
+      }
+      int64_t z2zE152;
+      z2zE152 = (zcap_mantissa_width - zcap_xe_width);
+      {
+        RECREATE(lbits)(&zghz3255);
+        CONVERT_OF(lbits, fbits)(&zghz3255, z2zE151, UINT64_C(64) , true);
+        RECREATE(sail_int)(&zghz3256);
+        CONVERT_OF(sail_int, mach_int)(&zghz3256, z2zE152);
+        RECREATE(lbits)(&zghz3257);
+        sail_truncate(&zghz3257, zghz3255, zghz3256);
+        zB_ie = CONVERT_OF(fbits, lbits)(zghz3257, true);
+      }
+    }
+    uint64_t zT_ie;
+    {
+      RECREATE(lbits)(&zghz3251);
+      {
+        int64_t z2zE147;
+        z2zE147 = (ze + zcap_xe_width);
+        {
+          RECREATE(sail_int)(&zghz3254);
+          CONVERT_OF(sail_int, mach_int)(&zghz3254, z2zE147);
+          shiftr(&zghz3251, ztop, zghz3254);
+        }
+      }
+      int64_t z2zE149;
+      z2zE149 = (zcap_mantissa_width - zcap_xe_width);
+      {
+        RECREATE(sail_int)(&zghz3252);
+        CONVERT_OF(sail_int, mach_int)(&zghz3252, z2zE149);
+        RECREATE(lbits)(&zghz3253);
+        sail_truncate(&zghz3253, zghz3251, zghz3252);
+        zT_ie = CONVERT_OF(fbits, lbits)(zghz3253, true);
+      }
+    }
+    RECREATE(lbits)(&zghz3222);
+    {
+      sbits z2zE146;
+      {
+        int64_t z2zE145;
+        z2zE145 = (ze + zcap_xe_width);
+        {
+          RECREATE(sail_int)(&zghz3249);
+          CONVERT_OF(sail_int, mach_int)(&zghz3249, z2zE145);
+          RECREATE(lbits)(&zghz3250);
+          sailgen_ones(&zghz3250, zghz3249);
+          z2zE146 = CONVERT_OF(sbits, lbits)(zghz3250, true);
+        }
+      }
+      {
+        RECREATE(sail_int)(&zghz3247);
+        CONVERT_OF(sail_int, mach_int)(&zghz3247, INT64_C(65));
+        RECREATE(lbits)(&zghz3248);
+        CONVERT_OF(lbits, sbits)(&zghz3248, z2zE146, true);
+        sailgen_zzero_extend(&zghz3222, zghz3247, zghz3248);
+      }
+    }
+    RECREATE(lbits)(&zghz3223);
+    and_bits(&zghz3223, zghz3218, zghz3222);
+    RECREATE(lbits)(&zghz3224);
+    CONVERT_OF(lbits, fbits)(&zghz3224, UINT64_C(0b0), UINT64_C(1) , true);
+    append_64(&zghz3224, zghz3224, UINT64_C(0x0000000000000000));
+    zlostSignificantBase = neq_bits(zghz3223, zghz3224);
+    unit z3zE115;
+    z3zE115 = UNIT;
+    RECREATE(lbits)(&zghz3225);
+    and_bits(&zghz3225, ztop, zghz3222);
+    RECREATE(lbits)(&zghz3226);
+    CONVERT_OF(lbits, fbits)(&zghz3226, UINT64_C(0b0), UINT64_C(1) , true);
+    append_64(&zghz3226, zghz3226, UINT64_C(0x0000000000000000));
+    zlostSignificantTop = neq_bits(zghz3225, zghz3226);
+    unit z3zE114;
+    z3zE114 = UNIT;
+    unit z3zE113;
+    if (zlostSignificantTop) {
+      {
+        RECREATE(lbits)(&zghz3244);
+        CONVERT_OF(lbits, fbits)(&zghz3244, zT_ie, UINT64_C(11) , true);
+        RECREATE(sail_int)(&zghz3245);
+        CONVERT_OF(sail_int, mach_int)(&zghz3245, INT64_C(1));
+        RECREATE(lbits)(&zghz3246);
+        add_bits_int(&zghz3246, zghz3244, zghz3245);
+        zT_ie = CONVERT_OF(fbits, lbits)(zghz3246, true);
+      }
+      z3zE113 = UNIT;
+    } else {  z3zE113 = UNIT;  }
+    uint64_t zlen_ie;
+    zlen_ie = ((zT_ie - zB_ie) & UINT64_C(0b11111111111));
+    bool z2zE131;
+    {
+      uint64_t z2zE130;
+      {
+        int64_t z2zE129;
+        {
+          int64_t z2zE128;
+          z2zE128 = (zcap_xe_width + INT64_C(1));
+          z2zE129 = (zcap_mantissa_width - z2zE128);
+        }
+        z2zE130 = (UINT64_C(1) & (zlen_ie >> z2zE129));
+      }
+      z2zE131 = (z2zE130 == UINT64_C(0b1));
+    }
+    unit z3zE117;
+    if (z2zE131) {
+      zincE = true;
+      unit z3zE123;
+      z3zE123 = UNIT;
+      bool z3zE118;
+      if (zlostSignificantBase) {  z3zE118 = true;  } else {
+        uint64_t z2zE132;
+        z2zE132 = (UINT64_C(1) & (zB_ie >> INT64_C(0)));
+        z3zE118 = (z2zE132 == UINT64_C(0b1));
+      }
+      zlostSignificantBase = z3zE118;
+      unit z3zE122;
+      z3zE122 = UNIT;
+      bool z3zE119;
+      if (zlostSignificantTop) {  z3zE119 = true;  } else {
+        uint64_t z2zE133;
+        z2zE133 = (UINT64_C(1) & (zT_ie >> INT64_C(0)));
+        z3zE119 = (z2zE133 == UINT64_C(0b1));
+      }
+      zlostSignificantTop = z3zE119;
+      unit z3zE121;
+      z3zE121 = UNIT;
+      uint64_t z2zE136;
+      {
+        int64_t z2zE135;
+        {
+          int64_t z2zE134;
+          z2zE134 = (ze + zcap_xe_width);
+          z2zE135 = (z2zE134 + INT64_C(1));
+        }
+        {
+          RECREATE(lbits)(&zghz3241);
+          CONVERT_OF(lbits, fbits)(&zghz3241, zbase, UINT64_C(64) , true);
+          RECREATE(sail_int)(&zghz3242);
+          CONVERT_OF(sail_int, mach_int)(&zghz3242, z2zE135);
+          RECREATE(lbits)(&zghz3243);
+          shiftr(&zghz3243, zghz3241, zghz3242);
+          z2zE136 = CONVERT_OF(fbits, lbits)(zghz3243, true);
+        }
+      }
+      int64_t z2zE137;
+      z2zE137 = (zcap_mantissa_width - zcap_xe_width);
+      {
+        RECREATE(lbits)(&zghz3238);
+        CONVERT_OF(lbits, fbits)(&zghz3238, z2zE136, UINT64_C(64) , true);
+        RECREATE(sail_int)(&zghz3239);
+        CONVERT_OF(sail_int, mach_int)(&zghz3239, z2zE137);
+        RECREATE(lbits)(&zghz3240);
+        sail_truncate(&zghz3240, zghz3238, zghz3239);
+        zB_ie = CONVERT_OF(fbits, lbits)(zghz3240, true);
+      }
+      unit z3zE120;
+      z3zE120 = UNIT;
+      int64_t zincT;
+      if (zlostSignificantTop) {  zincT = INT64_C(1);  } else {  zincT = INT64_C(0);  }
+      uint64_t z2zE142;
+      {
+        RECREATE(lbits)(&zghz3234);
+        {
+          int64_t z2zE139;
+          {
+            int64_t z2zE138;
+            z2zE138 = (ze + zcap_xe_width);
+            z2zE139 = (z2zE138 + INT64_C(1));
+          }
+          {
+            RECREATE(sail_int)(&zghz3237);
+            CONVERT_OF(sail_int, mach_int)(&zghz3237, z2zE139);
+            shiftr(&zghz3234, ztop, zghz3237);
+          }
+        }
+        int64_t z2zE141;
+        z2zE141 = (zcap_mantissa_width - zcap_xe_width);
+        {
+          RECREATE(sail_int)(&zghz3235);
+          CONVERT_OF(sail_int, mach_int)(&zghz3235, z2zE141);
+          RECREATE(lbits)(&zghz3236);
+          sail_truncate(&zghz3236, zghz3234, zghz3235);
+          z2zE142 = CONVERT_OF(fbits, lbits)(zghz3236, true);
+        }
+      }
+      {
+        RECREATE(lbits)(&zghz3231);
+        CONVERT_OF(lbits, fbits)(&zghz3231, z2zE142, UINT64_C(11) , true);
+        RECREATE(sail_int)(&zghz3232);
+        CONVERT_OF(sail_int, mach_int)(&zghz3232, zincT);
+        RECREATE(lbits)(&zghz3233);
+        add_bits_int(&zghz3233, zghz3231, zghz3232);
+        zT_ie = CONVERT_OF(fbits, lbits)(zghz3233, true);
+      }
+      z3zE117 = UNIT;
+    } else {  z3zE117 = UNIT;  }
+    uint64_t z2zE143;
+    {
+      RECREATE(sail_int)(&zghz3229);
+      CONVERT_OF(sail_int, mach_int)(&zghz3229, zcap_xe_width);
+      RECREATE(lbits)(&zghz3230);
+      sailgen_zzeros_implicit(&zghz3230, zghz3229);
+      z2zE143 = CONVERT_OF(fbits, lbits)(zghz3230, true);
+    }
+    zBbits = (zB_ie << 3) | z2zE143;
+    unit z3zE116;
+    z3zE116 = UNIT;
+    uint64_t z2zE144;
+    {
+      RECREATE(sail_int)(&zghz3227);
+      CONVERT_OF(sail_int, mach_int)(&zghz3227, zcap_xe_width);
+      RECREATE(lbits)(&zghz3228);
+      sailgen_zzeros_implicit(&zghz3228, zghz3227);
+      z2zE144 = CONVERT_OF(fbits, lbits)(zghz3228, true);
+    }
+    zTbits = (zT_ie << 3) | z2zE144;
+    z3zE110 = UNIT;
+  } else {  z3zE110 = UNIT;  }
+  struct zCapability zghz3220;
+  {
+    int64_t z2zE156;
+    if (zincE) {
+      bool z2zE155;
+      {
+        int64_t z2zE154;
+        z2zE154 = (ze + INT64_C(1));
+        z2zE155 = (z2zE154 <= zcap_max_E);
+      }
+      if (z2zE155) {  z2zE156 = (ze + INT64_C(1));  } else {  z2zE156 = zcap_min_E;  }
+    } else {  z2zE156 = ze;  }
+    struct zCapability zghz3221;
+    zghz3221 = zcap;
+    zghz3221.zB = zBbits;
+    zghz3221.zE = z2zE156;
+    zghz3221.zT = zTbits;
+    zghz3221.zaddress = zbase;
+    zghz3221.zinternal_exponent = zie;
+    zghz3220 = zghz3221;
+  }
+  bool zexact;
+  {
+    bool z2zE153;
+    {
+      bool z3zE125;
+      if (zlostSignificantBase) {  z3zE125 = true;  } else {  z3zE125 = zlostSignificantTop;  }
+      z2zE153 = z3zE125;
+    }
+    zexact = sailgen_not(z2zE153);
+  }
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z3zE126;
+  z3zE126.ztup0 = zexact;
+  z3zE126.ztup1 = zghz3220;
+  z8zE63 = z3zE126;
+end_function_185: ;
+  return z8zE63;
+end_block_exception_186: ;
+  struct zCapability z8zE106 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z8zE105 = { .ztup0 = false, .ztup1 = z8zE106 };
+  return z8zE105;
+}
+
+
+
+void finish_sailgen_setCapBounds(void)
+{
+  KILL(lbits)(&zghz3278);
+  KILL(lbits)(&zghz3277);
+  KILL(lbits)(&zghz3276);
+  KILL(sail_int)(&zghz3275);
+  KILL(sail_int)(&zghz3274);
+  KILL(sail_int)(&zghz3273);
+  KILL(lbits)(&zghz3272);
+  KILL(sail_int)(&zghz3271);
+  KILL(sail_int)(&zghz3270);
+  KILL(sail_int)(&zghz3269);
+  KILL(sail_int)(&zghz3268);
+  KILL(sail_int)(&zghz3267);
+  KILL(sail_int)(&zghz3266);
+  KILL(lbits)(&zghz3265);
+  KILL(sail_int)(&zghz3264);
+  KILL(lbits)(&zghz3263);
+  KILL(lbits)(&zghz3262);
+  KILL(sail_int)(&zghz3261);
+  KILL(lbits)(&zghz3260);
+  KILL(sail_int)(&zghz3259);
+  KILL(lbits)(&zghz3258);
+  KILL(lbits)(&zghz3257);
+  KILL(sail_int)(&zghz3256);
+  KILL(lbits)(&zghz3255);
+  KILL(sail_int)(&zghz3254);
+  KILL(lbits)(&zghz3253);
+  KILL(sail_int)(&zghz3252);
+  KILL(lbits)(&zghz3251);
+  KILL(lbits)(&zghz3250);
+  KILL(sail_int)(&zghz3249);
+  KILL(lbits)(&zghz3248);
+  KILL(sail_int)(&zghz3247);
+  KILL(lbits)(&zghz3246);
+  KILL(sail_int)(&zghz3245);
+  KILL(lbits)(&zghz3244);
+  KILL(lbits)(&zghz3243);
+  KILL(sail_int)(&zghz3242);
+  KILL(lbits)(&zghz3241);
+  KILL(lbits)(&zghz3240);
+  KILL(sail_int)(&zghz3239);
+  KILL(lbits)(&zghz3238);
+  KILL(sail_int)(&zghz3237);
+  KILL(lbits)(&zghz3236);
+  KILL(sail_int)(&zghz3235);
+  KILL(lbits)(&zghz3234);
+  KILL(lbits)(&zghz3233);
+  KILL(sail_int)(&zghz3232);
+  KILL(lbits)(&zghz3231);
+  KILL(lbits)(&zghz3230);
+  KILL(sail_int)(&zghz3229);
+  KILL(lbits)(&zghz3228);
+  KILL(sail_int)(&zghz3227);
+  KILL(lbits)(&zghz3226);
+  KILL(lbits)(&zghz3225);
+  KILL(lbits)(&zghz3224);
+  KILL(lbits)(&zghz3223);
+  KILL(lbits)(&zghz3222);
+  KILL(lbits)(&zghz3219);
+  KILL(lbits)(&zghz3218);
+}
+
+bool sailgen_capIsSealed(struct zCapability zcap)
+{
+  bool z8zE64;
+  z8zE64 = zcap.zsealed;
+end_function_183: ;
+  return z8zE64;
+end_block_exception_184: ;
+
+  return false;
+}
+
+bool sailgen_permsMalformed(struct zCapability zcap)
+{
+  bool z8zE65;
+  bool z2zE125;
+  {
+    uint64_t z2zE124;
+    z2zE124 = zcap.zap_m;
+    z2zE125 = sailgen_ap_m_encdec_forwards_matches(z2zE124);
+  }
+  z8zE65 = sailgen_not(z2zE125);
+end_function_181: ;
+  return z8zE65;
+end_block_exception_182: ;
+
+  return false;
+}
+
+void sailgen_getCapPermsAndMode(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *z8zE66, struct zCapability zcap)
+{
+  bool z2zE121;
+  z2zE121 = sailgen_permsMalformed(zcap);
+  if (z2zE121) {  sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK((*(&z8zE66)), UNIT);  } else {
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z2zE123;
+    {
+      uint64_t z2zE122;
+      z2zE122 = zcap.zap_m;
+      z2zE123 = sailgen_ap_m_encdec_forwards(z2zE122);
+    }
+    sailgen_SomezIz8RArchPermszCEExecutionModez5z9zK((*(&z8zE66)), z2zE123);
+  }
+end_function_179: ;
+  goto end_function_400;
+end_block_exception_180: ;
+  goto end_function_400;
+end_function_400: ;
+}
+
+struct zCapability zghz3279;
+struct zArchPerms zghz3280;
+struct zCapability zghz3281;
+
+void startup_sailgen_setCapPermsAndMode(void)
+{
+
+
+
+}
+
+struct zCapability sailgen_setCapPermsAndMode(struct zCapability zcap, struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE106)
+{
+  struct zCapability zghz3279;
+  struct zArchPerms zghz3280;
+  zghz3280 = z3zE106.ztup0;
+  enum zExecutionMode zmode;
+  zmode = z3zE106.ztup1;
+  goto fundef_body_176;
+fundef_fail_85: ;
+  sail_match_failure("setCapPermsAndMode");
+fundef_body_176: ;
+  uint64_t z2zE120;
+  {
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z2zE119;
+    z2zE119 = sailgen_legalizzePermsAndMode(zghz3280, zmode);
+    z2zE120 = sailgen_ap_m_encdec_backwards(z2zE119);
+  }
+  struct zCapability zghz3281;
+  zghz3281 = zcap;
+  zghz3281.zap_m = z2zE120;
+  zghz3279 = zghz3281;
+end_function_177: ;
+  return zghz3279;
+end_block_exception_178: ;
+  struct zCapability z8zE107 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  return z8zE107;
+}
+
+
+
+void finish_sailgen_setCapPermsAndMode(void)
+{
+}
+
+struct zArchPerms zghz3282;
+
+void startup_sailgen_getArchPerms(void)
+{
+}
+
+void sailgen_getArchPerms(struct zoptionzIRArchPermszK *z8zE68, struct zCapability zcap)
+{
+  struct zoptionzIz8RArchPermszCEExecutionModez5z9zK z2zE118;
+  CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&z2zE118);
+  sailgen_getCapPermsAndMode(&z2zE118, zcap);
+  struct zoptionzIRArchPermszK z3zE103;
+  CREATE(zoptionzIRArchPermszK)(&z3zE103);
+  {
+    if (z2zE118.kind != Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK) goto case_173;
+    sailgen_NonezIRArchPermszK(&z3zE103, UNIT);
+    goto finish_match_171;
+  }
+case_173: ;
+  {
+    /* complete */
+    struct zArchPerms zghz3282;
+    zghz3282 = z2zE118.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK.ztup0;
+    sailgen_SomezIRArchPermszK(&z3zE103, zghz3282);
+    goto finish_match_171;
+  }
+case_172: ;
+finish_match_171: ;
+  COPY(zoptionzIRArchPermszK)((*(&z8zE68)), z3zE103);
+  KILL(zoptionzIRArchPermszK)(&z3zE103);
+  KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&z2zE118);
+end_function_174: ;
+  goto end_function_399;
+end_block_exception_175: ;
+  goto end_function_399;
+end_function_399: ;
+}
+
+
+
+void finish_sailgen_getArchPerms(void)
+{
+}
+
+struct zArchPerms zghz3283;
+struct zArchPerms zghz3284;
+struct zArchPerms zghz3285;
+
+void startup_sailgen_getArchPermsLegalizzed(void)
+{
+
+
+
+}
+
+struct zArchPerms sailgen_getArchPermsLegalizzed(struct zCapability zcap)
+{
+  struct zArchPerms zghz3283;
+  struct zoptionzIRArchPermszK z2zE117;
+  CREATE(zoptionzIRArchPermszK)(&z2zE117);
+  sailgen_getArchPerms(&z2zE117, zcap);
+  struct zArchPerms zghz3284;
+  {
+    if (z2zE117.kind != Kind_zNonezIRArchPermszK) goto case_168;
+    zghz3284 = znull_perms;
+    goto finish_match_166;
+  }
+case_168: ;
+  {
+    /* complete */
+    struct zArchPerms zghz3285;
+    zghz3285 = z2zE117.variants.zSomezIRArchPermszK;
+    zghz3284 = zghz3285;
+    goto finish_match_166;
+  }
+case_167: ;
+finish_match_166: ;
+  zghz3283 = zghz3284;
+  KILL(zoptionzIRArchPermszK)(&z2zE117);
+end_function_169: ;
+  return zghz3283;
+end_block_exception_170: ;
+  struct zArchPerms z8zE108 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
+  return z8zE108;
+}
+
+
+
+void finish_sailgen_getArchPermsLegalizzed(void)
+{
+}
+
+enum zExecutionMode sailgen_getCapMode(struct zCapability zcap)
+{
+  enum zExecutionMode z8zE70;
+  struct zoptionzIz8RArchPermszCEExecutionModez5z9zK z2zE116;
+  CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&z2zE116);
+  sailgen_getCapPermsAndMode(&z2zE116, zcap);
+  enum zExecutionMode z3zE97;
+  {
+    if (z2zE116.kind != Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK) goto case_163;
+    z3zE97 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    goto finish_match_161;
+  }
+case_163: ;
+  {
+    /* complete */
+    enum zExecutionMode zmode;
+    zmode = z2zE116.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK.ztup1;
+    z3zE97 = zmode;
+    goto finish_match_161;
+  }
+case_162: ;
+finish_match_161: ;
+  z8zE70 = z3zE97;
+  KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&z2zE116);
+end_function_164: ;
+  return z8zE70;
+end_block_exception_165: ;
+
+  return ((enum zExecutionMode)0);
+}
+
+sail_int zghz3286;
+sail_int zghz3287;
+sail_int zghz3288;
+
+void startup_sailgen_getCapLength(void)
+{
+  CREATE(sail_int)(&zghz3286);
+  CREATE(sail_int)(&zghz3287);
+  CREATE(sail_int)(&zghz3288);
+}
+
+void sailgen_getCapLength(sail_int *z8zE71, struct zCapability zc)
+{
+  struct zoptionzIz8izCiz9zK z2zE114;
+  CREATE(zoptionzIz8izCiz9zK)(&z2zE114);
+  sailgen_getCapBounds(&z2zE114, zc);
+  RECREATE(sail_int)(&zghz3286);
+  {
+    if (z2zE114.kind != Kind_zNonezIz8izCiz9zK) goto case_158;
+    CONVERT_OF(sail_int, mach_int)(&zghz3286, INT64_C(0));
+    goto finish_match_156;
+  }
+case_158: ;
+  {
+    /* complete */
+    RECREATE(sail_int)(&zghz3287);
+    COPY(sail_int)(&zghz3287, z2zE114.variants.zSomezIz8izCiz9zK.ztup0);
+    RECREATE(sail_int)(&zghz3288);
+    COPY(sail_int)(&zghz3288, z2zE114.variants.zSomezIz8izCiz9zK.ztup1);
+    bool z2zE115;
+    z2zE115 = gteq(zghz3288, zghz3287);
+    unit z3zE94;
+    z3zE94 = sail_assert(z2zE115, "src/cheri_cap_common.sail:448.42-448.43");
+    sub_int(&zghz3286, zghz3288, zghz3287);
+    goto finish_match_156;
+  }
+case_157: ;
+finish_match_156: ;
+  COPY(sail_int)((*(&z8zE71)), zghz3286);
+  KILL(zoptionzIz8izCiz9zK)(&z2zE114);
+end_function_159: ;
+  goto end_function_398;
+end_block_exception_160: ;
+  goto end_function_398;
+end_function_398: ;
+}
+
+
+
+void finish_sailgen_getCapLength(void)
+{
+  KILL(sail_int)(&zghz3288);
+  KILL(sail_int)(&zghz3287);
+  KILL(sail_int)(&zghz3286);
+}
+
+sail_int zghz3289;
+sail_int zghz3290;
+sail_int zghz3291;
+sail_int zghz3292;
+lbits zghz3293;
+
+void startup_sailgen_inCapBoundsNoWrap(void)
+{
+  CREATE(sail_int)(&zghz3289);
+  CREATE(sail_int)(&zghz3290);
+  CREATE(sail_int)(&zghz3291);
+  CREATE(sail_int)(&zghz3292);
+  CREATE(lbits)(&zghz3293);
+}
+
+bool sailgen_inCapBoundsNoWrap(struct zCapability zcap, uint64_t zaddr, sail_int zsizze)
+{
+  bool z8zE72;
+  RECREATE(sail_int)(&zghz3289);
+  {
+    RECREATE(lbits)(&zghz3293);
+    CONVERT_OF(lbits, fbits)(&zghz3293, zaddr, UINT64_C(64) , true);
+    sail_unsigned(&zghz3289, zghz3293);
+  }
+  struct zoptionzIz8izCiz9zK z2zE111;
+  CREATE(zoptionzIz8izCiz9zK)(&z2zE111);
+  sailgen_getCapBounds(&z2zE111, zcap);
+  bool z3zE89;
+  {
+    if (z2zE111.kind != Kind_zNonezIz8izCiz9zK) goto case_153;
+    z3zE89 = false;
+    goto finish_match_151;
+  }
+case_153: ;
+  {
+    /* complete */
+    RECREATE(sail_int)(&zghz3290);
+    COPY(sail_int)(&zghz3290, z2zE111.variants.zSomezIz8izCiz9zK.ztup0);
+    RECREATE(sail_int)(&zghz3291);
+    COPY(sail_int)(&zghz3291, z2zE111.variants.zSomezIz8izCiz9zK.ztup1);
+    bool z2zE113;
+    z2zE113 = gteq(zghz3289, zghz3290);
+    bool z3zE90;
+    if (z2zE113) {
+      RECREATE(sail_int)(&zghz3292);
+      add_int(&zghz3292, zghz3289, zsizze);
+      z3zE90 = lteq(zghz3292, zghz3291);
+    } else {  z3zE90 = false;  }
+    z3zE89 = z3zE90;
+    goto finish_match_151;
+  }
+case_152: ;
+finish_match_151: ;
+  z8zE72 = z3zE89;
+  KILL(zoptionzIz8izCiz9zK)(&z2zE111);
+end_function_154: ;
+  return z8zE72;
+end_block_exception_155: ;
+
+  return false;
+}
+
+
+
+void finish_sailgen_inCapBoundsNoWrap(void)
+{
+  KILL(lbits)(&zghz3293);
+  KILL(sail_int)(&zghz3292);
+  KILL(sail_int)(&zghz3291);
+  KILL(sail_int)(&zghz3290);
+  KILL(sail_int)(&zghz3289);
+}
+
+bool sailgen_capReservedValid(struct zCapability zcap)
+{
+  bool z8zE73;
+  bool z2zE110;
+  {
+    uint64_t z2zE108;
+    z2zE108 = zcap.zreserved_0;
+    z2zE110 = (z2zE108 == UINT64_C(0b000000000000000));
+  }
+  bool z3zE88;
+  if (z2zE110) {
+    uint64_t z2zE109;
+    z2zE109 = zcap.zreserved_1;
+    z3zE88 = (z2zE109 == UINT64_C(0b0000000));
+  } else {  z3zE88 = false;  }
+  z8zE73 = z3zE88;
+end_function_149: ;
+  return z8zE73;
+end_block_exception_150: ;
+
+  return false;
+}
+
+struct zCapability zghz3294;
+struct zCapability zghz3295;
+
+void startup_sailgen_clearTagIf(void)
+{
+
+
+}
+
+struct zCapability sailgen_clearTagIf(struct zCapability zcap, bool zcond)
+{
+  struct zCapability zghz3294;
+  bool z2zE107;
+  {
+    bool z2zE106;
+    z2zE106 = zcap.ztag;
+    bool z3zE86;
+    if (z2zE106) {  z3zE86 = sailgen_not(zcond);  } else {  z3zE86 = false;  }
+    z2zE107 = z3zE86;
+  }
+  struct zCapability zghz3295;
+  zghz3295 = zcap;
+  zghz3295.ztag = z2zE107;
+  zghz3294 = zghz3295;
+end_function_147: ;
+  return zghz3294;
+end_block_exception_148: ;
+  struct zCapability z8zE109 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  return z8zE109;
+}
+
+
+
+void finish_sailgen_clearTagIf(void)
+{
+}
+
+void create_letbind_26(void) {
+
+  bool z3zE29;
+  z3zE29 = false;
+  zsys_legalizze_malformed_permission_on_load = z3zE29;
+let_end_93: ;
+}
+void kill_letbind_26(void) {
+}
+
+sail_int zghz3296;
+sail_int zghz3297;
+sail_int zghz3298;
+sail_int zghz3299;
+
+void startup_sailgen_capBoundsEqual(void)
+{
+  CREATE(sail_int)(&zghz3296);
+  CREATE(sail_int)(&zghz3297);
+  CREATE(sail_int)(&zghz3298);
+  CREATE(sail_int)(&zghz3299);
+}
+
+bool sailgen_capBoundsEqual(struct zCapability zc1, struct zCapability zc2)
+{
+  bool z8zE75;
+  struct ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9 z2zE104;
+  CREATE(ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9)(&z2zE104);
+  {
+    struct zoptionzIz8izCiz9zK z2zE102;
+    CREATE(zoptionzIz8izCiz9zK)(&z2zE102);
+    sailgen_getCapBounds(&z2zE102, zc1);
+    struct zoptionzIz8izCiz9zK z2zE103;
+    CREATE(zoptionzIz8izCiz9zK)(&z2zE103);
+    sailgen_getCapBounds(&z2zE103, zc2);
+    COPY(zoptionzIz8izCiz9zK)(&((&z2zE104)->ztup0), z2zE102);
+    COPY(zoptionzIz8izCiz9zK)(&((&z2zE104)->ztup1), z2zE103);
+    KILL(zoptionzIz8izCiz9zK)(&z2zE103);
+    KILL(zoptionzIz8izCiz9zK)(&z2zE102);
+  }
+  bool z3zE81;
+  {
+    if (z2zE104.ztup0.kind != Kind_zNonezIz8izCiz9zK) goto case_144;
+    z3zE81 = false;
+    goto finish_match_141;
+  }
+case_144: ;
+  {
+    if (z2zE104.ztup1.kind != Kind_zNonezIz8izCiz9zK) goto case_143;
+    z3zE81 = false;
+    goto finish_match_141;
+  }
+case_143: ;
+  {
+    /* complete */
+    /* complete */
+    RECREATE(sail_int)(&zghz3296);
+    COPY(sail_int)(&zghz3296, z2zE104.ztup0.variants.zSomezIz8izCiz9zK.ztup0);
+    RECREATE(sail_int)(&zghz3297);
+    COPY(sail_int)(&zghz3297, z2zE104.ztup0.variants.zSomezIz8izCiz9zK.ztup1);
+    RECREATE(sail_int)(&zghz3298);
+    COPY(sail_int)(&zghz3298, z2zE104.ztup1.variants.zSomezIz8izCiz9zK.ztup0);
+    RECREATE(sail_int)(&zghz3299);
+    COPY(sail_int)(&zghz3299, z2zE104.ztup1.variants.zSomezIz8izCiz9zK.ztup1);
+    bool z2zE105;
+    z2zE105 = eq_int(zghz3296, zghz3298);
+    bool z3zE82;
+    if (z2zE105) {  z3zE82 = eq_int(zghz3297, zghz3299);  } else {  z3zE82 = false;  }
+    z3zE81 = z3zE82;
+    goto finish_match_141;
+  }
+case_142: ;
+finish_match_141: ;
+  z8zE75 = z3zE81;
+  KILL(ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9)(&z2zE104);
+end_function_145: ;
+  return z8zE75;
+end_block_exception_146: ;
+
+  return false;
+}
+
+
+
+void finish_sailgen_capBoundsEqual(void)
+{
+  KILL(sail_int)(&zghz3299);
+  KILL(sail_int)(&zghz3298);
+  KILL(sail_int)(&zghz3297);
+  KILL(sail_int)(&zghz3296);
+}
+
+struct zCapability zghz3300;
+struct zCapability zghz3301;
+
+void startup_sailgen_setCapAddr(void)
+{
+
+
+}
+
+struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_setCapAddr(struct zCapability zc, uint64_t zaddr)
+{
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z8zE76;
+  struct zCapability zghz3300;
+  {
+    struct zCapability zghz3301;
+    zghz3301 = zc;
+    zghz3301.zaddress = zaddr;
+    zghz3300 = zghz3301;
+  }
+  bool zrepresentable;
+  zrepresentable = sailgen_capBoundsEqual(zc, zghz3300);
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z3zE79;
+  z3zE79.ztup0 = zrepresentable;
+  z3zE79.ztup1 = zghz3300;
+  z8zE76 = z3zE79;
+end_function_139: ;
+  return z8zE76;
+end_block_exception_140: ;
+  struct zCapability z8zE111 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z8zE110 = { .ztup0 = false, .ztup1 = z8zE111 };
+  return z8zE110;
+}
+
+
+
+void finish_sailgen_setCapAddr(void)
+{
+}
+
+lbits zghz3302;
+lbits zghz3303;
+lbits zghz3304;
+lbits zghz3305;
+struct zEncMetadata zghz3306;
+struct zArchPerms zghz3307;
+lbits zghz3308;
+sail_int zghz3309;
+sail_int zghz3310;
+lbits zghz3311;
+lbits zghz3312;
+sail_int zghz3313;
+lbits zghz3314;
+
+void startup_sailgen_capToString(void)
+{
+  CREATE(lbits)(&zghz3302);
+  CREATE(lbits)(&zghz3303);
+  CREATE(lbits)(&zghz3304);
+  CREATE(lbits)(&zghz3305);
+
+
+  CREATE(lbits)(&zghz3308);
+  CREATE(sail_int)(&zghz3309);
+  CREATE(sail_int)(&zghz3310);
+  CREATE(lbits)(&zghz3311);
+  CREATE(lbits)(&zghz3312);
+  CREATE(sail_int)(&zghz3313);
+  CREATE(lbits)(&zghz3314);
+}
+
+void sailgen_capToString(sail_string *z8zE77, struct zCapability zcap)
+{
+  struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 z2zE35;
+  CREATE(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&z2zE35);
+  {
+    struct zoptionzIz8bzCbz9zK z2zE30;
+    CREATE(zoptionzIz8bzCbz9zK)(&z2zE30);
+    sailgen_getCapBoundsBits(&z2zE30, zcap);
+    {
+      if (z2zE30.kind != Kind_zNonezIz8bzCbz9zK) goto case_124;
+      COPY(sail_string)(&((&z2zE35)->ztup0), "0 (malformed)");
+      COPY(sail_string)(&((&z2zE35)->ztup1), "0 (malformed)");
+      z2zE35.ztup2 = true;
+      goto finish_match_122;
+    }
+  case_124: ;
+    {
+      /* complete */
+      uint64_t zbase;
+      zbase = CONVERT_OF(fbits, lbits)(z2zE30.variants.zSomezIz8bzCbz9zK.ztup0, true);
+      RECREATE(lbits)(&zghz3311);
+      COPY(lbits)(&zghz3311, z2zE30.variants.zSomezIz8bzCbz9zK.ztup1);
+      sail_string z2zE33;
+      CREATE(sail_string)(&z2zE33);
+      {
+        RECREATE(lbits)(&zghz3314);
+        CONVERT_OF(lbits, fbits)(&zghz3314, zbase, UINT64_C(64) , true);
+        string_of_lbits(&z2zE33, zghz3314);
+      }
+      sail_string z2zE34;
+      CREATE(sail_string)(&z2zE34);
+      {
+        RECREATE(lbits)(&zghz3312);
+        {
+          int64_t z2zE31;
+          z2zE31 = (zcap_len_width + INT64_C(3));
+          {
+            RECREATE(sail_int)(&zghz3313);
+            CONVERT_OF(sail_int, mach_int)(&zghz3313, z2zE31);
+            sailgen_zzero_extend(&zghz3312, zghz3313, zghz3311);
+          }
+        }
+        string_of_lbits(&z2zE34, zghz3312);
+      }
+      COPY(sail_string)(&((&z2zE35)->ztup0), z2zE33);
+      COPY(sail_string)(&((&z2zE35)->ztup1), z2zE34);
+      z2zE35.ztup2 = false;
+      KILL(sail_string)(&z2zE34);
+      KILL(sail_string)(&z2zE33);
+      goto finish_match_122;
+    }
+  case_123: ;
+  finish_match_122: ;
+    KILL(zoptionzIz8bzCbz9zK)(&z2zE30);
+  }
+  sail_string z3zE60;
+  CREATE(sail_string)(&z3zE60);
+  {
+    sail_string zbase_str;
+    CREATE(sail_string)(&zbase_str);
+    COPY(sail_string)(&zbase_str, z2zE35.ztup0);
+    sail_string ztop_str;
+    CREATE(sail_string)(&ztop_str);
+    COPY(sail_string)(&ztop_str, z2zE35.ztup1);
+    bool zbounds_malformed;
+    zbounds_malformed = z2zE35.ztup2;
+    sail_string zlen_str;
+    CREATE(sail_string)(&zlen_str);
+    {
+      RECREATE(lbits)(&zghz3308);
+      {
+        int64_t z2zE99;
+        z2zE99 = (zcap_len_width + INT64_C(3));
+        RECREATE(sail_int)(&zghz3309);
+        sailgen_getCapLength(&zghz3309, zcap);
+        {
+          RECREATE(sail_int)(&zghz3310);
+          CONVERT_OF(sail_int, mach_int)(&zghz3310, z2zE99);
+          sailgen_to_bits(&zghz3308, zghz3310, zghz3309);
+        }
+      }
+      string_of_lbits(&zlen_str, zghz3308);
+    }
+    struct ztuple_z8z5stringzCz0z5boolz9 z2zE60;
+    CREATE(ztuple_z8z5stringzCz0z5boolz9)(&z2zE60);
+    {
+      struct zoptionzIRArchPermszK z2zE36;
+      CREATE(zoptionzIRArchPermszK)(&z2zE36);
+      sailgen_getArchPerms(&z2zE36, zcap);
+      {
+        if (z2zE36.kind != Kind_zNonezIRArchPermszK) goto case_129;
+        COPY(sail_string)(&((&z2zE60)->ztup0), "(malformed)");
+        z2zE60.ztup1 = true;
+        goto finish_match_127;
+      }
+    case_129: ;
+      {
+        /* complete */
+        struct zArchPerms zghz3307;
+        zghz3307 = z2zE36.variants.zSomezIRArchPermszK;
+        sail_string z2zE59;
+        CREATE(sail_string)(&z2zE59);
+        {
+          sail_string z2zE57;
+          CREATE(sail_string)(&z2zE57);
+          {
+            bool z2zE37;
+            z2zE37 = zghz3307.zR;
+            if (z2zE37) {  COPY(sail_string)(&z2zE57, "R");  } else {  COPY(sail_string)(&z2zE57, "");  }
+          }
+          sail_string z2zE58;
+          CREATE(sail_string)(&z2zE58);
+          {
+            sail_string z2zE55;
+            CREATE(sail_string)(&z2zE55);
+            {
+              bool z2zE38;
+              z2zE38 = zghz3307.zW;
+              if (z2zE38) {  COPY(sail_string)(&z2zE55, "W");  } else {  COPY(sail_string)(&z2zE55, "");  }
+            }
+            sail_string z2zE56;
+            CREATE(sail_string)(&z2zE56);
+            {
+              sail_string z2zE53;
+              CREATE(sail_string)(&z2zE53);
+              {
+                bool z2zE39;
+                z2zE39 = zghz3307.zC;
+                if (z2zE39) {  COPY(sail_string)(&z2zE53, "C");  } else {  COPY(sail_string)(&z2zE53, "");  }
+              }
+              sail_string z2zE54;
+              CREATE(sail_string)(&z2zE54);
+              {
+                sail_string z2zE51;
+                CREATE(sail_string)(&z2zE51);
+                {
+                  bool z2zE40;
+                  z2zE40 = zghz3307.zX;
+                  if (z2zE40) {  COPY(sail_string)(&z2zE51, "X");  } else {  COPY(sail_string)(&z2zE51, "");  }
+                }
+                sail_string z2zE52;
+                CREATE(sail_string)(&z2zE52);
+                {
+                  sail_string z2zE49;
+                  CREATE(sail_string)(&z2zE49);
+                  {
+                    bool z2zE41;
+                    z2zE41 = zghz3307.zLM;
+                    if (z2zE41) {  COPY(sail_string)(&z2zE49, "Lm");  } else {  COPY(sail_string)(&z2zE49, "");  }
+                  }
+                  sail_string z2zE50;
+                  CREATE(sail_string)(&z2zE50);
+                  {
+                    sail_string z2zE47;
+                    CREATE(sail_string)(&z2zE47);
+                    {
+                      bool z2zE42;
+                      z2zE42 = zghz3307.zASR;
+                      if (z2zE42) {  COPY(sail_string)(&z2zE47, "Asr");  } else {  COPY(sail_string)(&z2zE47, "");  }
+                    }
+                    sail_string z2zE48;
+                    CREATE(sail_string)(&z2zE48);
+                    {
+                      sail_string z2zE45;
+                      CREATE(sail_string)(&z2zE45);
+                      {
+                        bool z2zE43;
+                        z2zE43 = zghz3307.zSL;
+                        if (z2zE43) {  COPY(sail_string)(&z2zE45, "Sl");  } else {  COPY(sail_string)(&z2zE45, "");  }
+                      }
+                      sail_string z2zE46;
+                      CREATE(sail_string)(&z2zE46);
+                      {
+                        bool z2zE44;
+                        z2zE44 = zghz3307.zEL;
+                        if (z2zE44) {  COPY(sail_string)(&z2zE46, "El");  } else {  COPY(sail_string)(&z2zE46, "");  }
+                      }
+                      concat_str(&z2zE48, z2zE45, z2zE46);
+                      KILL(sail_string)(&z2zE46);
+                      KILL(sail_string)(&z2zE45);
+                    }
+                    concat_str(&z2zE50, z2zE47, z2zE48);
+                    KILL(sail_string)(&z2zE48);
+                    KILL(sail_string)(&z2zE47);
+                  }
+                  concat_str(&z2zE52, z2zE49, z2zE50);
+                  KILL(sail_string)(&z2zE50);
+                  KILL(sail_string)(&z2zE49);
+                }
+                concat_str(&z2zE54, z2zE51, z2zE52);
+                KILL(sail_string)(&z2zE52);
+                KILL(sail_string)(&z2zE51);
+              }
+              concat_str(&z2zE56, z2zE53, z2zE54);
+              KILL(sail_string)(&z2zE54);
+              KILL(sail_string)(&z2zE53);
+            }
+            concat_str(&z2zE58, z2zE55, z2zE56);
+            KILL(sail_string)(&z2zE56);
+            KILL(sail_string)(&z2zE55);
+          }
+          concat_str(&z2zE59, z2zE57, z2zE58);
+          KILL(sail_string)(&z2zE58);
+          KILL(sail_string)(&z2zE57);
+        }
+        COPY(sail_string)(&((&z2zE60)->ztup0), z2zE59);
+        z2zE60.ztup1 = false;
+        KILL(sail_string)(&z2zE59);
+        goto finish_match_127;
+      }
+    case_128: ;
+    finish_match_127: ;
+      KILL(zoptionzIRArchPermszK)(&z2zE36);
+    }
+    sail_string z3zE66;
+    CREATE(sail_string)(&z3zE66);
+    {
+      sail_string zarch_perms_str;
+      CREATE(sail_string)(&zarch_perms_str);
+      COPY(sail_string)(&zarch_perms_str, z2zE60.ztup0);
+      bool zperms_malformed;
+      zperms_malformed = z2zE60.ztup1;
+      struct ztuple_z8z5stringzCz0z5boolz9 z2zE63;
+      CREATE(ztuple_z8z5stringzCz0z5boolz9)(&z2zE63);
+      {
+        bool z2zE62;
+        {
+          bool z2zE61;
+          z2zE61 = sailgen_capReservedValid(zcap);
+          z2zE62 = sailgen_not(z2zE61);
+        }
+        if (z2zE62) {
+          struct ztuple_z8z5stringzCz0z5boolz9 z3zE68;
+          CREATE(ztuple_z8z5stringzCz0z5boolz9)(&z3zE68);
+          COPY(sail_string)(&((&z3zE68)->ztup0), " (has non-zero reserved bits)");
+          z3zE68.ztup1 = true;
+          COPY(ztuple_z8z5stringzCz0z5boolz9)(&z2zE63, z3zE68);
+          KILL(ztuple_z8z5stringzCz0z5boolz9)(&z3zE68);
+        } else {
+          struct ztuple_z8z5stringzCz0z5boolz9 z3zE67;
+          CREATE(ztuple_z8z5stringzCz0z5boolz9)(&z3zE67);
+          COPY(sail_string)(&((&z3zE67)->ztup0), "");
+          z3zE67.ztup1 = false;
+          COPY(ztuple_z8z5stringzCz0z5boolz9)(&z2zE63, z3zE67);
+          KILL(ztuple_z8z5stringzCz0z5boolz9)(&z3zE67);
+        }
+      }
+      sail_string z3zE69;
+      CREATE(sail_string)(&z3zE69);
+      {
+        sail_string zres_str;
+        CREATE(sail_string)(&zres_str);
+        COPY(sail_string)(&zres_str, z2zE63.ztup0);
+        bool zreserved_malformed;
+        zreserved_malformed = z2zE63.ztup1;
+        sail_string zraw_str;
+        CREATE(sail_string)(&zraw_str);
+        {
+          bool z2zE95;
+          {
+            bool z3zE71;
+            if (zbounds_malformed) {  z3zE71 = true;  } else {
+              bool z3zE70;
+              if (zperms_malformed) {  z3zE70 = true;  } else {  z3zE70 = zreserved_malformed;  }
+              z3zE71 = z3zE70;
+            }
+            z2zE95 = z3zE71;
+          }
+          if (z2zE95) {
+            sail_string z2zE98;
+            CREATE(sail_string)(&z2zE98);
+            {
+              uint64_t z2zE97;
+              {
+                struct zEncMetadata zghz3306;
+                zghz3306 = sailgen_capToMetadataBits(zcap);
+                z2zE97 = zghz3306.zbits;
+              }
+              {
+                RECREATE(lbits)(&zghz3305);
+                CONVERT_OF(lbits, fbits)(&zghz3305, z2zE97, UINT64_C(64) , true);
+                string_of_lbits(&z2zE98, zghz3305);
+              }
+            }
+            concat_str(&zraw_str, " raw:", z2zE98);
+            KILL(sail_string)(&z2zE98);
+          } else {  COPY(sail_string)(&zraw_str, "");  }
+        }
+        sail_string zcheri_mode;
+        CREATE(sail_string)(&zcheri_mode);
+        {
+          enum zExecutionMode z2zE94;
+          z2zE94 = sailgen_getCapMode(zcap);
+          {
+            if ((zCapPtrMode != z2zE94)) goto case_136;
+            COPY(sail_string)(&zcheri_mode, "CapPtrMode");
+            goto finish_match_134;
+          }
+        case_136: ;
+          {
+            /* complete */
+            COPY(sail_string)(&zcheri_mode, "Integer");
+            goto finish_match_134;
+          }
+        case_135: ;
+        finish_match_134: ;
+        }
+        sail_string z2zE93;
+        CREATE(sail_string)(&z2zE93);
+        {
+          sail_string z2zE91;
+          CREATE(sail_string)(&z2zE91);
+          {
+            bool z2zE64;
+            z2zE64 = zcap.ztag;
+            if (z2zE64) {  COPY(sail_string)(&z2zE91, "1");  } else {  COPY(sail_string)(&z2zE91, "0");  }
+          }
+          sail_string z2zE92;
+          CREATE(sail_string)(&z2zE92);
+          {
+            sail_string z2zE90;
+            CREATE(sail_string)(&z2zE90);
+            {
+              sail_string z2zE88;
+              CREATE(sail_string)(&z2zE88);
+              {
+                uint64_t z2zE65;
+                z2zE65 = zcap.zaddress;
+                {
+                  RECREATE(lbits)(&zghz3304);
+                  CONVERT_OF(lbits, fbits)(&zghz3304, z2zE65, UINT64_C(64) , true);
+                  string_of_lbits(&z2zE88, zghz3304);
+                }
+              }
+              sail_string z2zE89;
+              CREATE(sail_string)(&z2zE89);
+              {
+                sail_string z2zE87;
+                CREATE(sail_string)(&z2zE87);
+                {
+                  sail_string z2zE86;
+                  CREATE(sail_string)(&z2zE86);
+                  {
+                    sail_string z2zE85;
+                    CREATE(sail_string)(&z2zE85);
+                    {
+                      sail_string z2zE84;
+                      CREATE(sail_string)(&z2zE84);
+                      {
+                        sail_string z2zE83;
+                        CREATE(sail_string)(&z2zE83);
+                        {
+                          sail_string z2zE82;
+                          CREATE(sail_string)(&z2zE82);
+                          {
+                            sail_string z2zE81;
+                            CREATE(sail_string)(&z2zE81);
+                            {
+                              sail_string z2zE79;
+                              CREATE(sail_string)(&z2zE79);
+                              {
+                                bool z2zE66;
+                                z2zE66 = zcap.zsealed;
+                                if (z2zE66) {  COPY(sail_string)(&z2zE79, "1");  } else {
+                                  COPY(sail_string)(&z2zE79, "0");
+                                }
+                              }
+                              sail_string z2zE80;
+                              CREATE(sail_string)(&z2zE80);
+                              {
+                                sail_string z2zE78;
+                                CREATE(sail_string)(&z2zE78);
+                                {
+                                  sail_string z2zE77;
+                                  CREATE(sail_string)(&z2zE77);
+                                  {
+                                    sail_string z2zE76;
+                                    CREATE(sail_string)(&z2zE76);
+                                    {
+                                      sail_string z2zE74;
+                                      CREATE(sail_string)(&z2zE74);
+                                      {
+                                        uint64_t z2zE67;
+                                        z2zE67 = zcap.zsd_perms;
+                                        {
+                                          RECREATE(lbits)(&zghz3303);
+                                          CONVERT_OF(lbits, fbits)(&zghz3303, z2zE67, UINT64_C(4) , true);
+                                          string_of_lbits(&z2zE74, zghz3303);
+                                        }
+                                      }
+                                      sail_string z2zE75;
+                                      CREATE(sail_string)(&z2zE75);
+                                      {
+                                        sail_string z2zE73;
+                                        CREATE(sail_string)(&z2zE73);
+                                        {
+                                          sail_string z2zE71;
+                                          CREATE(sail_string)(&z2zE71);
+                                          {
+                                            uint64_t z2zE68;
+                                            z2zE68 = zcap.zcl;
+                                            {
+                                              RECREATE(lbits)(&zghz3302);
+                                              CONVERT_OF(lbits, fbits)(&zghz3302, z2zE68, UINT64_C(1) , true);
+                                              string_of_lbits(&z2zE71, zghz3302);
+                                            }
+                                          }
+                                          sail_string z2zE72;
+                                          CREATE(sail_string)(&z2zE72);
+                                          {
+                                            sail_string z2zE70;
+                                            CREATE(sail_string)(&z2zE70);
+                                            {
+                                              sail_string z2zE69;
+                                              CREATE(sail_string)(&z2zE69);
+                                              concat_str(&z2zE69, zraw_str, zres_str);
+                                              concat_str(&z2zE70, zcheri_mode, z2zE69);
+                                              KILL(sail_string)(&z2zE69);
+                                            }
+                                            concat_str(&z2zE72, " mode:", z2zE70);
+                                            KILL(sail_string)(&z2zE70);
+                                          }
+                                          concat_str(&z2zE73, z2zE71, z2zE72);
+                                          KILL(sail_string)(&z2zE72);
+                                          KILL(sail_string)(&z2zE71);
+                                        }
+                                        concat_str(&z2zE75, " level:", z2zE73);
+                                        KILL(sail_string)(&z2zE73);
+                                      }
+                                      concat_str(&z2zE76, z2zE74, z2zE75);
+                                      KILL(sail_string)(&z2zE75);
+                                      KILL(sail_string)(&z2zE74);
+                                    }
+                                    concat_str(&z2zE77, " sdperms:", z2zE76);
+                                    KILL(sail_string)(&z2zE76);
+                                  }
+                                  concat_str(&z2zE78, zarch_perms_str, z2zE77);
+                                  KILL(sail_string)(&z2zE77);
+                                }
+                                concat_str(&z2zE80, " perms:", z2zE78);
+                                KILL(sail_string)(&z2zE78);
+                              }
+                              concat_str(&z2zE81, z2zE79, z2zE80);
+                              KILL(sail_string)(&z2zE80);
+                              KILL(sail_string)(&z2zE79);
+                            }
+                            concat_str(&z2zE82, " sealed:", z2zE81);
+                            KILL(sail_string)(&z2zE81);
+                          }
+                          concat_str(&z2zE83, zlen_str, z2zE82);
+                          KILL(sail_string)(&z2zE82);
+                        }
+                        concat_str(&z2zE84, " length:", z2zE83);
+                        KILL(sail_string)(&z2zE83);
+                      }
+                      concat_str(&z2zE85, ztop_str, z2zE84);
+                      KILL(sail_string)(&z2zE84);
+                    }
+                    concat_str(&z2zE86, " top:", z2zE85);
+                    KILL(sail_string)(&z2zE85);
+                  }
+                  concat_str(&z2zE87, zbase_str, z2zE86);
+                  KILL(sail_string)(&z2zE86);
+                }
+                concat_str(&z2zE89, " base:", z2zE87);
+                KILL(sail_string)(&z2zE87);
+              }
+              concat_str(&z2zE90, z2zE88, z2zE89);
+              KILL(sail_string)(&z2zE89);
+              KILL(sail_string)(&z2zE88);
+            }
+            concat_str(&z2zE92, " address:", z2zE90);
+            KILL(sail_string)(&z2zE90);
+          }
+          concat_str(&z2zE93, z2zE91, z2zE92);
+          KILL(sail_string)(&z2zE92);
+          KILL(sail_string)(&z2zE91);
+        }
+        concat_str(&z3zE69, "t:", z2zE93);
+        KILL(sail_string)(&z2zE93);
+        KILL(sail_string)(&zcheri_mode);
+        KILL(sail_string)(&zraw_str);
+        KILL(sail_string)(&zres_str);
+        goto finish_match_132;
+      }
+    case_133: ;
+      sail_match_failure("capToString");
+    finish_match_132: ;
+      COPY(sail_string)(&z3zE66, z3zE69);
+      KILL(sail_string)(&z3zE69);
+      KILL(ztuple_z8z5stringzCz0z5boolz9)(&z2zE63);
+      KILL(sail_string)(&zarch_perms_str);
+      goto finish_match_130;
+    }
+  case_131: ;
+    sail_match_failure("capToString");
+  finish_match_130: ;
+    COPY(sail_string)(&z3zE60, z3zE66);
+    KILL(sail_string)(&z3zE66);
+    KILL(ztuple_z8z5stringzCz0z5boolz9)(&z2zE60);
+    KILL(sail_string)(&zlen_str);
+    KILL(sail_string)(&ztop_str);
+    KILL(sail_string)(&zbase_str);
+    goto finish_match_125;
+  }
+case_126: ;
+  sail_match_failure("capToString");
+finish_match_125: ;
+  COPY(sail_string)((*(&z8zE77)), z3zE60);
+  KILL(sail_string)(&z3zE60);
+  KILL(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&z2zE35);
+end_function_137: ;
+  goto end_function_397;
+end_block_exception_138: ;
+  goto end_function_397;
+end_function_397: ;
+}
+
+
+
+void finish_sailgen_capToString(void)
+{
+  KILL(lbits)(&zghz3314);
+  KILL(sail_int)(&zghz3313);
+  KILL(lbits)(&zghz3312);
+  KILL(lbits)(&zghz3311);
+  KILL(sail_int)(&zghz3310);
+  KILL(sail_int)(&zghz3309);
+  KILL(lbits)(&zghz3308);
+  KILL(lbits)(&zghz3305);
+  KILL(lbits)(&zghz3304);
+  KILL(lbits)(&zghz3303);
+  KILL(lbits)(&zghz3302);
+}
+
+struct zCapability zghz3315;
+sail_int zghz3316;
+lbits zghz3317;
+lbits zghz3318;
+sail_int zghz3319;
+lbits zghz3320;
+lbits zghz3321;
+lbits zghz3322;
+lbits zghz3323;
+
+void startup_sailgen_getRepresentableAlignmentMask(void)
+{
+
+  CREATE(sail_int)(&zghz3316);
+  CREATE(lbits)(&zghz3317);
+  CREATE(lbits)(&zghz3318);
+  CREATE(sail_int)(&zghz3319);
+  CREATE(lbits)(&zghz3320);
+  CREATE(lbits)(&zghz3321);
+  CREATE(lbits)(&zghz3322);
+  CREATE(lbits)(&zghz3323);
+}
+
+uint64_t sailgen_getRepresentableAlignmentMask(uint64_t zlen)
+{
+  uint64_t z8zE78;
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z2zE24;
+  {
+    RECREATE(lbits)(&zghz3321);
+    {
+      RECREATE(lbits)(&zghz3322);
+      CONVERT_OF(lbits, fbits)(&zghz3322, UINT64_C(0b0), UINT64_C(1) , true);
+      RECREATE(lbits)(&zghz3323);
+      CONVERT_OF(lbits, fbits)(&zghz3323, zlen, UINT64_C(64) , true);
+      append(&zghz3321, zghz3322, zghz3323);
+    }
+    z2zE24 = sailgen_setCapBounds(zinfinite_cap, UINT64_C(0x0000000000000000), zghz3321);
+  }
+  uint64_t z3zE52;
+  {
+    bool z_exact;
+    z_exact = z2zE24.ztup0;
+    struct zCapability zghz3315;
+    zghz3315 = z2zE24.ztup1;
+    bool z2zE25;
+    z2zE25 = zghz3315.zinternal_exponent;
+    if (z2zE25) {
+      int64_t ze;
+      ze = zghz3315.zE;
+      bool z2zE26;
+      z2zE26 = (ze >= INT64_C(0));
+      unit z3zE54;
+      z3zE54 = sail_assert(z2zE26, "src/cheri_cap_common.sail:688.17-688.18");
+      uint64_t z2zE29;
+      {
+        sbits z2zE28;
+        {
+          int64_t z2zE27;
+          z2zE27 = (ze + zcap_xe_width);
+          {
+            RECREATE(sail_int)(&zghz3319);
+            CONVERT_OF(sail_int, mach_int)(&zghz3319, z2zE27);
+            RECREATE(lbits)(&zghz3320);
+            sailgen_ones(&zghz3320, zghz3319);
+            z2zE28 = CONVERT_OF(sbits, lbits)(zghz3320, true);
+          }
+        }
+        {
+          RECREATE(sail_int)(&zghz3316);
+          CONVERT_OF(sail_int, mach_int)(&zghz3316, INT64_C(64));
+          RECREATE(lbits)(&zghz3317);
+          CONVERT_OF(lbits, sbits)(&zghz3317, z2zE28, true);
+          RECREATE(lbits)(&zghz3318);
+          sailgen_zzero_extend(&zghz3318, zghz3316, zghz3317);
+          z2zE29 = CONVERT_OF(fbits, lbits)(zghz3318, true);
+        }
+      }
+      z3zE52 = (~(z2zE29) & UINT64_C(0xFFFFFFFFFFFFFFFF));
+    } else {  z3zE52 = UINT64_C(0xFFFFFFFFFFFFFFFF);  }
+    goto finish_match_118;
+  }
+case_119: ;
   sail_match_failure("getRepresentableAlignmentMask");
-finish_match_379: ;
-end_function_381: ;
-  return zcbz380;
-end_block_exception_382: ;
+finish_match_118: ;
+  z8zE78 = z3zE52;
+end_function_120: ;
+  return z8zE78;
+end_block_exception_121: ;
 
   return UINT64_C(0xdeadc0de);
 }
 
 
 
-static void finish_sailgen_getRepresentableAlignmentMask(void)
+void finish_sailgen_getRepresentableAlignmentMask(void)
 {
-  KILL(lbits)(&zghz3387);
-  KILL(lbits)(&zghz3386);
-  KILL(lbits)(&zghz3385);
-  KILL(lbits)(&zghz3384);
-  KILL(sail_int)(&zghz3383);
-  KILL(lbits)(&zghz3382);
-  KILL(lbits)(&zghz3381);
-  KILL(sail_int)(&zghz3380);
+  KILL(lbits)(&zghz3323);
+  KILL(lbits)(&zghz3322);
+  KILL(lbits)(&zghz3321);
+  KILL(lbits)(&zghz3320);
+  KILL(sail_int)(&zghz3319);
+  KILL(lbits)(&zghz3318);
+  KILL(lbits)(&zghz3317);
+  KILL(sail_int)(&zghz3316);
 }
 
-static uint64_t sailgen_getRepresentableLength(uint64_t);
-
-static uint64_t sailgen_getRepresentableLength(uint64_t zlen)
+uint64_t sailgen_getRepresentableLength(uint64_t zlen)
 {
-  __label__ end_function_384, end_block_exception_385;
-
-  uint64_t zcbz381;
+  uint64_t z8zE79;
   uint64_t zm;
   zm = sailgen_getRepresentableAlignmentMask(zlen);
-  uint64_t zgaz3414;
+  uint64_t z2zE22;
   {
-    uint64_t zgaz3413;
-    zgaz3413 = (~(zm) & UINT64_C(0xFFFFFFFFFFFFFFFF));
-    zgaz3414 = ((zlen + zgaz3413) & UINT64_C(0xFFFFFFFFFFFFFFFF));
+    uint64_t z2zE21;
+    z2zE21 = (~(zm) & UINT64_C(0xFFFFFFFFFFFFFFFF));
+    z2zE22 = ((zlen + z2zE21) & UINT64_C(0xFFFFFFFFFFFFFFFF));
   }
-  zcbz381 = (zgaz3414 & zm);
-end_function_384: ;
-  return zcbz381;
-end_block_exception_385: ;
+  z8zE79 = (z2zE22 & zm);
+end_function_116: ;
+  return z8zE79;
+end_block_exception_117: ;
 
   return UINT64_C(0xdeadc0de);
 }
 
-static struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_doCSetBounds(struct zCapability, lbits);
+lbits zghz3324;
+struct zCapability zghz3325;
+struct zCapability zghz3326;
+struct zCapability zghz3327;
+sail_int zghz3328;
+lbits zghz3329;
+sail_int zghz3330;
+lbits zghz3331;
 
-lbits zghz3388;
-struct zCapability zghz3389;
-struct zCapability zghz3390;
-struct zCapability zghz3391;
-sail_int zghz3392;
-lbits zghz3393;
-sail_int zghz3394;
-lbits zghz3395;
-
-static void startup_sailgen_doCSetBounds(void)
+void startup_sailgen_doCSetBounds(void)
 {
-  CREATE(lbits)(&zghz3388);
+  CREATE(lbits)(&zghz3324);
 
 
 
-  CREATE(sail_int)(&zghz3392);
-  CREATE(lbits)(&zghz3393);
-  CREATE(sail_int)(&zghz3394);
-  CREATE(lbits)(&zghz3395);
+  CREATE(sail_int)(&zghz3328);
+  CREATE(lbits)(&zghz3329);
+  CREATE(sail_int)(&zghz3330);
+  CREATE(lbits)(&zghz3331);
 }
 
-static struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_doCSetBounds(struct zCapability zinput, lbits zreq_len)
+struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_doCSetBounds(struct zCapability zinput, lbits zreq_len)
 {
-  __label__ case_388, finish_match_387, end_function_391, end_block_exception_392;
-
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zcbz382;
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z8zE80;
   uint64_t znewBase;
   znewBase = zinput.zaddress;
-  RECREATE(lbits)(&zghz3388);
+  RECREATE(lbits)(&zghz3324);
   {
-    RECREATE(lbits)(&zghz3393);
+    RECREATE(lbits)(&zghz3329);
     {
-      RECREATE(sail_int)(&zghz3394);
-      CONVERT_OF(sail_int, mach_int)(&zghz3394, INT64_C(65));
-      RECREATE(lbits)(&zghz3395);
-      CONVERT_OF(lbits, fbits)(&zghz3395, znewBase, UINT64_C(64) , true);
-      sailgen_zzero_extend(&zghz3393, zghz3394, zghz3395);
+      RECREATE(sail_int)(&zghz3330);
+      CONVERT_OF(sail_int, mach_int)(&zghz3330, INT64_C(65));
+      RECREATE(lbits)(&zghz3331);
+      CONVERT_OF(lbits, fbits)(&zghz3331, znewBase, UINT64_C(64) , true);
+      sailgen_zzero_extend(&zghz3329, zghz3330, zghz3331);
     }
-    add_bits(&zghz3388, zghz3393, zreq_len);
+    add_bits(&zghz3324, zghz3329, zreq_len);
   }
   bool zinBounds;
   {
-    RECREATE(sail_int)(&zghz3392);
-    sail_unsigned(&zghz3392, zreq_len);
-    zinBounds = sailgen_inCapBoundsNoWrap(zinput, znewBase, zghz3392);
+    RECREATE(sail_int)(&zghz3328);
+    sail_unsigned(&zghz3328, zreq_len);
+    zinBounds = sailgen_inCapBoundsNoWrap(zinput, znewBase, zghz3328);
   }
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgaz3415;
-  zgaz3415 = sailgen_setCapBounds(zinput, znewBase, zghz3388);
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgsz3321;
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z2zE11;
+  z2zE11 = sailgen_setCapBounds(zinput, znewBase, zghz3324);
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z3zE43;
   {
-    __label__ case_390, finish_match_389;
-
     bool zexact;
-    zexact = zgaz3415.ztup0;
-    struct zCapability zghz3389;
-    zghz3389 = zgaz3415.ztup1;
+    zexact = z2zE11.ztup0;
+    struct zCapability zghz3325;
+    zghz3325 = z2zE11.ztup1;
     bool zcond;
     {
-      bool zgaz3422;
+      bool z2zE18;
       {
-        bool zgaz3418;
-        {    if (zinBounds) {  zgaz3418 = zexact;  } else {  zgaz3418 = false;  }
+        bool z2zE14;
+        {
+          bool z3zE44;
+          if (zinBounds) {  z3zE44 = zexact;  } else {  z3zE44 = false;  }
+          z2zE14 = z3zE44;
         }
-        zgaz3422 = sailgen_not(zgaz3418);
+        z2zE18 = sailgen_not(z2zE14);
       }
-      bool zgsz3325;
-      if (zgaz3422) {  zgsz3325 = true;  } else {
-        bool zgaz3421;
-        zgaz3421 = sailgen_boundsMalformed(zghz3389);
-        bool zgsz3324;
-        if (zgaz3421) {  zgsz3324 = true;  } else {
-          bool zgaz3420;
+      bool z3zE47;
+      if (z2zE18) {  z3zE47 = true;  } else {
+        bool z2zE17;
+        z2zE17 = sailgen_boundsMalformed(zghz3325);
+        bool z3zE46;
+        if (z2zE17) {  z3zE46 = true;  } else {
+          bool z2zE16;
           {
-            bool zgaz3419;
-            zgaz3419 = sailgen_capReservedValid(zghz3389);
-            zgaz3420 = sailgen_not(zgaz3419);
+            bool z2zE15;
+            z2zE15 = sailgen_capReservedValid(zghz3325);
+            z2zE16 = sailgen_not(z2zE15);
           }
-          bool zgsz3323;
-          if (zgaz3420) {  zgsz3323 = true;  } else {  zgsz3323 = sailgen_capIsSealed(zghz3389);  }
-          zgsz3324 = zgsz3323;
+          bool z3zE45;
+          if (z2zE16) {  z3zE45 = true;  } else {  z3zE45 = sailgen_capIsSealed(zghz3325);  }
+          z3zE46 = z3zE45;
         }
-        zgsz3325 = zgsz3324;
+        z3zE47 = z3zE46;
       }
-      zcond = zgsz3325;
+      zcond = z3zE47;
     }
-    struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgaz3416;
-    zgaz3416 = sailgen_setCapBounds(zinput, znewBase, zghz3388);
-    struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgsz3326;
+    struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z2zE12;
+    z2zE12 = sailgen_setCapBounds(zinput, znewBase, zghz3324);
+    struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z3zE48;
     {
-      bool zexactshadowz330;
-      zexactshadowz330 = zgaz3416.ztup0;
-      struct zCapability zghz3390;
-      zghz3390 = zgaz3416.ztup1;
-      struct zCapability zghz3391;
-      zghz3391 = sailgen_clearTagIf(zghz3390, zcond);
-      zgsz3326.ztup0 = zexactshadowz330;
-      zgsz3326.ztup1 = zghz3391;
-      goto finish_match_389;
+      bool z1zE2;
+      z1zE2 = z2zE12.ztup0;
+      struct zCapability zghz3326;
+      zghz3326 = z2zE12.ztup1;
+      struct zCapability zghz3327;
+      zghz3327 = sailgen_clearTagIf(zghz3326, zcond);
+      struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z3zE49;
+      z3zE49.ztup0 = z1zE2;
+      z3zE49.ztup1 = zghz3327;
+      z3zE48 = z3zE49;
+      goto finish_match_112;
     }
-  case_390: ;
+  case_113: ;
     sail_match_failure("doCSetBounds");
-  finish_match_389: ;
-    zgsz3321 = zgsz3326;
-    goto finish_match_387;
+  finish_match_112: ;
+    z3zE43 = z3zE48;
+    goto finish_match_110;
   }
-case_388: ;
+case_111: ;
   sail_match_failure("doCSetBounds");
-finish_match_387: ;
-  zcbz382 = zgsz3321;
-end_function_391: ;
-  return zcbz382;
-end_block_exception_392: ;
-  struct zCapability zcbz3115 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zcbz3114 = { .ztup0 = false, .ztup1 = zcbz3115 };
-  return zcbz3114;
+finish_match_110: ;
+  z8zE80 = z3zE43;
+end_function_114: ;
+  return z8zE80;
+end_block_exception_115: ;
+  struct zCapability z8zE113 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z8zE112 = { .ztup0 = false, .ztup1 = z8zE113 };
+  return z8zE112;
 }
 
 
 
-static void finish_sailgen_doCSetBounds(void)
+void finish_sailgen_doCSetBounds(void)
 {
-  KILL(lbits)(&zghz3395);
-  KILL(sail_int)(&zghz3394);
-  KILL(lbits)(&zghz3393);
-  KILL(sail_int)(&zghz3392);
-  KILL(lbits)(&zghz3388);
+  KILL(lbits)(&zghz3331);
+  KILL(sail_int)(&zghz3330);
+  KILL(lbits)(&zghz3329);
+  KILL(sail_int)(&zghz3328);
+  KILL(lbits)(&zghz3324);
 }
 
-// register TestCap
-static struct zCapability zTestCap;
+struct zCapability zghz3332;
+struct zCapability zghz3333;
+struct zCapability zghz3334;
+struct zCapability zghz3335;
+struct zArchPerms zghz3336;
+struct zEncMetadata zghz3337;
+lbits zghz3338;
+lbits zghz3339;
+lbits zghz3340;
 
-// register TestAddr
-static uint64_t zTestAddr;
-
-// register TestLen
-static lbits zTestLen;
-
-static unit sailgen_main(unit);
-
-struct zCapability zghz3396;
-struct zCapability zghz3397;
-struct zCapability zghz3398;
-struct zCapability zghz3399;
-struct zArchPerms zghz3400;
-struct zEncMetadata zghz3401;
-lbits zghz3402;
-lbits zghz3403;
-lbits zghz3404;
-
-static void startup_sailgen_main(void)
+void startup_sailgen_main(void)
 {
 
 
@@ -8023,58 +7116,53 @@ static void startup_sailgen_main(void)
 
 
 
-  CREATE(lbits)(&zghz3402);
-  CREATE(lbits)(&zghz3403);
-  CREATE(lbits)(&zghz3404);
+  CREATE(lbits)(&zghz3338);
+  CREATE(lbits)(&zghz3339);
+  CREATE(lbits)(&zghz3340);
 }
 
-static unit sailgen_main(unit zgsz3330)
+unit sailgen_main(unit z3zE36)
 {
-  __label__ case_395, finish_match_394, end_function_398, end_block_exception_399;
-
-  unit zcbz383;
+  unit z8zE81;
+  zTestCap = znull_cap;
+  unit z3zE37;
+  z3zE37 = UNIT;
+  struct zCapability zghz3332;
   {
-    zTestCap = znull_cap;
-    unit zgsz3331;
-    zgsz3331 = UNIT;
-  }
-  struct zCapability zghz3396;
-  {
-    bool zgaz3431;
-    zgaz3431 = zTestCap.ztag;
-    RECREATE(lbits)(&zghz3402);
+    bool z2zE9;
+    z2zE9 = zTestCap.ztag;
+    RECREATE(lbits)(&zghz3338);
     {
-      RECREATE(lbits)(&zghz3403);
-      CONVERT_OF(lbits, fbits)(&zghz3403, zTestAddr, UINT64_C(64) , true);
-      RECREATE(lbits)(&zghz3404);
-      CONVERT_OF(lbits, fbits)(&zghz3404, zTestAddr, UINT64_C(64) , true);
-      append(&zghz3402, zghz3403, zghz3404);
+      RECREATE(lbits)(&zghz3339);
+      CONVERT_OF(lbits, fbits)(&zghz3339, zTestAddr, UINT64_C(64) , true);
+      RECREATE(lbits)(&zghz3340);
+      CONVERT_OF(lbits, fbits)(&zghz3340, zTestAddr, UINT64_C(64) , true);
+      append(&zghz3338, zghz3339, zghz3340);
     }
-    zghz3396 = sailgen_bitsToCap(zgaz3431, zghz3402);
+    zghz3332 = sailgen_bitsToCap(z2zE9, zghz3338);
   }
   uint64_t zcap_bits;
   {
-    struct zEncMetadata zghz3401;
-    zghz3401 = sailgen_capToMetadataBits(zghz3396);
-    zcap_bits = zghz3401.zbits;
+    struct zEncMetadata zghz3337;
+    zghz3337 = sailgen_capToMetadataBits(zghz3332);
+    zcap_bits = zghz3337.zbits;
   }
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgaz3425;
-  zgaz3425 = sailgen_doCSetBounds(zTestCap, zTestLen);
-  unit zgsz3332;
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z2zE3;
+  z2zE3 = sailgen_doCSetBounds(zTestCap, zTestLen);
+  unit z3zE38;
   {
-    __label__ case_397, finish_match_396;
-
     bool zexact;
-    zexact = zgaz3425.ztup0;
-    struct zCapability zghz3397;
-    zghz3397 = zgaz3425.ztup1;
-    struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgaz3426;
-    zgaz3426 = sailgen_setCapAddr(zTestCap, zTestAddr);
+    zexact = z2zE3.ztup0;
+    struct zCapability zghz3333;
+    zghz3333 = z2zE3.ztup1;
+    struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z2zE4;
+    z2zE4 = sailgen_setCapAddr(zTestCap, zTestAddr);
+    unit z3zE39;
     {
       bool zrepresentable;
-      zrepresentable = zgaz3426.ztup0;
-      struct zCapability zghz3398;
-      zghz3398 = zgaz3426.ztup1;
+      zrepresentable = z2zE4.ztup0;
+      struct zCapability zghz3334;
+      zghz3334 = z2zE4.ztup1;
       struct zoptionzIz8izCiz9zK zbounds;
       CREATE(zoptionzIz8izCiz9zK)(&zbounds);
       sailgen_getCapBounds(&zbounds, zTestCap);
@@ -8083,18 +7171,20 @@ static unit sailgen_main(unit zgsz3330)
       sail_string zcap_str;
       CREATE(sail_string)(&zcap_str);
       sailgen_capToString(&zcap_str, zTestCap);
-      struct zCapability zghz3399;
+      struct zCapability zghz3335;
       {
-        struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgaz3429;
+        struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z2zE7;
         {
-          struct zArchPerms zghz3400;
-          zghz3400 = sailgen_getArchPermsLegalizzed(zTestCap);
-          enum zExecutionMode zgaz3428;
-          zgaz3428 = sailgen_getCapMode(zTestCap);
-          zgaz3429.ztup0 = zghz3400;
-          zgaz3429.ztup1 = zgaz3428;
+          struct zArchPerms zghz3336;
+          zghz3336 = sailgen_getArchPermsLegalizzed(zTestCap);
+          enum zExecutionMode z2zE6;
+          z2zE6 = sailgen_getCapMode(zTestCap);
+          struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE40;
+          z3zE40.ztup0 = zghz3336;
+          z3zE40.ztup1 = z2zE6;
+          z2zE7 = z3zE40;
         }
-        zghz3399 = sailgen_setCapPermsAndMode(zTestCap, zgaz3429);
+        zghz3335 = sailgen_setCapPermsAndMode(zTestCap, z2zE7);
       }
       struct zoptionzIz8RArchPermszCEExecutionModez5z9zK zperms_mode;
       CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zperms_mode);
@@ -8103,103 +7193,94 @@ static unit sailgen_main(unit zgsz3330)
       zlen = sailgen_getRepresentableLength(zTestAddr);
       uint64_t zmask;
       zmask = sailgen_getRepresentableAlignmentMask(zTestAddr);
-      zgsz3332 = UNIT;
+      z3zE39 = UNIT;
       KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zperms_mode);
       KILL(sail_string)(&zcap_str);
       KILL(zoptionzIz8izCiz9zK)(&zbounds);
-      goto finish_match_396;
+      goto finish_match_106;
     }
-  case_397: ;
+  case_107: ;
     sail_match_failure("main");
-  finish_match_396: ;
-    goto finish_match_394;
+  finish_match_106: ;
+    z3zE38 = z3zE39;
+    goto finish_match_104;
   }
-case_395: ;
+case_105: ;
   sail_match_failure("main");
-finish_match_394: ;
-  zcbz383 = zgsz3332;
-end_function_398: ;
-  return zcbz383;
-end_block_exception_399: ;
+finish_match_104: ;
+  z8zE81 = z3zE38;
+end_function_108: ;
+  return z8zE81;
+end_block_exception_109: ;
 
   return UNIT;
 }
 
 
 
-static void finish_sailgen_main(void)
+void finish_sailgen_main(void)
 {
-  KILL(lbits)(&zghz3404);
-  KILL(lbits)(&zghz3403);
-  KILL(lbits)(&zghz3402);
+  KILL(lbits)(&zghz3340);
+  KILL(lbits)(&zghz3339);
+  KILL(lbits)(&zghz3338);
 }
 
-static unit sailgen_initializze_registers(unit);
+struct zCapability zghz3341;
+sail_int zghz3342;
+lbits zghz3343;
 
-lbits zghz3405;
-struct zCapability zghz3406;
-sail_int zghz3407;
-
-static void startup_sailgen_initializze_registers(void)
+void startup_sailgen_initializze_registers(void)
 {
-  CREATE(lbits)(&zghz3405);
 
-  CREATE(sail_int)(&zghz3407);
+  CREATE(sail_int)(&zghz3342);
+  CREATE(lbits)(&zghz3343);
 }
 
-static unit sailgen_initializze_registers(unit zgsz3337)
+unit sailgen_initializze_registers(unit z3zE30)
 {
-  __label__ end_function_401, end_block_exception_402;
-
-  unit zcbz384;
-  {
-    struct zCapability zghz3406;
-    zghz3406.zB = UINT64_C(0b00000000000000);
-    RECREATE(sail_int)(&zghz3407);
-    CONVERT_OF(sail_int, mach_int)(&zghz3407, INT64_C(-11));
-    zghz3406.zE = CONVERT_OF(mach_int, sail_int)(zghz3407);
-    zghz3406.zT = UINT64_C(0b00000000000000);
-    zghz3406.zaddress = UINT64_C(0x0000000000000000);
-    zghz3406.zap_m = UINT64_C(0b000000000);
-    zghz3406.zcl = UINT64_C(0b0);
-    zghz3406.zinternal_exponent = false;
-    zghz3406.zreserved_0 = UINT64_C(0b000000000000000);
-    zghz3406.zreserved_1 = UINT64_C(0b0000000);
-    zghz3406.zsd_perms = UINT64_C(0x0);
-    zghz3406.zsealed = false;
-    zghz3406.ztag = false;
-    zTestCap = zghz3406;
-    unit zgsz3341;
-    zgsz3341 = UNIT;
-  }
-  {
-    zTestAddr = UINT64_C(0x0000000000000000);
-    unit zgsz3340;
-    zgsz3340 = UNIT;
-  }
-  RECREATE(lbits)(&zghz3405);
-  CONVERT_OF(lbits, fbits)(&zghz3405, UINT64_C(0b0), UINT64_C(1) , true);
-  append_64(&zghz3405, zghz3405, UINT64_C(0x0000000000000000));
-  COPY(lbits)(&zTestLen, zghz3405);
-  zcbz384 = UNIT;
-end_function_401: ;
-  return zcbz384;
-end_block_exception_402: ;
+  unit z8zE82;
+  struct zCapability zghz3341;
+  zghz3341.zB = UINT64_C(0b00000000000000);
+  RECREATE(sail_int)(&zghz3342);
+  CONVERT_OF(sail_int, mach_int)(&zghz3342, INT64_C(-11));
+  zghz3341.zE = CONVERT_OF(mach_int, sail_int)(zghz3342);
+  zghz3341.zT = UINT64_C(0b00000000000000);
+  zghz3341.zaddress = UINT64_C(0x0000000000000000);
+  zghz3341.zap_m = UINT64_C(0b000000000);
+  zghz3341.zcl = UINT64_C(0b0);
+  zghz3341.zinternal_exponent = false;
+  zghz3341.zreserved_0 = UINT64_C(0b000000000000000);
+  zghz3341.zreserved_1 = UINT64_C(0b0000000);
+  zghz3341.zsd_perms = UINT64_C(0x0);
+  zghz3341.zsealed = false;
+  zghz3341.ztag = false;
+  zTestCap = zghz3341;
+  unit z3zE34;
+  z3zE34 = UNIT;
+  zTestAddr = UINT64_C(0x0000000000000000);
+  unit z3zE33;
+  z3zE33 = UNIT;
+  RECREATE(lbits)(&zghz3343);
+  CONVERT_OF(lbits, fbits)(&zghz3343, UINT64_C(0b0), UINT64_C(1) , true);
+  append_64(&zghz3343, zghz3343, UINT64_C(0x0000000000000000));
+  COPY(lbits)(&zTestLen, zghz3343);
+  z8zE82 = UNIT;
+end_function_102: ;
+  return z8zE82;
+end_block_exception_103: ;
 
   return UNIT;
 }
 
 
 
-static void finish_sailgen_initializze_registers(void)
+void finish_sailgen_initializze_registers(void)
 {
-  KILL(sail_int)(&zghz3407);
-  KILL(lbits)(&zghz3405);
+  KILL(lbits)(&zghz3343);
+  KILL(sail_int)(&zghz3342);
 }
 
-
-
-static void model_init(void)
+void model_init(void)
 {
   setup_rts();
   current_exception = sail_new(struct zexception);
@@ -8278,7 +7359,7 @@ static void model_init(void)
   sailgen_initializze_registers(UNIT);
 }
 
-static void model_fini(void)
+void model_fini(void)
 {
   KILL(lbits)(&zTestLen);
   kill_letbind_26();
@@ -8358,11 +7439,13 @@ static void model_fini(void)
   if (have_exception) {exit(EXIT_FAILURE);}
 }
 
+
+
 void model_pre_exit()
 {
 }
 
-static int model_main(int argc, char *argv[])
+int model_main(int argc, char *argv[])
 {
   model_init();
   if (process_arguments(argc, argv)) exit(EXIT_FAILURE);
@@ -8372,16 +7455,9 @@ static int model_main(int argc, char *argv[])
   return EXIT_SUCCESS;
 }
 
-unit (*const SAIL_TESTS[])(unit) = {
-  NULL
-};
-
-const char* const SAIL_TEST_NAMES[] = {
-};
-
-static void model_test(void)
+void model_test(void)
 {
-  for (size_t i = 0; SAIL_TESTS[i] != NULL; ++i) {
+  for (size_t i = 0; i < SAIL_TEST_COUNT; ++i) {
     model_init();
     printf("Testing %s\n", SAIL_TEST_NAMES[i]);
     SAIL_TESTS[i](UNIT);

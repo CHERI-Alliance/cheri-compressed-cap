@@ -6,20 +6,7 @@
 extern "C" {
 #endif
 void (*sail_rts_set_coverage_file)(const char *) = NULL;
-
-// type abbreviation xlenbits
-typedef uint64_t zxlenbits;
-
-// union option<b>
-enum kind_zoptionzIbzK { Kind_zNonezIbzK, Kind_zSomezIbzK };
-
-struct zoptionzIbzK {
-  enum kind_zoptionzIbzK kind;
-  union {
-    struct { unit zNonezIbzK; };
-    struct { lbits zSomezIbzK; };
-  } variants;
-};
+#include "sail_compression_64r.h"
 
 static void CREATE(zoptionzIbzK)(struct zoptionzIbzK *op) {
   op->kind = Kind_zNonezIbzK;
@@ -30,53 +17,77 @@ static void RECREATE(zoptionzIbzK)(struct zoptionzIbzK *op) {
 }
 
 static void KILL(zoptionzIbzK)(struct zoptionzIbzK *op) {
-  if (op->kind == Kind_zSomezIbzK) {
+  switch (op->kind) {
+  case Kind_zSomezIbzK: {
     KILL(lbits)(&op->variants.zSomezIbzK);
+    break;
+  }
+  default: break;
   }
 }
 
 static void COPY(zoptionzIbzK)(struct zoptionzIbzK *rop, struct zoptionzIbzK op) {
-  if (rop->kind == Kind_zSomezIbzK) {
+  switch (rop->kind) {
+  case Kind_zSomezIbzK: {
     KILL(lbits)(&rop->variants.zSomezIbzK);
+    break;
+  }
+  default: break;
   };
   rop->kind = op.kind;
-  if (op.kind == Kind_zNonezIbzK) {
+  switch (op.kind) {
+  case Kind_zNonezIbzK: {
     rop->variants.zNonezIbzK = op.variants.zNonezIbzK;
-  } else if (op.kind == Kind_zSomezIbzK) {
+    break;
+  }
+  case Kind_zSomezIbzK: {
     CREATE(lbits)(&rop->variants.zSomezIbzK); COPY(lbits)(&rop->variants.zSomezIbzK, op.variants.zSomezIbzK);
+    break;
+  }
   }
 }
 
 static bool EQUAL(zoptionzIbzK)(struct zoptionzIbzK op1, struct zoptionzIbzK op2) {
-  if (op1.kind == Kind_zNonezIbzK && op2.kind == Kind_zNonezIbzK) {
+  if (op1.kind != op2.kind) {
+    return false;
+  }
+  switch (op1.kind) {
+  case Kind_zNonezIbzK: {
     return EQUAL(unit)(op1.variants.zNonezIbzK, op2.variants.zNonezIbzK);
-  } else if (op1.kind == Kind_zSomezIbzK && op2.kind == Kind_zSomezIbzK) {
+    break;
+  }
+  case Kind_zSomezIbzK: {
     return EQUAL(lbits)(op1.variants.zSomezIbzK, op2.variants.zSomezIbzK);
-  } else return false;
+    break;
+  }
+  }
+  return false;
 }
 
 static void sailgen_NonezIbzK(struct zoptionzIbzK *rop, unit op) {
-  if (rop->kind == Kind_zSomezIbzK) {
+  switch (rop->kind) {
+  case Kind_zSomezIbzK: {
     KILL(lbits)(&rop->variants.zSomezIbzK);
+    break;
+  }
+  default: break;
   }
   rop->kind = Kind_zNonezIbzK;
   rop->variants.zNonezIbzK = op;
 }
 
 static void sailgen_SomezIbzK(struct zoptionzIbzK *rop, lbits op) {
-  if (rop->kind == Kind_zSomezIbzK) {
+  switch (rop->kind) {
+  case Kind_zSomezIbzK: {
     KILL(lbits)(&rop->variants.zSomezIbzK);
+    break;
+  }
+  default: break;
   }
   rop->kind = Kind_zSomezIbzK;
   CREATE(lbits)(&rop->variants.zSomezIbzK);
   COPY(lbits)(&rop->variants.zSomezIbzK, op);
 }
-
-// struct tuple_(%i, %i)
-struct ztuple_z8z5izCz0z5iz9 {
-  sail_int ztup0;
-  sail_int ztup1;
-};
 
 static void COPY(ztuple_z8z5izCz0z5iz9)(struct ztuple_z8z5izCz0z5iz9 *rop, const struct ztuple_z8z5izCz0z5iz9 op) {
   COPY(sail_int)(&rop->ztup0, op.ztup0);
@@ -102,17 +113,6 @@ static bool EQUAL(ztuple_z8z5izCz0z5iz9)(struct ztuple_z8z5izCz0z5iz9 op1, struc
   return EQUAL(sail_int)(op1.ztup0, op2.ztup0) && EQUAL(sail_int)(op1.ztup1, op2.ztup1);
 }
 
-// union option<(i,i)>
-enum kind_zoptionzIz8izCiz9zK { Kind_zNonezIz8izCiz9zK, Kind_zSomezIz8izCiz9zK };
-
-struct zoptionzIz8izCiz9zK {
-  enum kind_zoptionzIz8izCiz9zK kind;
-  union {
-    struct { unit zNonezIz8izCiz9zK; };
-    struct { struct ztuple_z8z5izCz0z5iz9 zSomezIz8izCiz9zK; };
-  } variants;
-};
-
 static void CREATE(zoptionzIz8izCiz9zK)(struct zoptionzIz8izCiz9zK *op) {
   op->kind = Kind_zNonezIz8izCiz9zK;
 }
@@ -122,53 +122,77 @@ static void RECREATE(zoptionzIz8izCiz9zK)(struct zoptionzIz8izCiz9zK *op) {
 }
 
 static void KILL(zoptionzIz8izCiz9zK)(struct zoptionzIz8izCiz9zK *op) {
-  if (op->kind == Kind_zSomezIz8izCiz9zK) {
+  switch (op->kind) {
+  case Kind_zSomezIz8izCiz9zK: {
     KILL(ztuple_z8z5izCz0z5iz9)(&op->variants.zSomezIz8izCiz9zK);
+    break;
+  }
+  default: break;
   }
 }
 
 static void COPY(zoptionzIz8izCiz9zK)(struct zoptionzIz8izCiz9zK *rop, struct zoptionzIz8izCiz9zK op) {
-  if (rop->kind == Kind_zSomezIz8izCiz9zK) {
+  switch (rop->kind) {
+  case Kind_zSomezIz8izCiz9zK: {
     KILL(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK);
+    break;
+  }
+  default: break;
   };
   rop->kind = op.kind;
-  if (op.kind == Kind_zNonezIz8izCiz9zK) {
+  switch (op.kind) {
+  case Kind_zNonezIz8izCiz9zK: {
     rop->variants.zNonezIz8izCiz9zK = op.variants.zNonezIz8izCiz9zK;
-  } else if (op.kind == Kind_zSomezIz8izCiz9zK) {
+    break;
+  }
+  case Kind_zSomezIz8izCiz9zK: {
     CREATE(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK); COPY(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK, op.variants.zSomezIz8izCiz9zK);
+    break;
+  }
   }
 }
 
 static bool EQUAL(zoptionzIz8izCiz9zK)(struct zoptionzIz8izCiz9zK op1, struct zoptionzIz8izCiz9zK op2) {
-  if (op1.kind == Kind_zNonezIz8izCiz9zK && op2.kind == Kind_zNonezIz8izCiz9zK) {
+  if (op1.kind != op2.kind) {
+    return false;
+  }
+  switch (op1.kind) {
+  case Kind_zNonezIz8izCiz9zK: {
     return EQUAL(unit)(op1.variants.zNonezIz8izCiz9zK, op2.variants.zNonezIz8izCiz9zK);
-  } else if (op1.kind == Kind_zSomezIz8izCiz9zK && op2.kind == Kind_zSomezIz8izCiz9zK) {
+    break;
+  }
+  case Kind_zSomezIz8izCiz9zK: {
     return EQUAL(ztuple_z8z5izCz0z5iz9)(op1.variants.zSomezIz8izCiz9zK, op2.variants.zSomezIz8izCiz9zK);
-  } else return false;
+    break;
+  }
+  }
+  return false;
 }
 
 static void sailgen_NonezIz8izCiz9zK(struct zoptionzIz8izCiz9zK *rop, unit op) {
-  if (rop->kind == Kind_zSomezIz8izCiz9zK) {
+  switch (rop->kind) {
+  case Kind_zSomezIz8izCiz9zK: {
     KILL(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK);
+    break;
+  }
+  default: break;
   }
   rop->kind = Kind_zNonezIz8izCiz9zK;
   rop->variants.zNonezIz8izCiz9zK = op;
 }
 
 static void sailgen_SomezIz8izCiz9zK(struct zoptionzIz8izCiz9zK *rop, struct ztuple_z8z5izCz0z5iz9 op) {
-  if (rop->kind == Kind_zSomezIz8izCiz9zK) {
+  switch (rop->kind) {
+  case Kind_zSomezIz8izCiz9zK: {
     KILL(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK);
+    break;
+  }
+  default: break;
   }
   rop->kind = Kind_zSomezIz8izCiz9zK;
   CREATE(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK);
   COPY(ztuple_z8z5izCz0z5iz9)(&rop->variants.zSomezIz8izCiz9zK, op);
 }
-
-// struct tuple_(%bv, %bv)
-struct ztuple_z8z5bvzCz0z5bvz9 {
-  lbits ztup0;
-  lbits ztup1;
-};
 
 static void COPY(ztuple_z8z5bvzCz0z5bvz9)(struct ztuple_z8z5bvzCz0z5bvz9 *rop, const struct ztuple_z8z5bvzCz0z5bvz9 op) {
   COPY(lbits)(&rop->ztup0, op.ztup0);
@@ -194,17 +218,6 @@ static bool EQUAL(ztuple_z8z5bvzCz0z5bvz9)(struct ztuple_z8z5bvzCz0z5bvz9 op1, s
   return EQUAL(lbits)(op1.ztup0, op2.ztup0) && EQUAL(lbits)(op1.ztup1, op2.ztup1);
 }
 
-// union option<(b,b)>
-enum kind_zoptionzIz8bzCbz9zK { Kind_zNonezIz8bzCbz9zK, Kind_zSomezIz8bzCbz9zK };
-
-struct zoptionzIz8bzCbz9zK {
-  enum kind_zoptionzIz8bzCbz9zK kind;
-  union {
-    struct { unit zNonezIz8bzCbz9zK; };
-    struct { struct ztuple_z8z5bvzCz0z5bvz9 zSomezIz8bzCbz9zK; };
-  } variants;
-};
-
 static void CREATE(zoptionzIz8bzCbz9zK)(struct zoptionzIz8bzCbz9zK *op) {
   op->kind = Kind_zNonezIz8bzCbz9zK;
 }
@@ -214,55 +227,77 @@ static void RECREATE(zoptionzIz8bzCbz9zK)(struct zoptionzIz8bzCbz9zK *op) {
 }
 
 static void KILL(zoptionzIz8bzCbz9zK)(struct zoptionzIz8bzCbz9zK *op) {
-  if (op->kind == Kind_zSomezIz8bzCbz9zK) {
+  switch (op->kind) {
+  case Kind_zSomezIz8bzCbz9zK: {
     KILL(ztuple_z8z5bvzCz0z5bvz9)(&op->variants.zSomezIz8bzCbz9zK);
+    break;
+  }
+  default: break;
   }
 }
 
 static void COPY(zoptionzIz8bzCbz9zK)(struct zoptionzIz8bzCbz9zK *rop, struct zoptionzIz8bzCbz9zK op) {
-  if (rop->kind == Kind_zSomezIz8bzCbz9zK) {
+  switch (rop->kind) {
+  case Kind_zSomezIz8bzCbz9zK: {
     KILL(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK);
+    break;
+  }
+  default: break;
   };
   rop->kind = op.kind;
-  if (op.kind == Kind_zNonezIz8bzCbz9zK) {
+  switch (op.kind) {
+  case Kind_zNonezIz8bzCbz9zK: {
     rop->variants.zNonezIz8bzCbz9zK = op.variants.zNonezIz8bzCbz9zK;
-  } else if (op.kind == Kind_zSomezIz8bzCbz9zK) {
+    break;
+  }
+  case Kind_zSomezIz8bzCbz9zK: {
     CREATE(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK); COPY(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK, op.variants.zSomezIz8bzCbz9zK);
+    break;
+  }
   }
 }
 
 static bool EQUAL(zoptionzIz8bzCbz9zK)(struct zoptionzIz8bzCbz9zK op1, struct zoptionzIz8bzCbz9zK op2) {
-  if (op1.kind == Kind_zNonezIz8bzCbz9zK && op2.kind == Kind_zNonezIz8bzCbz9zK) {
+  if (op1.kind != op2.kind) {
+    return false;
+  }
+  switch (op1.kind) {
+  case Kind_zNonezIz8bzCbz9zK: {
     return EQUAL(unit)(op1.variants.zNonezIz8bzCbz9zK, op2.variants.zNonezIz8bzCbz9zK);
-  } else if (op1.kind == Kind_zSomezIz8bzCbz9zK && op2.kind == Kind_zSomezIz8bzCbz9zK) {
+    break;
+  }
+  case Kind_zSomezIz8bzCbz9zK: {
     return EQUAL(ztuple_z8z5bvzCz0z5bvz9)(op1.variants.zSomezIz8bzCbz9zK, op2.variants.zSomezIz8bzCbz9zK);
-  } else return false;
+    break;
+  }
+  }
+  return false;
 }
 
 static void sailgen_NonezIz8bzCbz9zK(struct zoptionzIz8bzCbz9zK *rop, unit op) {
-  if (rop->kind == Kind_zSomezIz8bzCbz9zK) {
+  switch (rop->kind) {
+  case Kind_zSomezIz8bzCbz9zK: {
     KILL(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK);
+    break;
+  }
+  default: break;
   }
   rop->kind = Kind_zNonezIz8bzCbz9zK;
   rop->variants.zNonezIz8bzCbz9zK = op;
 }
 
 static void sailgen_SomezIz8bzCbz9zK(struct zoptionzIz8bzCbz9zK *rop, struct ztuple_z8z5bvzCz0z5bvz9 op) {
-  if (rop->kind == Kind_zSomezIz8bzCbz9zK) {
+  switch (rop->kind) {
+  case Kind_zSomezIz8bzCbz9zK: {
     KILL(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK);
+    break;
+  }
+  default: break;
   }
   rop->kind = Kind_zSomezIz8bzCbz9zK;
   CREATE(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK);
   COPY(ztuple_z8z5bvzCz0z5bvz9)(&rop->variants.zSomezIz8bzCbz9zK, op);
 }
-
-// union exception
-enum kind_zexception { Kind_z__dummy_exnz3 };
-
-struct zexception {
-  enum kind_zexception kind;
-  union {struct { unit z__dummy_exnz3; };} variants;
-};
 
 static void CREATE(zexception)(struct zexception *op) {
   op->kind = Kind_z__dummy_exnz3;
@@ -273,46 +308,44 @@ static void RECREATE(zexception)(struct zexception *op) {
 }
 
 static void KILL(zexception)(struct zexception *op) {
-  {}
+
 }
 
 static void COPY(zexception)(struct zexception *rop, struct zexception op) {
-  {};
+  ;
   rop->kind = op.kind;
-  if (op.kind == Kind_z__dummy_exnz3) {
+  switch (op.kind) {
+  case Kind_z__dummy_exnz3: {
     rop->variants.z__dummy_exnz3 = op.variants.z__dummy_exnz3;
+    break;
+  }
   }
 }
 
 static bool EQUAL(zexception)(struct zexception op1, struct zexception op2) {
-  if (op1.kind == Kind_z__dummy_exnz3 && op2.kind == Kind_z__dummy_exnz3) {
+  if (op1.kind != op2.kind) {
+    return false;
+  }
+  switch (op1.kind) {
+  case Kind_z__dummy_exnz3: {
     return EQUAL(unit)(op1.variants.z__dummy_exnz3, op2.variants.z__dummy_exnz3);
-  } else return false;
+    break;
+  }
+  }
+  return false;
 }
 
 static void sailgen___dummy_exnz3(struct zexception *rop, unit op) {
-  {}
+
   rop->kind = Kind_z__dummy_exnz3;
   rop->variants.z__dummy_exnz3 = op;
 }
-
-struct zexception *current_exception = NULL;
-
-bool have_exception = false;
-
-sail_string *throw_location = NULL;
-
-// enum ExecutionMode
-enum zExecutionMode { zIntPtrMode, zCapPtrMode };
 
 static bool EQUAL(zExecutionMode)(enum zExecutionMode op1, enum zExecutionMode op2) {
   return op1 == op2;
 }
 
 static enum zExecutionMode UNDEFINED(zExecutionMode)(unit u) { return zIntPtrMode; }
-
-// struct EncMetadata
-struct zEncMetadata {uint64_t zbits;};
 
 static void COPY(zEncMetadata)(struct zEncMetadata *rop, const struct zEncMetadata op) {
   rop->zbits = op.zbits;
@@ -322,30 +355,11 @@ static bool EQUAL(zEncMetadata)(struct zEncMetadata op1, struct zEncMetadata op2
   return EQUAL(fbits)(op1.zbits, op2.zbits);
 }
 
-// enum ClearRegSet
-enum zClearRegSet { zGPRegs, zFPRegs };
-
 static bool EQUAL(zClearRegSet)(enum zClearRegSet op1, enum zClearRegSet op2) {
   return op1 == op2;
 }
 
 static enum zClearRegSet UNDEFINED(zClearRegSet)(unit u) { return zGPRegs; }
-
-// struct Capability
-struct zCapability {
-  uint64_t zB;
-  int64_t zE;
-  uint64_t zT;
-  uint64_t zaddress;
-  uint64_t zap_m;
-  uint64_t zcl;
-  bool zinternal_exponent;
-  uint64_t zreserved_0;
-  uint64_t zreserved_1;
-  uint64_t zsd_perms;
-  bool zsealed;
-  bool ztag;
-};
 
 static void COPY(zCapability)(struct zCapability *rop, const struct zCapability op) {
   rop->zB = op.zB;
@@ -366,26 +380,11 @@ static bool EQUAL(zCapability)(struct zCapability op1, struct zCapability op2) {
   return EQUAL(fbits)(op1.zB, op2.zB) && EQUAL(mach_int)(op1.zE, op2.zE) && EQUAL(fbits)(op1.zT, op2.zT) && EQUAL(fbits)(op1.zaddress, op2.zaddress) && EQUAL(fbits)(op1.zap_m, op2.zap_m) && EQUAL(fbits)(op1.zcl, op2.zcl) && EQUAL(bool)(op1.zinternal_exponent, op2.zinternal_exponent) && EQUAL(fbits)(op1.zreserved_0, op2.zreserved_0) && EQUAL(fbits)(op1.zreserved_1, op2.zreserved_1) && EQUAL(fbits)(op1.zsd_perms, op2.zsd_perms) && EQUAL(bool)(op1.zsealed, op2.zsealed) && EQUAL(bool)(op1.ztag, op2.ztag);
 }
 
-// type abbreviation CapLenInt
-typedef int64_t zCapLenInt;
-
-// type abbreviation CapLenBits
-typedef uint64_t zCapLenBits;
-
-// type abbreviation CapExponent
-typedef int64_t zCapExponent;
-
-// enum CapEx
-enum zCapEx { zCapEx_TagViolation, zCapEx_SealViolation, zCapEx_PermissionViolation, zCapEx_InvalidAddressViolation, zCapEx_LengthViolation };
-
 static bool EQUAL(zCapEx)(enum zCapEx op1, enum zCapEx op2) {
   return op1 == op2;
 }
 
 static enum zCapEx UNDEFINED(zCapEx)(unit u) { return zCapEx_TagViolation; }
-
-// enum CapCheckType
-enum zCapCheckType { zCapCheckType_Inst, zCapCheckType_Data, zCapCheckType_JBr };
 
 static bool EQUAL(zCapCheckType)(enum zCapCheckType op1, enum zCapCheckType op2) {
   return op1 == op2;
@@ -393,32 +392,11 @@ static bool EQUAL(zCapCheckType)(enum zCapCheckType op1, enum zCapCheckType op2)
 
 static enum zCapCheckType UNDEFINED(zCapCheckType)(unit u) { return zCapCheckType_Inst; }
 
-// type abbreviation CapBits
-typedef uint64_t zCapBits;
-
-// type abbreviation CapAddrBits
-typedef uint64_t zCapAddrBits;
-
-// enum CPtrCmpOp
-enum zCPtrCmpOp { zCEQ, zCNE, zCLT, zCLE, zCLTU, zCLEU, zCEXEQ, zCNEXEQ };
-
 static bool EQUAL(zCPtrCmpOp)(enum zCPtrCmpOp op1, enum zCPtrCmpOp op2) {
   return op1 == op2;
 }
 
 static enum zCPtrCmpOp UNDEFINED(zCPtrCmpOp)(unit u) { return zCEQ; }
-
-// struct ArchPerms
-struct zArchPerms {
-  bool zASR;
-  bool zC;
-  bool zEL;
-  bool zLM;
-  bool zR;
-  bool zSL;
-  bool zW;
-  bool zX;
-};
 
 static void COPY(zArchPerms)(struct zArchPerms *rop, const struct zArchPerms op) {
   rop->zASR = op.zASR;
@@ -435,17 +413,6 @@ static bool EQUAL(zArchPerms)(struct zArchPerms op1, struct zArchPerms op2) {
   return EQUAL(bool)(op1.zASR, op2.zASR) && EQUAL(bool)(op1.zC, op2.zC) && EQUAL(bool)(op1.zEL, op2.zEL) && EQUAL(bool)(op1.zLM, op2.zLM) && EQUAL(bool)(op1.zR, op2.zR) && EQUAL(bool)(op1.zSL, op2.zSL) && EQUAL(bool)(op1.zW, op2.zW) && EQUAL(bool)(op1.zX, op2.zX);
 }
 
-// union option<RArchPerms>
-enum kind_zoptionzIRArchPermszK { Kind_zNonezIRArchPermszK, Kind_zSomezIRArchPermszK };
-
-struct zoptionzIRArchPermszK {
-  enum kind_zoptionzIRArchPermszK kind;
-  union {
-    struct { unit zNonezIRArchPermszK; };
-    struct { struct zArchPerms zSomezIRArchPermszK; };
-  } variants;
-};
-
 static void CREATE(zoptionzIRArchPermszK)(struct zoptionzIRArchPermszK *op) {
   op->kind = Kind_zNonezIRArchPermszK;
 }
@@ -455,44 +422,52 @@ static void RECREATE(zoptionzIRArchPermszK)(struct zoptionzIRArchPermszK *op) {
 }
 
 static void KILL(zoptionzIRArchPermszK)(struct zoptionzIRArchPermszK *op) {
-  {}
+
 }
 
 static void COPY(zoptionzIRArchPermszK)(struct zoptionzIRArchPermszK *rop, struct zoptionzIRArchPermszK op) {
-  {};
+  ;
   rop->kind = op.kind;
-  if (op.kind == Kind_zNonezIRArchPermszK) {
+  switch (op.kind) {
+  case Kind_zNonezIRArchPermszK: {
     rop->variants.zNonezIRArchPermszK = op.variants.zNonezIRArchPermszK;
-  } else if (op.kind == Kind_zSomezIRArchPermszK) {
+    break;
+  }
+  case Kind_zSomezIRArchPermszK: {
     rop->variants.zSomezIRArchPermszK = op.variants.zSomezIRArchPermszK;
+    break;
+  }
   }
 }
 
 static bool EQUAL(zoptionzIRArchPermszK)(struct zoptionzIRArchPermszK op1, struct zoptionzIRArchPermszK op2) {
-  if (op1.kind == Kind_zNonezIRArchPermszK && op2.kind == Kind_zNonezIRArchPermszK) {
+  if (op1.kind != op2.kind) {
+    return false;
+  }
+  switch (op1.kind) {
+  case Kind_zNonezIRArchPermszK: {
     return EQUAL(unit)(op1.variants.zNonezIRArchPermszK, op2.variants.zNonezIRArchPermszK);
-  } else if (op1.kind == Kind_zSomezIRArchPermszK && op2.kind == Kind_zSomezIRArchPermszK) {
+    break;
+  }
+  case Kind_zSomezIRArchPermszK: {
     return EQUAL(zArchPerms)(op1.variants.zSomezIRArchPermszK, op2.variants.zSomezIRArchPermszK);
-  } else return false;
+    break;
+  }
+  }
+  return false;
 }
 
 static void sailgen_NonezIRArchPermszK(struct zoptionzIRArchPermszK *rop, unit op) {
-  {}
+
   rop->kind = Kind_zNonezIRArchPermszK;
   rop->variants.zNonezIRArchPermszK = op;
 }
 
 static void sailgen_SomezIRArchPermszK(struct zoptionzIRArchPermszK *rop, struct zArchPerms op) {
-  {}
+
   rop->kind = Kind_zSomezIRArchPermszK;
   rop->variants.zSomezIRArchPermszK = op;
 }
-
-// struct tuple_(%struct zArchPerms, %enum zExecutionMode)
-struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 {
-  struct zArchPerms ztup0;
-  enum zExecutionMode ztup1;
-};
 
 static void COPY(ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9)(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 *rop, const struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 op) {
   rop->ztup0 = op.ztup0;
@@ -503,17 +478,6 @@ static bool EQUAL(ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9)(s
   return EQUAL(zArchPerms)(op1.ztup0, op2.ztup0) && EQUAL(zExecutionMode)(op1.ztup1, op2.ztup1);
 }
 
-// union option<(RArchPerms,EExecutionMode%)>
-enum kind_zoptionzIz8RArchPermszCEExecutionModez5z9zK { Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK, Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK };
-
-struct zoptionzIz8RArchPermszCEExecutionModez5z9zK {
-  enum kind_zoptionzIz8RArchPermszCEExecutionModez5z9zK kind;
-  union {
-    struct { unit zNonezIz8RArchPermszCEExecutionModez5z9zK; };
-    struct { struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zSomezIz8RArchPermszCEExecutionModez5z9zK; };
-  } variants;
-};
-
 static void CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *op) {
   op->kind = Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK;
 }
@@ -523,8477 +487,62 @@ static void RECREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(struct zoption
 }
 
 static void KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *op) {
-  {}
+
 }
 
 static void COPY(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *rop, struct zoptionzIz8RArchPermszCEExecutionModez5z9zK op) {
-  {};
+  ;
   rop->kind = op.kind;
-  if (op.kind == Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK) {
+  switch (op.kind) {
+  case Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK: {
     rop->variants.zNonezIz8RArchPermszCEExecutionModez5z9zK = op.variants.zNonezIz8RArchPermszCEExecutionModez5z9zK;
-  } else if (op.kind == Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK) {
+    break;
+  }
+  case Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK: {
     rop->variants.zSomezIz8RArchPermszCEExecutionModez5z9zK = op.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK;
+    break;
+  }
   }
 }
 
 static bool EQUAL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK op1, struct zoptionzIz8RArchPermszCEExecutionModez5z9zK op2) {
-  if (op1.kind == Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK && op2.kind == Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK) {
+  if (op1.kind != op2.kind) {
+    return false;
+  }
+  switch (op1.kind) {
+  case Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK: {
     return EQUAL(unit)(op1.variants.zNonezIz8RArchPermszCEExecutionModez5z9zK, op2.variants.zNonezIz8RArchPermszCEExecutionModez5z9zK);
-  } else if (op1.kind == Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK && op2.kind == Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK) {
+    break;
+  }
+  case Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK: {
     return EQUAL(ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9)(op1.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK, op2.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK);
-  } else return false;
+    break;
+  }
+  }
+  return false;
 }
 
 static void sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *rop, unit op) {
-  {}
+
   rop->kind = Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK;
   rop->variants.zNonezIz8RArchPermszCEExecutionModez5z9zK = op;
 }
 
 static void sailgen_SomezIz8RArchPermszCEExecutionModez5z9zK(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *rop, struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 op) {
-  {}
+
   rop->kind = Kind_zSomezIz8RArchPermszCEExecutionModez5z9zK;
   rop->variants.zSomezIz8RArchPermszCEExecutionModez5z9zK = op;
 }
 
-static bool sailgen_neq_int(sail_int, sail_int);
-
-static bool sailgen_neq_int(sail_int zx, sail_int zy)
-{
-  __label__ end_function_1, end_block_exception_2;
-
-  bool zcbz30;
-  bool zgaz30;
-  zgaz30 = eq_int(zx, zy);
-  zcbz30 = not(zgaz30);
-end_function_1: ;
-  return zcbz30;
-end_block_exception_2: ;
-
-  return false;
-}
-
-static bool sailgen_neq_bits(lbits zx, lbits zy)
-{
-  __label__ end_function_4, end_block_exception_5;
-
-  bool zcbz31;
-  bool zgaz31;
-  zgaz31 = eq_bits(zx, zy);
-  zcbz31 = not(zgaz31);
-end_function_4: ;
-  return zcbz31;
-end_block_exception_5: ;
-
-  return false;
-}
-
-static void sailgen_sail_ones(lbits *rop, sail_int);
-
-lbits zghz30;
-
-static void startup_sailgen_sail_ones(void)
-{    CREATE(lbits)(&zghz30);
-}
-
-static void sailgen_sail_ones(lbits *zcbz32, sail_int zn)
-{
-  __label__ end_function_7, end_block_exception_8, end_function_677;
-
-  RECREATE(lbits)(&zghz30);
-  zeros(&zghz30, zn);
-  not_bits((*(&zcbz32)), zghz30);
-end_function_7: ;
-  goto end_function_677;
-end_block_exception_8: ;
-  goto end_function_677;
-end_function_677: ;
-}
-
-
-
-static void finish_sailgen_sail_ones(void)
-{    KILL(lbits)(&zghz30);
-}
-
-static bool sailgen_neq_anythingzItzK(fbits, fbits);
-
-static bool sailgen_neq_anythingzItzK(fbits zx, fbits zy)
-{
-  __label__ end_function_10, end_block_exception_11;
-
-  bool zcbz33;
-  bool zgaz33;
-  zgaz33 = eq_fbits(zy, zx);
-  zcbz33 = not(zgaz33);
-end_function_10: ;
-  return zcbz33;
-end_block_exception_11: ;
-
-  return false;
-}
-
-static fbits sailgen_not_bit(fbits);
-
-static fbits sailgen_not_bit(fbits zb)
-{
-  __label__ end_function_13, end_block_exception_14;
-
-  fbits zcbz34;
-  bool zgaz34;
-  zgaz34 = eq_bit(zb, UINT64_C(1));
-  if (zgaz34) {  zcbz34 = UINT64_C(0);  } else {  zcbz34 = UINT64_C(1);  }
-end_function_13: ;
-  return zcbz34;
-end_block_exception_14: ;
-
-  return UINT64_C(0);
-}
-
-static bool sailgen_not(bool);
-
-static bool sailgen_not(bool zb)
-{
-  __label__ end_function_16, end_block_exception_17;
-
-  bool zcbz35;
-  zcbz35 = not(zb);
-end_function_16: ;
-  return zcbz35;
-end_block_exception_17: ;
-
-  return false;
-}
-
-static void sailgen_zzero_extend(lbits *rop, sail_int, lbits);
-
-static void sailgen_zzero_extend(lbits *zcbz36, sail_int zm, lbits zv)
-{
-  __label__ end_function_19, end_block_exception_20, end_function_676;
-
-  zero_extend((*(&zcbz36)), zv, zm);
-end_function_19: ;
-  goto end_function_676;
-end_block_exception_20: ;
-  goto end_function_676;
-end_function_676: ;
-}
-
-static void sailgen_zzeros_implicit(lbits *rop, sail_int);
-
-static void sailgen_zzeros_implicit(lbits *zcbz37, sail_int zn)
-{
-  __label__ end_function_22, end_block_exception_23, end_function_675;
-
-  zeros((*(&zcbz37)), zn);
-end_function_22: ;
-  goto end_function_675;
-end_block_exception_23: ;
-  goto end_function_675;
-end_function_675: ;
-}
-
-static void sailgen_ones(lbits *rop, sail_int);
-
-static void sailgen_ones(lbits *zcbz38, sail_int zn)
-{
-  __label__ end_function_25, end_block_exception_26, end_function_674;
-
-  sailgen_sail_ones((*(&zcbz38)), zn);
-end_function_25: ;
-  goto end_function_674;
-end_block_exception_26: ;
-  goto end_function_674;
-end_function_674: ;
-}
-
-static uint64_t sailgen_bool_bits_forwards(bool);
-
-static bool sailgen_bool_bits_backwards(uint64_t);
-
-static uint64_t sailgen_bool_bits_forwards(bool zargz3)
-{
-  __label__ case_30, case_29, finish_match_28, end_function_31, end_block_exception_32;
-
-  uint64_t zcbz39;
-  {
-    bool zp0z3;
-    zp0z3 = zargz3;
-    bool zgsz32;
-    zgsz32 = eq_bool(zp0z3, true);
-    if (!(zgsz32)) {  goto case_30;  }
-    zcbz39 = UINT64_C(0b1);
-    goto finish_match_28;
-  }
-case_30: ;
-  {
-    bool zuz30;
-    zuz30 = zargz3;
-    bool zgsz31;
-    zgsz31 = eq_bool(zuz30, false);
-    if (!(zgsz31)) {  goto case_29;  }
-    zcbz39 = UINT64_C(0b0);
-    goto finish_match_28;
-  }
-case_29: ;
-finish_match_28: ;
-end_function_31: ;
-  return zcbz39;
-end_block_exception_32: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static uint64_t sailgen_bool_bits_forwards_infallible(bool);
-
-static uint64_t sailgen_bool_bits_forwards_infallible(bool zargz3)
-{
-  __label__ case_35, case_34, finish_match_33, end_function_36, end_block_exception_37;
-
-  uint64_t zcbz310;
-  {
-    bool zp0z3;
-    zp0z3 = zargz3;
-    bool zgsz35;
-    zgsz35 = eq_bool(zp0z3, true);
-    if (!(zgsz35)) {  goto case_35;  }
-    zcbz310 = UINT64_C(0b1);
-    goto finish_match_33;
-  }
-case_35: ;
-  {
-    bool zuz31;
-    zuz31 = zargz3;
-    bool zgsz34;
-    zgsz34 = eq_bool(zuz31, false);
-    if (!(zgsz34)) {  goto case_34;  }
-    zcbz310 = UINT64_C(0b0);
-    goto finish_match_33;
-  }
-case_34: ;
-finish_match_33: ;
-end_function_36: ;
-  return zcbz310;
-end_block_exception_37: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static bool sailgen_bool_bits_backwards(uint64_t zargz3)
-{
-  __label__ case_41, case_40, finish_match_39, end_function_42, end_block_exception_43;
-
-  bool zcbz311;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz38;
-    zgsz38 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz38)) {  goto case_41;  }
-    zcbz311 = true;
-    goto finish_match_39;
-  }
-case_41: ;
-  {
-    zcbz311 = false;
-    goto finish_match_39;
-  }
-case_40: ;
-finish_match_39: ;
-end_function_42: ;
-  return zcbz311;
-end_block_exception_43: ;
-
-  return false;
-}
-
-static bool sailgen_bool_bits_backwards_infallible(uint64_t);
-
-static bool sailgen_bool_bits_backwards_infallible(uint64_t zargz3)
-{
-  __label__ case_46, case_45, finish_match_44, end_function_47, end_block_exception_48;
-
-  bool zcbz312;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz311;
-    zgsz311 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz311)) {  goto case_46;  }
-    zcbz312 = true;
-    goto finish_match_44;
-  }
-case_46: ;
-  {
-    zcbz312 = false;
-    goto finish_match_44;
-  }
-case_45: ;
-finish_match_44: ;
-end_function_47: ;
-  return zcbz312;
-end_block_exception_48: ;
-
-  return false;
-}
-
-static void sailgen_to_bits(lbits *rop, sail_int, sail_int);
-
-sail_int zghz31;
-
-static void startup_sailgen_to_bits(void)
-{    CREATE(sail_int)(&zghz31);
-}
-
-static void sailgen_to_bits(lbits *zcbz313, sail_int zl, sail_int zn)
-{
-  __label__ end_function_50, end_block_exception_51, end_function_673;
-
-  {
-    RECREATE(sail_int)(&zghz31);
-    CONVERT_OF(sail_int, mach_int)(&zghz31, INT64_C(0));
-    get_slice_int((*(&zcbz313)), zl, zn, zghz31);
-  }
-end_function_50: ;
-  goto end_function_673;
-end_block_exception_51: ;
-  goto end_function_673;
-end_function_673: ;
-}
-
-
-
-static void finish_sailgen_to_bits(void)
-{    KILL(sail_int)(&zghz31);
-}
-
-static bool sailgen_z8operatorz0zI_uz9(lbits, lbits);
-
-static bool sailgen_z8operatorz0zK_uz9(lbits, lbits);
-
-sail_int zghz32;
-sail_int zghz33;
-
-static void startup_sailgen_z8operatorz0zI_uz9(void)
-{
-  CREATE(sail_int)(&zghz32);
-  CREATE(sail_int)(&zghz33);
-}
-
-static bool sailgen_z8operatorz0zI_uz9(lbits zx, lbits zy)
-{
-  __label__ end_function_53, end_block_exception_54;
-
-  bool zcbz314;
-  RECREATE(sail_int)(&zghz32);
-  sail_unsigned(&zghz32, zx);
-  RECREATE(sail_int)(&zghz33);
-  sail_unsigned(&zghz33, zy);
-  zcbz314 = lt(zghz32, zghz33);
-end_function_53: ;
-  return zcbz314;
-end_block_exception_54: ;
-
-  return false;
-}
-
-
-
-static void finish_sailgen_z8operatorz0zI_uz9(void)
-{
-  KILL(sail_int)(&zghz33);
-  KILL(sail_int)(&zghz32);
-}
-
-sail_int zghz34;
-sail_int zghz35;
-
-static void startup_sailgen_z8operatorz0zK_uz9(void)
-{
-  CREATE(sail_int)(&zghz34);
-  CREATE(sail_int)(&zghz35);
-}
-
-static bool sailgen_z8operatorz0zK_uz9(lbits zx, lbits zy)
-{
-  __label__ end_function_56, end_block_exception_57;
-
-  bool zcbz315;
-  RECREATE(sail_int)(&zghz34);
-  sail_unsigned(&zghz34, zx);
-  RECREATE(sail_int)(&zghz35);
-  sail_unsigned(&zghz35, zy);
-  zcbz315 = gt(zghz34, zghz35);
-end_function_56: ;
-  return zcbz315;
-end_block_exception_57: ;
-
-  return false;
-}
-
-
-
-static void finish_sailgen_z8operatorz0zK_uz9(void)
-{
-  KILL(sail_int)(&zghz35);
-  KILL(sail_int)(&zghz34);
-}
-
-static int64_t zlog2_xlen;
-static void create_letbind_0(void) {
-
-
-  int64_t zgsz312;
-  zgsz312 = INT64_C(5);
-  zlog2_xlen = zgsz312;
-let_end_58: ;
-}
-static void kill_letbind_0(void) {
-}
-
-static int64_t zlog2_xlen_bytes;
-static void create_letbind_1(void) {
-
-
-  int64_t zgsz313;
-  zgsz313 = INT64_C(2);
-  zlog2_xlen_bytes = zgsz313;
-let_end_59: ;
-}
-static void kill_letbind_1(void) {
-}
-
-static int64_t zxlen_bytes;
-static void create_letbind_2(void) {
-
-
-  int64_t zgsz314;
-  zgsz314 = INT64_C(4);
-  zxlen_bytes = zgsz314;
-let_end_60: ;
-}
-static void kill_letbind_2(void) {
-}
-
-static int64_t zxlen;
-static void create_letbind_3(void) {
-
-
-  int64_t zgsz315;
-  zgsz315 = INT64_C(32);
-  zxlen = zgsz315;
-let_end_61: ;
-}
-static void kill_letbind_3(void) {
-}
-
-static int64_t zasidlen;
-static void create_letbind_4(void) {
-
-
-  int64_t zgsz316;
-  zgsz316 = INT64_C(9);
-  zasidlen = zgsz316;
-let_end_62: ;
-}
-static void kill_letbind_4(void) {
-}
-
-static void sailgen_MAX(sail_int *rop, sail_int);
-
-sail_int zghz36;
-sail_int zghz37;
-
-static void startup_sailgen_MAX(void)
-{
-  CREATE(sail_int)(&zghz36);
-  CREATE(sail_int)(&zghz37);
-}
-
-static void sailgen_MAX(sail_int *zcbz316, sail_int zn)
-{
-  __label__ end_function_64, end_block_exception_65, end_function_672;
-
-  RECREATE(sail_int)(&zghz36);
-  pow2(&zghz36, zn);
-  {
-    RECREATE(sail_int)(&zghz37);
-    CONVERT_OF(sail_int, mach_int)(&zghz37, INT64_C(1));
-    sub_int((*(&zcbz316)), zghz36, zghz37);
-  }
-end_function_64: ;
-  goto end_function_672;
-end_block_exception_65: ;
-  goto end_function_672;
-end_function_672: ;
-}
-
-
-
-static void finish_sailgen_MAX(void)
-{
-  KILL(sail_int)(&zghz37);
-  KILL(sail_int)(&zghz36);
-}
-
-static uint64_t sailgen_execution_mode_encdec_forwards(enum zExecutionMode);
-
-static enum zExecutionMode sailgen_execution_mode_encdec_backwards(uint64_t);
-
-static bool sailgen_execution_mode_encdec_forwards_matches(enum zExecutionMode);
-
-static uint64_t sailgen_execution_mode_encdec_forwards(enum zExecutionMode zargz3)
-{
-  __label__ case_69, case_68, finish_match_67, end_function_70, end_block_exception_71;
-
-  uint64_t zcbz317;
-  {
-    if ((zIntPtrMode != zargz3)) goto case_69;
-    zcbz317 = UINT64_C(0b1);
-    goto finish_match_67;
-  }
-case_69: ;
-  {
-    /* complete */
-    zcbz317 = UINT64_C(0b0);
-    goto finish_match_67;
-  }
-case_68: ;
-finish_match_67: ;
-end_function_70: ;
-  return zcbz317;
-end_block_exception_71: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static uint64_t sailgen_execution_mode_encdec_forwards_infallible(enum zExecutionMode);
-
-static uint64_t sailgen_execution_mode_encdec_forwards_infallible(enum zExecutionMode zargz3)
-{
-  __label__ case_74, case_73, finish_match_72, end_function_75, end_block_exception_76;
-
-  uint64_t zcbz318;
-  {
-    if ((zIntPtrMode != zargz3)) goto case_74;
-    zcbz318 = UINT64_C(0b1);
-    goto finish_match_72;
-  }
-case_74: ;
-  {
-    /* complete */
-    zcbz318 = UINT64_C(0b0);
-    goto finish_match_72;
-  }
-case_73: ;
-finish_match_72: ;
-end_function_75: ;
-  return zcbz318;
-end_block_exception_76: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static enum zExecutionMode sailgen_execution_mode_encdec_backwards(uint64_t zargz3)
-{
-  __label__ case_80, case_79, finish_match_78, end_function_81, end_block_exception_82;
-
-  enum zExecutionMode zcbz319;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz325;
-    zgsz325 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz325)) {  goto case_80;  }
-    zcbz319 = zIntPtrMode;
-    goto finish_match_78;
-  }
-case_80: ;
-  {
-    zcbz319 = zCapPtrMode;
-    goto finish_match_78;
-  }
-case_79: ;
-finish_match_78: ;
-end_function_81: ;
-  return zcbz319;
-end_block_exception_82: ;
-
-  return zCapPtrMode;
-}
-
-static enum zExecutionMode sailgen_execution_mode_encdec_backwards_infallible(uint64_t);
-
-static enum zExecutionMode sailgen_execution_mode_encdec_backwards_infallible(uint64_t zargz3)
-{
-  __label__ case_85, case_84, finish_match_83, end_function_86, end_block_exception_87;
-
-  enum zExecutionMode zcbz320;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz328;
-    zgsz328 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz328)) {  goto case_85;  }
-    zcbz320 = zIntPtrMode;
-    goto finish_match_83;
-  }
-case_85: ;
-  {
-    zcbz320 = zCapPtrMode;
-    goto finish_match_83;
-  }
-case_84: ;
-finish_match_83: ;
-end_function_86: ;
-  return zcbz320;
-end_block_exception_87: ;
-
-  return zCapPtrMode;
-}
-
-static bool sailgen_execution_mode_encdec_forwards_matches(enum zExecutionMode zargz3)
-{
-  __label__ case_92, case_91, case_90, finish_match_89, end_function_93, end_block_exception_94;
-
-  bool zcbz321;
-  {
-    if ((zIntPtrMode != zargz3)) goto case_92;
-    zcbz321 = true;
-    goto finish_match_89;
-  }
-case_92: ;
-  {
-    if ((zCapPtrMode != zargz3)) goto case_91;
-    zcbz321 = true;
-    goto finish_match_89;
-  }
-case_91: ;
-  {
-    zcbz321 = false;
-    goto finish_match_89;
-  }
-case_90: ;
-finish_match_89: ;
-end_function_93: ;
-  return zcbz321;
-end_block_exception_94: ;
-
-  return false;
-}
-
-static struct zArchPerms znull_perms;
-static void create_letbind_5(void) {
-
-
-  struct zArchPerms zgsz334;
-  struct zArchPerms zgsz333;
-  zgsz333.zASR = false;
-  zgsz333.zC = false;
-  zgsz333.zEL = false;
-  zgsz333.zLM = false;
-  zgsz333.zR = false;
-  zgsz333.zSL = false;
-  zgsz333.zW = false;
-  zgsz333.zX = false;
-  zgsz334 = zgsz333;
-  znull_perms = zgsz334;
-let_end_95: ;
-}
-static void kill_letbind_5(void) {
-}
-
-static int64_t zlog2_cap_sizze;
-static void create_letbind_6(void) {
-
-
-  int64_t zgsz335;
-  zgsz335 = INT64_C(3);
-  zlog2_cap_sizze = zgsz335;
-let_end_96: ;
-}
-static void kill_letbind_6(void) {
-}
-
-static int64_t zcap_sd_perms_width;
-static void create_letbind_7(void) {
-
-
-  int64_t zgsz336;
-  zgsz336 = INT64_C(2);
-  zcap_sd_perms_width = zgsz336;
-let_end_97: ;
-}
-static void kill_letbind_7(void) {
-}
-
-static int64_t zcap_reserved_1_width;
-static void create_letbind_8(void) {
-
-
-  int64_t zgsz337;
-  zgsz337 = INT64_C(1);
-  zcap_reserved_1_width = zgsz337;
-let_end_98: ;
-}
-static void kill_letbind_8(void) {
-}
-
-static int64_t zcap_reserved_0_width;
-static void create_letbind_9(void) {
-
-
-  int64_t zgsz338;
-  zgsz338 = INT64_C(2);
-  zcap_reserved_0_width = zgsz338;
-let_end_99: ;
-}
-static void kill_letbind_9(void) {
-}
-
-static int64_t zcap_mantissa_width;
-static void create_letbind_10(void) {
-
-
-  int64_t zgsz339;
-  zgsz339 = INT64_C(10);
-  zcap_mantissa_width = zgsz339;
-let_end_100: ;
-}
-static void kill_letbind_10(void) {
-}
-
-static int64_t zcap_E_width;
-static void create_letbind_11(void) {
-
-
-  int64_t zgsz340;
-  zgsz340 = INT64_C(5);
-  zcap_E_width = zgsz340;
-let_end_101: ;
-}
-static void kill_letbind_11(void) {
-}
-
-static int64_t zcap_AP_M_width;
-static void create_letbind_12(void) {
-
-
-  int64_t zgsz341;
-  zgsz341 = INT64_C(5);
-  zcap_AP_M_width = zgsz341;
-let_end_102: ;
-}
-static void kill_letbind_12(void) {
-}
-
-static bool zcap_use_L8;
-static void create_letbind_13(void) {
-
-
-  bool zgsz342;
-  zgsz342 = true;
-  zcap_use_L8 = zgsz342;
-let_end_103: ;
-}
-static void kill_letbind_13(void) {
-}
-
-static struct zEncMetadata sailgen_Mk_EncMetadata(uint64_t);
-
-struct zEncMetadata zghz38;
-
-static void startup_sailgen_Mk_EncMetadata(void)
-{
-}
-
-static struct zEncMetadata sailgen_Mk_EncMetadata(uint64_t zv)
-{
-  __label__ end_function_105, end_block_exception_106;
-
-  struct zEncMetadata zghz38;
-  zghz38.zbits = zv;
-end_function_105: ;
-  return zghz38;
-end_block_exception_106: ;
-  struct zEncMetadata zcbz386 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz386;
-}
-
-
-
-static void finish_sailgen_Mk_EncMetadata(void)
-{
-}
-
-static uint64_t sailgen__get_EncMetadata_AP_M(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_AP_M(struct zEncMetadata zv)
-{
-  __label__ end_function_108, end_block_exception_109;
-
-  uint64_t zcbz323;
-  uint64_t zgaz310;
-  zgaz310 = zv.zbits;
-  zcbz323 = (safe_rshift(UINT64_MAX, 64 - 5) & (zgaz310 >> INT64_C(25)));
-end_function_108: ;
-  return zcbz323;
-end_block_exception_109: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_AP_M(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz39;
-lbits zghz310;
-sail_int zghz311;
-sail_int zghz312;
-lbits zghz313;
-lbits zghz314;
-
-static void startup_sailgen__update_EncMetadata_AP_M(void)
-{
-
-  CREATE(lbits)(&zghz310);
-  CREATE(sail_int)(&zghz311);
-  CREATE(sail_int)(&zghz312);
-  CREATE(lbits)(&zghz313);
-  CREATE(lbits)(&zghz314);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_AP_M(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_111, end_block_exception_112;
-
-  struct zEncMetadata zghz39;
-  uint64_t zgaz312;
-  {
-    uint64_t zgaz311;
-    zgaz311 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz310);
-      CONVERT_OF(lbits, fbits)(&zghz310, zgaz311, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz311);
-      CONVERT_OF(sail_int, mach_int)(&zghz311, INT64_C(29));
-      RECREATE(sail_int)(&zghz312);
-      CONVERT_OF(sail_int, mach_int)(&zghz312, INT64_C(25));
-      RECREATE(lbits)(&zghz313);
-      CONVERT_OF(lbits, fbits)(&zghz313, zx, UINT64_C(5) , true);
-      RECREATE(lbits)(&zghz314);
-      vector_update_subrange_lbits(&zghz314, zghz310, zghz311, zghz312, zghz313);
-      zgaz312 = CONVERT_OF(fbits, lbits)(zghz314, true);
-    }
-  }
-  zghz39 = zv;
-  zghz39.zbits = zgaz312;
-end_function_111: ;
-  return zghz39;
-end_block_exception_112: ;
-  struct zEncMetadata zcbz387 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz387;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_AP_M(void)
-{
-  KILL(lbits)(&zghz314);
-  KILL(lbits)(&zghz313);
-  KILL(sail_int)(&zghz312);
-  KILL(sail_int)(&zghz311);
-  KILL(lbits)(&zghz310);
-}
-
-static uint64_t sailgen__get_EncMetadata_BE(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_BE(struct zEncMetadata zv)
-{
-  __label__ end_function_114, end_block_exception_115;
-
-  uint64_t zcbz325;
-  uint64_t zgaz313;
-  zgaz313 = zv.zbits;
-  zcbz325 = (safe_rshift(UINT64_MAX, 64 - 2) & (zgaz313 >> INT64_C(0)));
-end_function_114: ;
-  return zcbz325;
-end_block_exception_115: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_BE(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz315;
-lbits zghz316;
-sail_int zghz317;
-sail_int zghz318;
-lbits zghz319;
-lbits zghz320;
-
-static void startup_sailgen__update_EncMetadata_BE(void)
-{
-
-  CREATE(lbits)(&zghz316);
-  CREATE(sail_int)(&zghz317);
-  CREATE(sail_int)(&zghz318);
-  CREATE(lbits)(&zghz319);
-  CREATE(lbits)(&zghz320);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_BE(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_117, end_block_exception_118;
-
-  struct zEncMetadata zghz315;
-  uint64_t zgaz315;
-  {
-    uint64_t zgaz314;
-    zgaz314 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz316);
-      CONVERT_OF(lbits, fbits)(&zghz316, zgaz314, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz317);
-      CONVERT_OF(sail_int, mach_int)(&zghz317, INT64_C(1));
-      RECREATE(sail_int)(&zghz318);
-      CONVERT_OF(sail_int, mach_int)(&zghz318, INT64_C(0));
-      RECREATE(lbits)(&zghz319);
-      CONVERT_OF(lbits, fbits)(&zghz319, zx, UINT64_C(2) , true);
-      RECREATE(lbits)(&zghz320);
-      vector_update_subrange_lbits(&zghz320, zghz316, zghz317, zghz318, zghz319);
-      zgaz315 = CONVERT_OF(fbits, lbits)(zghz320, true);
-    }
-  }
-  zghz315 = zv;
-  zghz315.zbits = zgaz315;
-end_function_117: ;
-  return zghz315;
-end_block_exception_118: ;
-  struct zEncMetadata zcbz388 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz388;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_BE(void)
-{
-  KILL(lbits)(&zghz320);
-  KILL(lbits)(&zghz319);
-  KILL(sail_int)(&zghz318);
-  KILL(sail_int)(&zghz317);
-  KILL(lbits)(&zghz316);
-}
-
-static uint64_t sailgen__get_EncMetadata_Bm(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_Bm(struct zEncMetadata zv)
-{
-  __label__ end_function_120, end_block_exception_121;
-
-  uint64_t zcbz327;
-  uint64_t zgaz316;
-  zgaz316 = zv.zbits;
-  zcbz327 = (safe_rshift(UINT64_MAX, 64 - 8) & (zgaz316 >> INT64_C(2)));
-end_function_120: ;
-  return zcbz327;
-end_block_exception_121: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_Bm(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz321;
-lbits zghz322;
-sail_int zghz323;
-sail_int zghz324;
-lbits zghz325;
-lbits zghz326;
-
-static void startup_sailgen__update_EncMetadata_Bm(void)
-{
-
-  CREATE(lbits)(&zghz322);
-  CREATE(sail_int)(&zghz323);
-  CREATE(sail_int)(&zghz324);
-  CREATE(lbits)(&zghz325);
-  CREATE(lbits)(&zghz326);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_Bm(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_123, end_block_exception_124;
-
-  struct zEncMetadata zghz321;
-  uint64_t zgaz318;
-  {
-    uint64_t zgaz317;
-    zgaz317 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz322);
-      CONVERT_OF(lbits, fbits)(&zghz322, zgaz317, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz323);
-      CONVERT_OF(sail_int, mach_int)(&zghz323, INT64_C(9));
-      RECREATE(sail_int)(&zghz324);
-      CONVERT_OF(sail_int, mach_int)(&zghz324, INT64_C(2));
-      RECREATE(lbits)(&zghz325);
-      CONVERT_OF(lbits, fbits)(&zghz325, zx, UINT64_C(8) , true);
-      RECREATE(lbits)(&zghz326);
-      vector_update_subrange_lbits(&zghz326, zghz322, zghz323, zghz324, zghz325);
-      zgaz318 = CONVERT_OF(fbits, lbits)(zghz326, true);
-    }
-  }
-  zghz321 = zv;
-  zghz321.zbits = zgaz318;
-end_function_123: ;
-  return zghz321;
-end_block_exception_124: ;
-  struct zEncMetadata zcbz389 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz389;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_Bm(void)
-{
-  KILL(lbits)(&zghz326);
-  KILL(lbits)(&zghz325);
-  KILL(sail_int)(&zghz324);
-  KILL(sail_int)(&zghz323);
-  KILL(lbits)(&zghz322);
-}
-
-static uint64_t sailgen__get_EncMetadata_CL(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_CL(struct zEncMetadata zv)
-{
-  __label__ end_function_126, end_block_exception_127;
-
-  uint64_t zcbz329;
-  uint64_t zgaz319;
-  zgaz319 = zv.zbits;
-  zcbz329 = (safe_rshift(UINT64_MAX, 64 - 1) & (zgaz319 >> INT64_C(24)));
-end_function_126: ;
-  return zcbz329;
-end_block_exception_127: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_CL(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz327;
-lbits zghz328;
-sail_int zghz329;
-sail_int zghz330;
-lbits zghz331;
-lbits zghz332;
-
-static void startup_sailgen__update_EncMetadata_CL(void)
-{
-
-  CREATE(lbits)(&zghz328);
-  CREATE(sail_int)(&zghz329);
-  CREATE(sail_int)(&zghz330);
-  CREATE(lbits)(&zghz331);
-  CREATE(lbits)(&zghz332);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_CL(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_129, end_block_exception_130;
-
-  struct zEncMetadata zghz327;
-  uint64_t zgaz321;
-  {
-    uint64_t zgaz320;
-    zgaz320 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz328);
-      CONVERT_OF(lbits, fbits)(&zghz328, zgaz320, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz329);
-      CONVERT_OF(sail_int, mach_int)(&zghz329, INT64_C(24));
-      RECREATE(sail_int)(&zghz330);
-      CONVERT_OF(sail_int, mach_int)(&zghz330, INT64_C(24));
-      RECREATE(lbits)(&zghz331);
-      CONVERT_OF(lbits, fbits)(&zghz331, zx, UINT64_C(1) , true);
-      RECREATE(lbits)(&zghz332);
-      vector_update_subrange_lbits(&zghz332, zghz328, zghz329, zghz330, zghz331);
-      zgaz321 = CONVERT_OF(fbits, lbits)(zghz332, true);
-    }
-  }
-  zghz327 = zv;
-  zghz327.zbits = zgaz321;
-end_function_129: ;
-  return zghz327;
-end_block_exception_130: ;
-  struct zEncMetadata zcbz390 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz390;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_CL(void)
-{
-  KILL(lbits)(&zghz332);
-  KILL(lbits)(&zghz331);
-  KILL(sail_int)(&zghz330);
-  KILL(sail_int)(&zghz329);
-  KILL(lbits)(&zghz328);
-}
-
-static uint64_t sailgen__get_EncMetadata_CT(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_CT(struct zEncMetadata zv)
-{
-  __label__ end_function_132, end_block_exception_133;
-
-  uint64_t zcbz331;
-  uint64_t zgaz322;
-  zgaz322 = zv.zbits;
-  zcbz331 = (safe_rshift(UINT64_MAX, 64 - 1) & (zgaz322 >> INT64_C(20)));
-end_function_132: ;
-  return zcbz331;
-end_block_exception_133: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_CT(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz333;
-lbits zghz334;
-sail_int zghz335;
-sail_int zghz336;
-lbits zghz337;
-lbits zghz338;
-
-static void startup_sailgen__update_EncMetadata_CT(void)
-{
-
-  CREATE(lbits)(&zghz334);
-  CREATE(sail_int)(&zghz335);
-  CREATE(sail_int)(&zghz336);
-  CREATE(lbits)(&zghz337);
-  CREATE(lbits)(&zghz338);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_CT(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_135, end_block_exception_136;
-
-  struct zEncMetadata zghz333;
-  uint64_t zgaz324;
-  {
-    uint64_t zgaz323;
-    zgaz323 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz334);
-      CONVERT_OF(lbits, fbits)(&zghz334, zgaz323, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz335);
-      CONVERT_OF(sail_int, mach_int)(&zghz335, INT64_C(20));
-      RECREATE(sail_int)(&zghz336);
-      CONVERT_OF(sail_int, mach_int)(&zghz336, INT64_C(20));
-      RECREATE(lbits)(&zghz337);
-      CONVERT_OF(lbits, fbits)(&zghz337, zx, UINT64_C(1) , true);
-      RECREATE(lbits)(&zghz338);
-      vector_update_subrange_lbits(&zghz338, zghz334, zghz335, zghz336, zghz337);
-      zgaz324 = CONVERT_OF(fbits, lbits)(zghz338, true);
-    }
-  }
-  zghz333 = zv;
-  zghz333.zbits = zgaz324;
-end_function_135: ;
-  return zghz333;
-end_block_exception_136: ;
-  struct zEncMetadata zcbz391 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz391;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_CT(void)
-{
-  KILL(lbits)(&zghz338);
-  KILL(lbits)(&zghz337);
-  KILL(sail_int)(&zghz336);
-  KILL(sail_int)(&zghz335);
-  KILL(lbits)(&zghz334);
-}
-
-static uint64_t sailgen__get_EncMetadata_EF(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_EF(struct zEncMetadata zv)
-{
-  __label__ end_function_138, end_block_exception_139;
-
-  uint64_t zcbz333;
-  uint64_t zgaz325;
-  zgaz325 = zv.zbits;
-  zcbz333 = (safe_rshift(UINT64_MAX, 64 - 1) & (zgaz325 >> INT64_C(19)));
-end_function_138: ;
-  return zcbz333;
-end_block_exception_139: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_EF(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz339;
-lbits zghz340;
-sail_int zghz341;
-sail_int zghz342;
-lbits zghz343;
-lbits zghz344;
-
-static void startup_sailgen__update_EncMetadata_EF(void)
-{
-
-  CREATE(lbits)(&zghz340);
-  CREATE(sail_int)(&zghz341);
-  CREATE(sail_int)(&zghz342);
-  CREATE(lbits)(&zghz343);
-  CREATE(lbits)(&zghz344);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_EF(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_141, end_block_exception_142;
-
-  struct zEncMetadata zghz339;
-  uint64_t zgaz327;
-  {
-    uint64_t zgaz326;
-    zgaz326 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz340);
-      CONVERT_OF(lbits, fbits)(&zghz340, zgaz326, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz341);
-      CONVERT_OF(sail_int, mach_int)(&zghz341, INT64_C(19));
-      RECREATE(sail_int)(&zghz342);
-      CONVERT_OF(sail_int, mach_int)(&zghz342, INT64_C(19));
-      RECREATE(lbits)(&zghz343);
-      CONVERT_OF(lbits, fbits)(&zghz343, zx, UINT64_C(1) , true);
-      RECREATE(lbits)(&zghz344);
-      vector_update_subrange_lbits(&zghz344, zghz340, zghz341, zghz342, zghz343);
-      zgaz327 = CONVERT_OF(fbits, lbits)(zghz344, true);
-    }
-  }
-  zghz339 = zv;
-  zghz339.zbits = zgaz327;
-end_function_141: ;
-  return zghz339;
-end_block_exception_142: ;
-  struct zEncMetadata zcbz392 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz392;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_EF(void)
-{
-  KILL(lbits)(&zghz344);
-  KILL(lbits)(&zghz343);
-  KILL(sail_int)(&zghz342);
-  KILL(sail_int)(&zghz341);
-  KILL(lbits)(&zghz340);
-}
-
-static uint64_t sailgen__get_EncMetadata_L8(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_L8(struct zEncMetadata zv)
-{
-  __label__ end_function_144, end_block_exception_145;
-
-  uint64_t zcbz335;
-  uint64_t zgaz328;
-  zgaz328 = zv.zbits;
-  zcbz335 = (safe_rshift(UINT64_MAX, 64 - 1) & (zgaz328 >> INT64_C(18)));
-end_function_144: ;
-  return zcbz335;
-end_block_exception_145: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_L8(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz345;
-lbits zghz346;
-sail_int zghz347;
-sail_int zghz348;
-lbits zghz349;
-lbits zghz350;
-
-static void startup_sailgen__update_EncMetadata_L8(void)
-{
-
-  CREATE(lbits)(&zghz346);
-  CREATE(sail_int)(&zghz347);
-  CREATE(sail_int)(&zghz348);
-  CREATE(lbits)(&zghz349);
-  CREATE(lbits)(&zghz350);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_L8(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_147, end_block_exception_148;
-
-  struct zEncMetadata zghz345;
-  uint64_t zgaz330;
-  {
-    uint64_t zgaz329;
-    zgaz329 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz346);
-      CONVERT_OF(lbits, fbits)(&zghz346, zgaz329, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz347);
-      CONVERT_OF(sail_int, mach_int)(&zghz347, INT64_C(18));
-      RECREATE(sail_int)(&zghz348);
-      CONVERT_OF(sail_int, mach_int)(&zghz348, INT64_C(18));
-      RECREATE(lbits)(&zghz349);
-      CONVERT_OF(lbits, fbits)(&zghz349, zx, UINT64_C(1) , true);
-      RECREATE(lbits)(&zghz350);
-      vector_update_subrange_lbits(&zghz350, zghz346, zghz347, zghz348, zghz349);
-      zgaz330 = CONVERT_OF(fbits, lbits)(zghz350, true);
-    }
-  }
-  zghz345 = zv;
-  zghz345.zbits = zgaz330;
-end_function_147: ;
-  return zghz345;
-end_block_exception_148: ;
-  struct zEncMetadata zcbz393 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz393;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_L8(void)
-{
-  KILL(lbits)(&zghz350);
-  KILL(lbits)(&zghz349);
-  KILL(sail_int)(&zghz348);
-  KILL(sail_int)(&zghz347);
-  KILL(lbits)(&zghz346);
-}
-
-static uint64_t sailgen__get_EncMetadata_SDP(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_SDP(struct zEncMetadata zv)
-{
-  __label__ end_function_150, end_block_exception_151;
-
-  uint64_t zcbz337;
-  uint64_t zgaz331;
-  zgaz331 = zv.zbits;
-  zcbz337 = (safe_rshift(UINT64_MAX, 64 - 2) & (zgaz331 >> INT64_C(30)));
-end_function_150: ;
-  return zcbz337;
-end_block_exception_151: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_SDP(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz351;
-lbits zghz352;
-sail_int zghz353;
-sail_int zghz354;
-lbits zghz355;
-lbits zghz356;
-
-static void startup_sailgen__update_EncMetadata_SDP(void)
-{
-
-  CREATE(lbits)(&zghz352);
-  CREATE(sail_int)(&zghz353);
-  CREATE(sail_int)(&zghz354);
-  CREATE(lbits)(&zghz355);
-  CREATE(lbits)(&zghz356);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_SDP(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_153, end_block_exception_154;
-
-  struct zEncMetadata zghz351;
-  uint64_t zgaz333;
-  {
-    uint64_t zgaz332;
-    zgaz332 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz352);
-      CONVERT_OF(lbits, fbits)(&zghz352, zgaz332, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz353);
-      CONVERT_OF(sail_int, mach_int)(&zghz353, INT64_C(31));
-      RECREATE(sail_int)(&zghz354);
-      CONVERT_OF(sail_int, mach_int)(&zghz354, INT64_C(30));
-      RECREATE(lbits)(&zghz355);
-      CONVERT_OF(lbits, fbits)(&zghz355, zx, UINT64_C(2) , true);
-      RECREATE(lbits)(&zghz356);
-      vector_update_subrange_lbits(&zghz356, zghz352, zghz353, zghz354, zghz355);
-      zgaz333 = CONVERT_OF(fbits, lbits)(zghz356, true);
-    }
-  }
-  zghz351 = zv;
-  zghz351.zbits = zgaz333;
-end_function_153: ;
-  return zghz351;
-end_block_exception_154: ;
-  struct zEncMetadata zcbz394 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz394;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_SDP(void)
-{
-  KILL(lbits)(&zghz356);
-  KILL(lbits)(&zghz355);
-  KILL(sail_int)(&zghz354);
-  KILL(sail_int)(&zghz353);
-  KILL(lbits)(&zghz352);
-}
-
-static uint64_t sailgen__get_EncMetadata_TE(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_TE(struct zEncMetadata zv)
-{
-  __label__ end_function_156, end_block_exception_157;
-
-  uint64_t zcbz339;
-  uint64_t zgaz334;
-  zgaz334 = zv.zbits;
-  zcbz339 = (safe_rshift(UINT64_MAX, 64 - 2) & (zgaz334 >> INT64_C(10)));
-end_function_156: ;
-  return zcbz339;
-end_block_exception_157: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_TE(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz357;
-lbits zghz358;
-sail_int zghz359;
-sail_int zghz360;
-lbits zghz361;
-lbits zghz362;
-
-static void startup_sailgen__update_EncMetadata_TE(void)
-{
-
-  CREATE(lbits)(&zghz358);
-  CREATE(sail_int)(&zghz359);
-  CREATE(sail_int)(&zghz360);
-  CREATE(lbits)(&zghz361);
-  CREATE(lbits)(&zghz362);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_TE(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_159, end_block_exception_160;
-
-  struct zEncMetadata zghz357;
-  uint64_t zgaz336;
-  {
-    uint64_t zgaz335;
-    zgaz335 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz358);
-      CONVERT_OF(lbits, fbits)(&zghz358, zgaz335, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz359);
-      CONVERT_OF(sail_int, mach_int)(&zghz359, INT64_C(11));
-      RECREATE(sail_int)(&zghz360);
-      CONVERT_OF(sail_int, mach_int)(&zghz360, INT64_C(10));
-      RECREATE(lbits)(&zghz361);
-      CONVERT_OF(lbits, fbits)(&zghz361, zx, UINT64_C(2) , true);
-      RECREATE(lbits)(&zghz362);
-      vector_update_subrange_lbits(&zghz362, zghz358, zghz359, zghz360, zghz361);
-      zgaz336 = CONVERT_OF(fbits, lbits)(zghz362, true);
-    }
-  }
-  zghz357 = zv;
-  zghz357.zbits = zgaz336;
-end_function_159: ;
-  return zghz357;
-end_block_exception_160: ;
-  struct zEncMetadata zcbz395 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz395;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_TE(void)
-{
-  KILL(lbits)(&zghz362);
-  KILL(lbits)(&zghz361);
-  KILL(sail_int)(&zghz360);
-  KILL(sail_int)(&zghz359);
-  KILL(lbits)(&zghz358);
-}
-
-static uint64_t sailgen__get_EncMetadata_Tm(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_Tm(struct zEncMetadata zv)
-{
-  __label__ end_function_162, end_block_exception_163;
-
-  uint64_t zcbz341;
-  uint64_t zgaz337;
-  zgaz337 = zv.zbits;
-  zcbz341 = (safe_rshift(UINT64_MAX, 64 - 6) & (zgaz337 >> INT64_C(12)));
-end_function_162: ;
-  return zcbz341;
-end_block_exception_163: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_Tm(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz363;
-lbits zghz364;
-sail_int zghz365;
-sail_int zghz366;
-lbits zghz367;
-lbits zghz368;
-
-static void startup_sailgen__update_EncMetadata_Tm(void)
-{
-
-  CREATE(lbits)(&zghz364);
-  CREATE(sail_int)(&zghz365);
-  CREATE(sail_int)(&zghz366);
-  CREATE(lbits)(&zghz367);
-  CREATE(lbits)(&zghz368);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_Tm(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_165, end_block_exception_166;
-
-  struct zEncMetadata zghz363;
-  uint64_t zgaz339;
-  {
-    uint64_t zgaz338;
-    zgaz338 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz364);
-      CONVERT_OF(lbits, fbits)(&zghz364, zgaz338, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz365);
-      CONVERT_OF(sail_int, mach_int)(&zghz365, INT64_C(17));
-      RECREATE(sail_int)(&zghz366);
-      CONVERT_OF(sail_int, mach_int)(&zghz366, INT64_C(12));
-      RECREATE(lbits)(&zghz367);
-      CONVERT_OF(lbits, fbits)(&zghz367, zx, UINT64_C(6) , true);
-      RECREATE(lbits)(&zghz368);
-      vector_update_subrange_lbits(&zghz368, zghz364, zghz365, zghz366, zghz367);
-      zgaz339 = CONVERT_OF(fbits, lbits)(zghz368, true);
-    }
-  }
-  zghz363 = zv;
-  zghz363.zbits = zgaz339;
-end_function_165: ;
-  return zghz363;
-end_block_exception_166: ;
-  struct zEncMetadata zcbz396 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz396;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_Tm(void)
-{
-  KILL(lbits)(&zghz368);
-  KILL(lbits)(&zghz367);
-  KILL(sail_int)(&zghz366);
-  KILL(sail_int)(&zghz365);
-  KILL(lbits)(&zghz364);
-}
-
-static uint64_t sailgen__get_EncMetadata_reserved_0(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_reserved_0(struct zEncMetadata zv)
-{
-  __label__ end_function_168, end_block_exception_169;
-
-  uint64_t zcbz343;
-  uint64_t zgaz340;
-  zgaz340 = zv.zbits;
-  zcbz343 = (safe_rshift(UINT64_MAX, 64 - 2) & (zgaz340 >> INT64_C(21)));
-end_function_168: ;
-  return zcbz343;
-end_block_exception_169: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_reserved_0(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz369;
-lbits zghz370;
-sail_int zghz371;
-sail_int zghz372;
-lbits zghz373;
-lbits zghz374;
-
-static void startup_sailgen__update_EncMetadata_reserved_0(void)
-{
-
-  CREATE(lbits)(&zghz370);
-  CREATE(sail_int)(&zghz371);
-  CREATE(sail_int)(&zghz372);
-  CREATE(lbits)(&zghz373);
-  CREATE(lbits)(&zghz374);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_reserved_0(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_171, end_block_exception_172;
-
-  struct zEncMetadata zghz369;
-  uint64_t zgaz342;
-  {
-    uint64_t zgaz341;
-    zgaz341 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz370);
-      CONVERT_OF(lbits, fbits)(&zghz370, zgaz341, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz371);
-      CONVERT_OF(sail_int, mach_int)(&zghz371, INT64_C(22));
-      RECREATE(sail_int)(&zghz372);
-      CONVERT_OF(sail_int, mach_int)(&zghz372, INT64_C(21));
-      RECREATE(lbits)(&zghz373);
-      CONVERT_OF(lbits, fbits)(&zghz373, zx, UINT64_C(2) , true);
-      RECREATE(lbits)(&zghz374);
-      vector_update_subrange_lbits(&zghz374, zghz370, zghz371, zghz372, zghz373);
-      zgaz342 = CONVERT_OF(fbits, lbits)(zghz374, true);
-    }
-  }
-  zghz369 = zv;
-  zghz369.zbits = zgaz342;
-end_function_171: ;
-  return zghz369;
-end_block_exception_172: ;
-  struct zEncMetadata zcbz397 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz397;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_reserved_0(void)
-{
-  KILL(lbits)(&zghz374);
-  KILL(lbits)(&zghz373);
-  KILL(sail_int)(&zghz372);
-  KILL(sail_int)(&zghz371);
-  KILL(lbits)(&zghz370);
-}
-
-static uint64_t sailgen__get_EncMetadata_reserved_1(struct zEncMetadata);
-
-static uint64_t sailgen__get_EncMetadata_reserved_1(struct zEncMetadata zv)
-{
-  __label__ end_function_174, end_block_exception_175;
-
-  uint64_t zcbz345;
-  uint64_t zgaz343;
-  zgaz343 = zv.zbits;
-  zcbz345 = (safe_rshift(UINT64_MAX, 64 - 1) & (zgaz343 >> INT64_C(23)));
-end_function_174: ;
-  return zcbz345;
-end_block_exception_175: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_reserved_1(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz375;
-lbits zghz376;
-sail_int zghz377;
-sail_int zghz378;
-lbits zghz379;
-lbits zghz380;
-
-static void startup_sailgen__update_EncMetadata_reserved_1(void)
-{
-
-  CREATE(lbits)(&zghz376);
-  CREATE(sail_int)(&zghz377);
-  CREATE(sail_int)(&zghz378);
-  CREATE(lbits)(&zghz379);
-  CREATE(lbits)(&zghz380);
-}
-
-static struct zEncMetadata sailgen__update_EncMetadata_reserved_1(struct zEncMetadata zv, uint64_t zx)
-{
-  __label__ end_function_177, end_block_exception_178;
-
-  struct zEncMetadata zghz375;
-  uint64_t zgaz345;
-  {
-    uint64_t zgaz344;
-    zgaz344 = zv.zbits;
-    {
-      RECREATE(lbits)(&zghz376);
-      CONVERT_OF(lbits, fbits)(&zghz376, zgaz344, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz377);
-      CONVERT_OF(sail_int, mach_int)(&zghz377, INT64_C(23));
-      RECREATE(sail_int)(&zghz378);
-      CONVERT_OF(sail_int, mach_int)(&zghz378, INT64_C(23));
-      RECREATE(lbits)(&zghz379);
-      CONVERT_OF(lbits, fbits)(&zghz379, zx, UINT64_C(1) , true);
-      RECREATE(lbits)(&zghz380);
-      vector_update_subrange_lbits(&zghz380, zghz376, zghz377, zghz378, zghz379);
-      zgaz345 = CONVERT_OF(fbits, lbits)(zghz380, true);
-    }
-  }
-  zghz375 = zv;
-  zghz375.zbits = zgaz345;
-end_function_177: ;
-  return zghz375;
-end_block_exception_178: ;
-  struct zEncMetadata zcbz398 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz398;
-}
-
-
-
-static void finish_sailgen__update_EncMetadata_reserved_1(void)
-{
-  KILL(lbits)(&zghz380);
-  KILL(lbits)(&zghz379);
-  KILL(sail_int)(&zghz378);
-  KILL(sail_int)(&zghz377);
-  KILL(lbits)(&zghz376);
-}
-
-static struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_ap_m_encdec_forwards(uint64_t);
-
-static uint64_t sailgen_ap_m_encdec_backwards(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9);
-
-static bool sailgen_ap_m_encdec_forwards_matches(uint64_t);
-
-struct zArchPerms zghz381;
-struct zArchPerms zghz382;
-struct zArchPerms zghz383;
-struct zArchPerms zghz384;
-struct zArchPerms zghz385;
-struct zArchPerms zghz386;
-struct zArchPerms zghz387;
-struct zArchPerms zghz388;
-struct zArchPerms zghz389;
-struct zArchPerms zghz390;
-struct zArchPerms zghz391;
-struct zArchPerms zghz392;
-struct zArchPerms zghz393;
-struct zArchPerms zghz394;
-
-static void startup_sailgen_ap_m_encdec_forwards(void)
-{
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-static struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_ap_m_encdec_forwards(uint64_t zargz3)
-{
-  __label__ case_194, case_193, case_192, case_191, case_190, case_189, case_188, case_187, case_186, case_185, case_184, case_183, case_182, case_181, finish_match_180, end_function_195, end_block_exception_196;
-
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zcbz347;
-  {
-    uint64_t zv__0;
-    zv__0 = zargz3;
-    bool zgsz398;
-    zgsz398 = (zv__0 == UINT64_C(0b00000));
-    if (!(zgsz398)) {  goto case_194;  }
-    enum zExecutionMode zgaz346;
-    zgaz346 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz394;
-    zghz394.zASR = false;
-    zghz394.zC = false;
-    zghz394.zEL = false;
-    zghz394.zLM = false;
-    zghz394.zR = false;
-    zghz394.zSL = false;
-    zghz394.zW = false;
-    zghz394.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz397;
-    zgsz397.ztup0 = zghz394;
-    zgsz397.ztup1 = zgaz346;
-    zcbz347 = zgsz397;
-    goto finish_match_180;
-  }
-case_194: ;
-  {
-    uint64_t zv__3;
-    zv__3 = zargz3;
-    bool zgsz395;
-    zgsz395 = (zv__3 == UINT64_C(0b00001));
-    if (!(zgsz395)) {  goto case_193;  }
-    enum zExecutionMode zgaz347;
-    zgaz347 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz393;
-    zghz393.zASR = false;
-    zghz393.zC = false;
-    zghz393.zEL = false;
-    zghz393.zLM = false;
-    zghz393.zR = true;
-    zghz393.zSL = false;
-    zghz393.zW = false;
-    zghz393.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz394;
-    zgsz394.ztup0 = zghz393;
-    zgsz394.ztup1 = zgaz347;
-    zcbz347 = zgsz394;
-    goto finish_match_180;
-  }
-case_193: ;
-  {
-    uint64_t zv__6;
-    zv__6 = zargz3;
-    bool zgsz392;
-    zgsz392 = (zv__6 == UINT64_C(0b00100));
-    if (!(zgsz392)) {  goto case_192;  }
-    enum zExecutionMode zgaz348;
-    zgaz348 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz392;
-    zghz392.zASR = false;
-    zghz392.zC = false;
-    zghz392.zEL = false;
-    zghz392.zLM = false;
-    zghz392.zR = false;
-    zghz392.zSL = false;
-    zghz392.zW = true;
-    zghz392.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz391;
-    zgsz391.ztup0 = zghz392;
-    zgsz391.ztup1 = zgaz348;
-    zcbz347 = zgsz391;
-    goto finish_match_180;
-  }
-case_192: ;
-  {
-    uint64_t zv__9;
-    zv__9 = zargz3;
-    bool zgsz389;
-    zgsz389 = (zv__9 == UINT64_C(0b00101));
-    if (!(zgsz389)) {  goto case_191;  }
-    enum zExecutionMode zgaz349;
-    zgaz349 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz391;
-    zghz391.zASR = false;
-    zghz391.zC = false;
-    zghz391.zEL = false;
-    zghz391.zLM = false;
-    zghz391.zR = true;
-    zghz391.zSL = false;
-    zghz391.zW = true;
-    zghz391.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz388;
-    zgsz388.ztup0 = zghz391;
-    zgsz388.ztup1 = zgaz349;
-    zcbz347 = zgsz388;
-    goto finish_match_180;
-  }
-case_191: ;
-  {
-    uint64_t zv__12;
-    zv__12 = zargz3;
-    uint64_t zgaz351;
-    zgaz351 = (safe_rshift(UINT64_MAX, 64 - 4) & (zv__12 >> INT64_C(1)));
-    bool zgsz386;
-    zgsz386 = (zgaz351 == UINT64_C(0x4));
-    if (!(zgsz386)) {  goto case_190;  }
-    uint64_t zm;
-    zm = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__12 >> INT64_C(0)));
-    enum zExecutionMode zgaz350;
-    zgaz350 = sailgen_execution_mode_encdec_backwards(zm);
-    struct zArchPerms zghz390;
-    zghz390.zASR = true;
-    zghz390.zC = true;
-    zghz390.zEL = true;
-    zghz390.zLM = true;
-    zghz390.zR = true;
-    zghz390.zSL = true;
-    zghz390.zW = true;
-    zghz390.zX = true;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz385;
-    zgsz385.ztup0 = zghz390;
-    zgsz385.ztup1 = zgaz350;
-    zcbz347 = zgsz385;
-    goto finish_match_180;
-  }
-case_190: ;
-  {
-    uint64_t zv__15;
-    zv__15 = zargz3;
-    uint64_t zgaz353;
-    zgaz353 = (safe_rshift(UINT64_MAX, 64 - 4) & (zv__15 >> INT64_C(1)));
-    bool zgsz383;
-    zgsz383 = (zgaz353 == UINT64_C(0x5));
-    if (!(zgsz383)) {  goto case_189;  }
-    uint64_t zuz32;
-    zuz32 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__15 >> INT64_C(0)));
-    enum zExecutionMode zgaz352;
-    zgaz352 = sailgen_execution_mode_encdec_backwards(zuz32);
-    struct zArchPerms zghz389;
-    zghz389.zASR = false;
-    zghz389.zC = true;
-    zghz389.zEL = true;
-    zghz389.zLM = true;
-    zghz389.zR = true;
-    zghz389.zSL = true;
-    zghz389.zW = false;
-    zghz389.zX = true;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz382;
-    zgsz382.ztup0 = zghz389;
-    zgsz382.ztup1 = zgaz352;
-    zcbz347 = zgsz382;
-    goto finish_match_180;
-  }
-case_189: ;
-  {
-    uint64_t zv__18;
-    zv__18 = zargz3;
-    uint64_t zgaz355;
-    zgaz355 = (safe_rshift(UINT64_MAX, 64 - 4) & (zv__18 >> INT64_C(1)));
-    bool zgsz380;
-    zgsz380 = (zgaz355 == UINT64_C(0x6));
-    if (!(zgsz380)) {  goto case_188;  }
-    uint64_t zuz33;
-    zuz33 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__18 >> INT64_C(0)));
-    enum zExecutionMode zgaz354;
-    zgaz354 = sailgen_execution_mode_encdec_backwards(zuz33);
-    struct zArchPerms zghz388;
-    zghz388.zASR = false;
-    zghz388.zC = true;
-    zghz388.zEL = true;
-    zghz388.zLM = true;
-    zghz388.zR = true;
-    zghz388.zSL = true;
-    zghz388.zW = true;
-    zghz388.zX = true;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz379;
-    zgsz379.ztup0 = zghz388;
-    zgsz379.ztup1 = zgaz354;
-    zcbz347 = zgsz379;
-    goto finish_match_180;
-  }
-case_188: ;
-  {
-    uint64_t zv__21;
-    zv__21 = zargz3;
-    uint64_t zgaz357;
-    zgaz357 = (safe_rshift(UINT64_MAX, 64 - 4) & (zv__21 >> INT64_C(1)));
-    bool zgsz377;
-    zgsz377 = (zgaz357 == UINT64_C(0x7));
-    if (!(zgsz377)) {  goto case_187;  }
-    uint64_t zuz34;
-    zuz34 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__21 >> INT64_C(0)));
-    enum zExecutionMode zgaz356;
-    zgaz356 = sailgen_execution_mode_encdec_backwards(zuz34);
-    struct zArchPerms zghz387;
-    zghz387.zASR = false;
-    zghz387.zC = false;
-    zghz387.zEL = false;
-    zghz387.zLM = false;
-    zghz387.zR = true;
-    zghz387.zSL = false;
-    zghz387.zW = true;
-    zghz387.zX = true;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz376;
-    zgsz376.ztup0 = zghz387;
-    zgsz376.ztup1 = zgaz356;
-    zcbz347 = zgsz376;
-    goto finish_match_180;
-  }
-case_187: ;
-  {
-    uint64_t zv__24;
-    zv__24 = zargz3;
-    bool zgsz374;
-    zgsz374 = (zv__24 == UINT64_C(0b10011));
-    if (!(zgsz374)) {  goto case_186;  }
-    enum zExecutionMode zgaz358;
-    zgaz358 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz386;
-    zghz386.zASR = false;
-    zghz386.zC = true;
-    zghz386.zEL = false;
-    zghz386.zLM = false;
-    zghz386.zR = true;
-    zghz386.zSL = false;
-    zghz386.zW = false;
-    zghz386.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz373;
-    zgsz373.ztup0 = zghz386;
-    zgsz373.ztup1 = zgaz358;
-    zcbz347 = zgsz373;
-    goto finish_match_180;
-  }
-case_186: ;
-  {
-    uint64_t zv__27;
-    zv__27 = zargz3;
-    bool zgsz371;
-    zgsz371 = (zv__27 == UINT64_C(0b10110));
-    if (!(zgsz371)) {  goto case_185;  }
-    enum zExecutionMode zgaz359;
-    zgaz359 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz385;
-    zghz385.zASR = false;
-    zghz385.zC = true;
-    zghz385.zEL = false;
-    zghz385.zLM = true;
-    zghz385.zR = true;
-    zghz385.zSL = true;
-    zghz385.zW = true;
-    zghz385.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz370;
-    zgsz370.ztup0 = zghz385;
-    zgsz370.ztup1 = zgaz359;
-    zcbz347 = zgsz370;
-    goto finish_match_180;
-  }
-case_185: ;
-  {
-    uint64_t zv__30;
-    zv__30 = zargz3;
-    bool zgsz368;
-    zgsz368 = (zv__30 == UINT64_C(0b10111));
-    if (!(zgsz368)) {  goto case_184;  }
-    enum zExecutionMode zgaz360;
-    zgaz360 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz384;
-    zghz384.zASR = false;
-    zghz384.zC = true;
-    zghz384.zEL = false;
-    zghz384.zLM = true;
-    zghz384.zR = true;
-    zghz384.zSL = false;
-    zghz384.zW = true;
-    zghz384.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz367;
-    zgsz367.ztup0 = zghz384;
-    zgsz367.ztup1 = zgaz360;
-    zcbz347 = zgsz367;
-    goto finish_match_180;
-  }
-case_184: ;
-  {
-    uint64_t zv__33;
-    zv__33 = zargz3;
-    bool zgsz365;
-    zgsz365 = (zv__33 == UINT64_C(0b11011));
-    if (!(zgsz365)) {  goto case_183;  }
-    enum zExecutionMode zgaz361;
-    zgaz361 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz383;
-    zghz383.zASR = false;
-    zghz383.zC = true;
-    zghz383.zEL = true;
-    zghz383.zLM = true;
-    zghz383.zR = true;
-    zghz383.zSL = false;
-    zghz383.zW = false;
-    zghz383.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz364;
-    zgsz364.ztup0 = zghz383;
-    zgsz364.ztup1 = zgaz361;
-    zcbz347 = zgsz364;
-    goto finish_match_180;
-  }
-case_183: ;
-  {
-    uint64_t zv__36;
-    zv__36 = zargz3;
-    bool zgsz362;
-    zgsz362 = (zv__36 == UINT64_C(0b11110));
-    if (!(zgsz362)) {  goto case_182;  }
-    enum zExecutionMode zgaz362;
-    zgaz362 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz382;
-    zghz382.zASR = false;
-    zghz382.zC = true;
-    zghz382.zEL = true;
-    zghz382.zLM = true;
-    zghz382.zR = true;
-    zghz382.zSL = true;
-    zghz382.zW = true;
-    zghz382.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz361;
-    zgsz361.ztup0 = zghz382;
-    zgsz361.ztup1 = zgaz362;
-    zcbz347 = zgsz361;
-    goto finish_match_180;
-  }
-case_182: ;
-  {
-    uint64_t zv__39;
-    zv__39 = zargz3;
-    bool zgsz359;
-    zgsz359 = (zv__39 == UINT64_C(0b11111));
-    if (!(zgsz359)) {  goto case_181;  }
-    enum zExecutionMode zgaz363;
-    zgaz363 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz381;
-    zghz381.zASR = false;
-    zghz381.zC = true;
-    zghz381.zEL = true;
-    zghz381.zLM = true;
-    zghz381.zR = true;
-    zghz381.zSL = false;
-    zghz381.zW = true;
-    zghz381.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz358;
-    zgsz358.ztup0 = zghz381;
-    zgsz358.ztup1 = zgaz363;
-    zcbz347 = zgsz358;
-    goto finish_match_180;
-  }
-case_181: ;
-  sail_match_failure("ap_m_encdec_forwards");
-finish_match_180: ;
-end_function_195: ;
-  return zcbz347;
-end_block_exception_196: ;
-  struct zArchPerms zcbz3100 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zcbz399 = { .ztup0 = zcbz3100, .ztup1 = zCapPtrMode };
-  return zcbz399;
-}
-
-
-
-static void finish_sailgen_ap_m_encdec_forwards(void)
-{
-}
-
-static struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_ap_m_encdec_forwards_infallible(uint64_t);
-
-struct zArchPerms zghz395;
-struct zArchPerms zghz396;
-struct zArchPerms zghz397;
-struct zArchPerms zghz398;
-struct zArchPerms zghz399;
-struct zArchPerms zghz3100;
-struct zArchPerms zghz3101;
-struct zArchPerms zghz3102;
-struct zArchPerms zghz3103;
-struct zArchPerms zghz3104;
-struct zArchPerms zghz3105;
-struct zArchPerms zghz3106;
-struct zArchPerms zghz3107;
-struct zArchPerms zghz3108;
-
-static void startup_sailgen_ap_m_encdec_forwards_infallible(void)
-{
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-static struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_ap_m_encdec_forwards_infallible(uint64_t zargz3)
-{
-  __label__ case_211, case_210, case_209, case_208, case_207, case_206, case_205, case_204, case_203, case_202, case_201, case_200, case_199, case_198, finish_match_197, end_function_212, end_block_exception_213;
-
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zcbz348;
-  {
-    uint64_t zv__0;
-    zv__0 = zargz3;
-    bool zgsz3141;
-    zgsz3141 = (zv__0 == UINT64_C(0b00000));
-    if (!(zgsz3141)) {  goto case_211;  }
-    enum zExecutionMode zgaz346;
-    zgaz346 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz3108;
-    zghz3108.zASR = false;
-    zghz3108.zC = false;
-    zghz3108.zEL = false;
-    zghz3108.zLM = false;
-    zghz3108.zR = false;
-    zghz3108.zSL = false;
-    zghz3108.zW = false;
-    zghz3108.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3140;
-    zgsz3140.ztup0 = zghz3108;
-    zgsz3140.ztup1 = zgaz346;
-    zcbz348 = zgsz3140;
-    goto finish_match_197;
-  }
-case_211: ;
-  {
-    uint64_t zv__3;
-    zv__3 = zargz3;
-    bool zgsz3138;
-    zgsz3138 = (zv__3 == UINT64_C(0b00001));
-    if (!(zgsz3138)) {  goto case_210;  }
-    enum zExecutionMode zgaz347;
-    zgaz347 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz3107;
-    zghz3107.zASR = false;
-    zghz3107.zC = false;
-    zghz3107.zEL = false;
-    zghz3107.zLM = false;
-    zghz3107.zR = true;
-    zghz3107.zSL = false;
-    zghz3107.zW = false;
-    zghz3107.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3137;
-    zgsz3137.ztup0 = zghz3107;
-    zgsz3137.ztup1 = zgaz347;
-    zcbz348 = zgsz3137;
-    goto finish_match_197;
-  }
-case_210: ;
-  {
-    uint64_t zv__6;
-    zv__6 = zargz3;
-    bool zgsz3135;
-    zgsz3135 = (zv__6 == UINT64_C(0b00100));
-    if (!(zgsz3135)) {  goto case_209;  }
-    enum zExecutionMode zgaz348;
-    zgaz348 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz3106;
-    zghz3106.zASR = false;
-    zghz3106.zC = false;
-    zghz3106.zEL = false;
-    zghz3106.zLM = false;
-    zghz3106.zR = false;
-    zghz3106.zSL = false;
-    zghz3106.zW = true;
-    zghz3106.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3134;
-    zgsz3134.ztup0 = zghz3106;
-    zgsz3134.ztup1 = zgaz348;
-    zcbz348 = zgsz3134;
-    goto finish_match_197;
-  }
-case_209: ;
-  {
-    uint64_t zv__9;
-    zv__9 = zargz3;
-    bool zgsz3132;
-    zgsz3132 = (zv__9 == UINT64_C(0b00101));
-    if (!(zgsz3132)) {  goto case_208;  }
-    enum zExecutionMode zgaz349;
-    zgaz349 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz3105;
-    zghz3105.zASR = false;
-    zghz3105.zC = false;
-    zghz3105.zEL = false;
-    zghz3105.zLM = false;
-    zghz3105.zR = true;
-    zghz3105.zSL = false;
-    zghz3105.zW = true;
-    zghz3105.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3131;
-    zgsz3131.ztup0 = zghz3105;
-    zgsz3131.ztup1 = zgaz349;
-    zcbz348 = zgsz3131;
-    goto finish_match_197;
-  }
-case_208: ;
-  {
-    uint64_t zv__12;
-    zv__12 = zargz3;
-    uint64_t zgaz351;
-    zgaz351 = (safe_rshift(UINT64_MAX, 64 - 4) & (zv__12 >> INT64_C(1)));
-    bool zgsz3129;
-    zgsz3129 = (zgaz351 == UINT64_C(0x4));
-    if (!(zgsz3129)) {  goto case_207;  }
-    uint64_t zm;
-    zm = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__12 >> INT64_C(0)));
-    enum zExecutionMode zgaz350;
-    zgaz350 = sailgen_execution_mode_encdec_backwards(zm);
-    struct zArchPerms zghz3104;
-    zghz3104.zASR = true;
-    zghz3104.zC = true;
-    zghz3104.zEL = true;
-    zghz3104.zLM = true;
-    zghz3104.zR = true;
-    zghz3104.zSL = true;
-    zghz3104.zW = true;
-    zghz3104.zX = true;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3128;
-    zgsz3128.ztup0 = zghz3104;
-    zgsz3128.ztup1 = zgaz350;
-    zcbz348 = zgsz3128;
-    goto finish_match_197;
-  }
-case_207: ;
-  {
-    uint64_t zv__15;
-    zv__15 = zargz3;
-    uint64_t zgaz353;
-    zgaz353 = (safe_rshift(UINT64_MAX, 64 - 4) & (zv__15 >> INT64_C(1)));
-    bool zgsz3126;
-    zgsz3126 = (zgaz353 == UINT64_C(0x5));
-    if (!(zgsz3126)) {  goto case_206;  }
-    uint64_t zuz35;
-    zuz35 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__15 >> INT64_C(0)));
-    enum zExecutionMode zgaz352;
-    zgaz352 = sailgen_execution_mode_encdec_backwards(zuz35);
-    struct zArchPerms zghz3103;
-    zghz3103.zASR = false;
-    zghz3103.zC = true;
-    zghz3103.zEL = true;
-    zghz3103.zLM = true;
-    zghz3103.zR = true;
-    zghz3103.zSL = true;
-    zghz3103.zW = false;
-    zghz3103.zX = true;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3125;
-    zgsz3125.ztup0 = zghz3103;
-    zgsz3125.ztup1 = zgaz352;
-    zcbz348 = zgsz3125;
-    goto finish_match_197;
-  }
-case_206: ;
-  {
-    uint64_t zv__18;
-    zv__18 = zargz3;
-    uint64_t zgaz355;
-    zgaz355 = (safe_rshift(UINT64_MAX, 64 - 4) & (zv__18 >> INT64_C(1)));
-    bool zgsz3123;
-    zgsz3123 = (zgaz355 == UINT64_C(0x6));
-    if (!(zgsz3123)) {  goto case_205;  }
-    uint64_t zuz36;
-    zuz36 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__18 >> INT64_C(0)));
-    enum zExecutionMode zgaz354;
-    zgaz354 = sailgen_execution_mode_encdec_backwards(zuz36);
-    struct zArchPerms zghz3102;
-    zghz3102.zASR = false;
-    zghz3102.zC = true;
-    zghz3102.zEL = true;
-    zghz3102.zLM = true;
-    zghz3102.zR = true;
-    zghz3102.zSL = true;
-    zghz3102.zW = true;
-    zghz3102.zX = true;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3122;
-    zgsz3122.ztup0 = zghz3102;
-    zgsz3122.ztup1 = zgaz354;
-    zcbz348 = zgsz3122;
-    goto finish_match_197;
-  }
-case_205: ;
-  {
-    uint64_t zv__21;
-    zv__21 = zargz3;
-    uint64_t zgaz357;
-    zgaz357 = (safe_rshift(UINT64_MAX, 64 - 4) & (zv__21 >> INT64_C(1)));
-    bool zgsz3120;
-    zgsz3120 = (zgaz357 == UINT64_C(0x7));
-    if (!(zgsz3120)) {  goto case_204;  }
-    uint64_t zuz37;
-    zuz37 = (safe_rshift(UINT64_MAX, 64 - 1) & (zv__21 >> INT64_C(0)));
-    enum zExecutionMode zgaz356;
-    zgaz356 = sailgen_execution_mode_encdec_backwards(zuz37);
-    struct zArchPerms zghz3101;
-    zghz3101.zASR = false;
-    zghz3101.zC = false;
-    zghz3101.zEL = false;
-    zghz3101.zLM = false;
-    zghz3101.zR = true;
-    zghz3101.zSL = false;
-    zghz3101.zW = true;
-    zghz3101.zX = true;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3119;
-    zgsz3119.ztup0 = zghz3101;
-    zgsz3119.ztup1 = zgaz356;
-    zcbz348 = zgsz3119;
-    goto finish_match_197;
-  }
-case_204: ;
-  {
-    uint64_t zv__24;
-    zv__24 = zargz3;
-    bool zgsz3117;
-    zgsz3117 = (zv__24 == UINT64_C(0b10011));
-    if (!(zgsz3117)) {  goto case_203;  }
-    enum zExecutionMode zgaz358;
-    zgaz358 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz3100;
-    zghz3100.zASR = false;
-    zghz3100.zC = true;
-    zghz3100.zEL = false;
-    zghz3100.zLM = false;
-    zghz3100.zR = true;
-    zghz3100.zSL = false;
-    zghz3100.zW = false;
-    zghz3100.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3116;
-    zgsz3116.ztup0 = zghz3100;
-    zgsz3116.ztup1 = zgaz358;
-    zcbz348 = zgsz3116;
-    goto finish_match_197;
-  }
-case_203: ;
-  {
-    uint64_t zv__27;
-    zv__27 = zargz3;
-    bool zgsz3114;
-    zgsz3114 = (zv__27 == UINT64_C(0b10110));
-    if (!(zgsz3114)) {  goto case_202;  }
-    enum zExecutionMode zgaz359;
-    zgaz359 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz399;
-    zghz399.zASR = false;
-    zghz399.zC = true;
-    zghz399.zEL = false;
-    zghz399.zLM = true;
-    zghz399.zR = true;
-    zghz399.zSL = true;
-    zghz399.zW = true;
-    zghz399.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3113;
-    zgsz3113.ztup0 = zghz399;
-    zgsz3113.ztup1 = zgaz359;
-    zcbz348 = zgsz3113;
-    goto finish_match_197;
-  }
-case_202: ;
-  {
-    uint64_t zv__30;
-    zv__30 = zargz3;
-    bool zgsz3111;
-    zgsz3111 = (zv__30 == UINT64_C(0b10111));
-    if (!(zgsz3111)) {  goto case_201;  }
-    enum zExecutionMode zgaz360;
-    zgaz360 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz398;
-    zghz398.zASR = false;
-    zghz398.zC = true;
-    zghz398.zEL = false;
-    zghz398.zLM = true;
-    zghz398.zR = true;
-    zghz398.zSL = false;
-    zghz398.zW = true;
-    zghz398.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3110;
-    zgsz3110.ztup0 = zghz398;
-    zgsz3110.ztup1 = zgaz360;
-    zcbz348 = zgsz3110;
-    goto finish_match_197;
-  }
-case_201: ;
-  {
-    uint64_t zv__33;
-    zv__33 = zargz3;
-    bool zgsz3108;
-    zgsz3108 = (zv__33 == UINT64_C(0b11011));
-    if (!(zgsz3108)) {  goto case_200;  }
-    enum zExecutionMode zgaz361;
-    zgaz361 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz397;
-    zghz397.zASR = false;
-    zghz397.zC = true;
-    zghz397.zEL = true;
-    zghz397.zLM = true;
-    zghz397.zR = true;
-    zghz397.zSL = false;
-    zghz397.zW = false;
-    zghz397.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3107;
-    zgsz3107.ztup0 = zghz397;
-    zgsz3107.ztup1 = zgaz361;
-    zcbz348 = zgsz3107;
-    goto finish_match_197;
-  }
-case_200: ;
-  {
-    uint64_t zv__36;
-    zv__36 = zargz3;
-    bool zgsz3105;
-    zgsz3105 = (zv__36 == UINT64_C(0b11110));
-    if (!(zgsz3105)) {  goto case_199;  }
-    enum zExecutionMode zgaz362;
-    zgaz362 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz396;
-    zghz396.zASR = false;
-    zghz396.zC = true;
-    zghz396.zEL = true;
-    zghz396.zLM = true;
-    zghz396.zR = true;
-    zghz396.zSL = true;
-    zghz396.zW = true;
-    zghz396.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3104;
-    zgsz3104.ztup0 = zghz396;
-    zgsz3104.ztup1 = zgaz362;
-    zcbz348 = zgsz3104;
-    goto finish_match_197;
-  }
-case_199: ;
-  {
-    uint64_t zv__39;
-    zv__39 = zargz3;
-    bool zgsz3102;
-    zgsz3102 = (zv__39 == UINT64_C(0b11111));
-    if (!(zgsz3102)) {  goto case_198;  }
-    enum zExecutionMode zgaz363;
-    zgaz363 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    struct zArchPerms zghz395;
-    zghz395.zASR = false;
-    zghz395.zC = true;
-    zghz395.zEL = true;
-    zghz395.zLM = true;
-    zghz395.zR = true;
-    zghz395.zSL = false;
-    zghz395.zW = true;
-    zghz395.zX = false;
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3101;
-    zgsz3101.ztup0 = zghz395;
-    zgsz3101.ztup1 = zgaz363;
-    zcbz348 = zgsz3101;
-    goto finish_match_197;
-  }
-case_198: ;
-finish_match_197: ;
-end_function_212: ;
-  return zcbz348;
-end_block_exception_213: ;
-  struct zArchPerms zcbz3102 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zcbz3101 = { .ztup0 = zcbz3102, .ztup1 = zCapPtrMode };
-  return zcbz3101;
-}
-
-
-
-static void finish_sailgen_ap_m_encdec_forwards_infallible(void)
-{
-}
-
-lbits zghz3109;
-lbits zghz3110;
-lbits zghz3111;
-lbits zghz3112;
-lbits zghz3113;
-lbits zghz3114;
-lbits zghz3115;
-lbits zghz3116;
-lbits zghz3117;
-lbits zghz3118;
-lbits zghz3119;
-lbits zghz3120;
-lbits zghz3121;
-lbits zghz3122;
-
-static void startup_sailgen_ap_m_encdec_backwards(void)
-{
-  CREATE(lbits)(&zghz3109);
-  CREATE(lbits)(&zghz3110);
-  CREATE(lbits)(&zghz3111);
-  CREATE(lbits)(&zghz3112);
-  CREATE(lbits)(&zghz3113);
-  CREATE(lbits)(&zghz3114);
-  CREATE(lbits)(&zghz3115);
-  CREATE(lbits)(&zghz3116);
-  CREATE(lbits)(&zghz3117);
-  CREATE(lbits)(&zghz3118);
-  CREATE(lbits)(&zghz3119);
-  CREATE(lbits)(&zghz3120);
-  CREATE(lbits)(&zghz3121);
-  CREATE(lbits)(&zghz3122);
-}
-
-static uint64_t sailgen_ap_m_encdec_backwards(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zargz3)
-{
-  __label__ case_339, case_222, finish_match_221, end_function_340, end_block_exception_341;
-
-  uint64_t zcbz349;
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zhead_expz3;
-  zhead_expz3 = zargz3;
-  struct zoptionzIbzK zgaz373;
-  CREATE(zoptionzIbzK)(&zgaz373);
-  {
-    __label__ case_217, case_216, finish_match_215;
-
-    {
-      __label__ case_220, case_219, finish_match_218;
-
-      bool zp0z3;
-      zp0z3 = zhead_expz3.ztup0.zR;
-      bool zp1z3;
-      zp1z3 = zhead_expz3.ztup0.zW;
-      bool zp2z3;
-      zp2z3 = zhead_expz3.ztup0.zC;
-      bool zp3z3;
-      zp3z3 = zhead_expz3.ztup0.zLM;
-      bool zp4z3;
-      zp4z3 = zhead_expz3.ztup0.zEL;
-      bool zp5z3;
-      zp5z3 = zhead_expz3.ztup0.zSL;
-      bool zp6z3;
-      zp6z3 = zhead_expz3.ztup0.zX;
-      bool zp7z3;
-      zp7z3 = zhead_expz3.ztup0.zASR;
-      enum zExecutionMode zmapping0z3;
-      zmapping0z3 = zhead_expz3.ztup1;
-      bool zgaz372;
-      {
-        bool zgaz371;
-        {
-          bool zgaz370;
-          {
-            bool zgaz369;
-            {
-              bool zgaz368;
-              {
-                bool zgaz367;
-                {
-                  bool zgaz366;
-                  {
-                    bool zgaz365;
-                    zgaz365 = sailgen_execution_mode_encdec_forwards_matches(zmapping0z3);
-                    bool zgsz3144;
-                    if (zgaz365) {  zgsz3144 = eq_bool(zp7z3, false);  } else {  zgsz3144 = false;  }
-                    zgaz366 = zgsz3144;
-                  }
-                  bool zgsz3145;
-                  if (zgaz366) {  zgsz3145 = eq_bool(zp6z3, false);  } else {  zgsz3145 = false;  }
-                  zgaz367 = zgsz3145;
-                }
-                bool zgsz3146;
-                if (zgaz367) {  zgsz3146 = eq_bool(zp5z3, false);  } else {  zgsz3146 = false;  }
-                zgaz368 = zgsz3146;
-              }
-              bool zgsz3147;
-              if (zgaz368) {  zgsz3147 = eq_bool(zp4z3, false);  } else {  zgsz3147 = false;  }
-              zgaz369 = zgsz3147;
-            }
-            bool zgsz3148;
-            if (zgaz369) {  zgsz3148 = eq_bool(zp3z3, false);  } else {  zgsz3148 = false;  }
-            zgaz370 = zgsz3148;
-          }
-          bool zgsz3149;
-          if (zgaz370) {  zgsz3149 = eq_bool(zp2z3, false);  } else {  zgsz3149 = false;  }
-          zgaz371 = zgsz3149;
-        }
-        bool zgsz3150;
-        if (zgaz371) {  zgsz3150 = eq_bool(zp1z3, false);  } else {  zgsz3150 = false;  }
-        zgaz372 = zgsz3150;
-      }
-      bool zgsz3151;
-      if (zgaz372) {  zgsz3151 = eq_bool(zp0z3, false);  } else {  zgsz3151 = false;  }
-      bool zgsz3155;
-      zgsz3155 = zgsz3151;
-      if (!(zgsz3155)) {  goto case_217;  }
-      uint64_t zgaz364;
-      zgaz364 = sailgen_execution_mode_encdec_forwards_infallible(zmapping0z3);
-      struct zoptionzIbzK zgsz3152;
-      CREATE(zoptionzIbzK)(&zgsz3152);
-      {
-        uint64_t zb__9;
-        zb__9 = zgaz364;
-        bool zgsz3154;
-        zgsz3154 = (zb__9 == UINT64_C(0b0));
-        if (!(zgsz3154)) {  goto case_220;  }
-        {
-          RECREATE(lbits)(&zghz3122);
-          CONVERT_OF(lbits, fbits)(&zghz3122, UINT64_C(0b00000), UINT64_C(5) , true);
-          sailgen_SomezIbzK(&zgsz3152, zghz3122);
-        }
-        goto finish_match_218;
-      }
-    case_220: ;
-      {
-        sailgen_NonezIbzK(&zgsz3152, UNIT);
-        goto finish_match_218;
-      }
-    case_219: ;
-    finish_match_218: ;
-      COPY(zoptionzIbzK)(&zgaz373, zgsz3152);
-      KILL(zoptionzIbzK)(&zgsz3152);
-      goto finish_match_215;
-    }
-  case_217: ;
-    {
-      sailgen_NonezIbzK(&zgaz373, UNIT);
-      goto finish_match_215;
-    }
-  case_216: ;
-  finish_match_215: ;
-  }
-  {
-    if (zgaz373.kind != Kind_zSomezIbzK) goto case_339;
-    uint64_t zresult;
-    zresult = CONVERT_OF(fbits, lbits)(zgaz373.variants.zSomezIbzK, true);
-    zcbz349 = zresult;
-    goto finish_match_221;
-  }
-case_339: ;
-  {
-    __label__ case_338, case_230, finish_match_229;
-
-    /* complete */
-    struct zoptionzIbzK zgaz383;
-    CREATE(zoptionzIbzK)(&zgaz383);
-    {
-      __label__ case_225, case_224, finish_match_223;
-
-      {
-        __label__ case_228, case_227, finish_match_226;
-
-        bool zuz38;
-        zuz38 = zhead_expz3.ztup0.zR;
-        bool zuz39;
-        zuz39 = zhead_expz3.ztup0.zW;
-        bool zuz310;
-        zuz310 = zhead_expz3.ztup0.zC;
-        bool zuz311;
-        zuz311 = zhead_expz3.ztup0.zLM;
-        bool zuz312;
-        zuz312 = zhead_expz3.ztup0.zEL;
-        bool zuz313;
-        zuz313 = zhead_expz3.ztup0.zSL;
-        bool zuz314;
-        zuz314 = zhead_expz3.ztup0.zX;
-        bool zuz315;
-        zuz315 = zhead_expz3.ztup0.zASR;
-        enum zExecutionMode zmapping1z3;
-        zmapping1z3 = zhead_expz3.ztup1;
-        bool zgaz382;
-        {
-          bool zgaz381;
-          {
-            bool zgaz380;
-            {
-              bool zgaz379;
-              {
-                bool zgaz378;
-                {
-                  bool zgaz377;
-                  {
-                    bool zgaz376;
-                    {
-                      bool zgaz375;
-                      zgaz375 = sailgen_execution_mode_encdec_forwards_matches(zmapping1z3);
-                      bool zgsz3159;
-                      if (zgaz375) {  zgsz3159 = eq_bool(zuz315, false);  } else {  zgsz3159 = false;  }
-                      zgaz376 = zgsz3159;
-                    }
-                    bool zgsz3160;
-                    if (zgaz376) {  zgsz3160 = eq_bool(zuz314, false);  } else {  zgsz3160 = false;  }
-                    zgaz377 = zgsz3160;
-                  }
-                  bool zgsz3161;
-                  if (zgaz377) {  zgsz3161 = eq_bool(zuz313, false);  } else {  zgsz3161 = false;  }
-                  zgaz378 = zgsz3161;
-                }
-                bool zgsz3162;
-                if (zgaz378) {  zgsz3162 = eq_bool(zuz312, false);  } else {  zgsz3162 = false;  }
-                zgaz379 = zgsz3162;
-              }
-              bool zgsz3163;
-              if (zgaz379) {  zgsz3163 = eq_bool(zuz311, false);  } else {  zgsz3163 = false;  }
-              zgaz380 = zgsz3163;
-            }
-            bool zgsz3164;
-            if (zgaz380) {  zgsz3164 = eq_bool(zuz310, false);  } else {  zgsz3164 = false;  }
-            zgaz381 = zgsz3164;
-          }
-          bool zgsz3165;
-          if (zgaz381) {  zgsz3165 = eq_bool(zuz39, false);  } else {  zgsz3165 = false;  }
-          zgaz382 = zgsz3165;
-        }
-        bool zgsz3166;
-        if (zgaz382) {  zgsz3166 = eq_bool(zuz38, true);  } else {  zgsz3166 = false;  }
-        bool zgsz3170;
-        zgsz3170 = zgsz3166;
-        if (!(zgsz3170)) {  goto case_225;  }
-        uint64_t zgaz374;
-        zgaz374 = sailgen_execution_mode_encdec_forwards_infallible(zmapping1z3);
-        struct zoptionzIbzK zgsz3167;
-        CREATE(zoptionzIbzK)(&zgsz3167);
-        {
-          uint64_t zb__8;
-          zb__8 = zgaz374;
-          bool zgsz3169;
-          zgsz3169 = (zb__8 == UINT64_C(0b0));
-          if (!(zgsz3169)) {  goto case_228;  }
-          {
-            RECREATE(lbits)(&zghz3121);
-            CONVERT_OF(lbits, fbits)(&zghz3121, UINT64_C(0b00001), UINT64_C(5) , true);
-            sailgen_SomezIbzK(&zgsz3167, zghz3121);
-          }
-          goto finish_match_226;
-        }
-      case_228: ;
-        {
-          sailgen_NonezIbzK(&zgsz3167, UNIT);
-          goto finish_match_226;
-        }
-      case_227: ;
-      finish_match_226: ;
-        COPY(zoptionzIbzK)(&zgaz383, zgsz3167);
-        KILL(zoptionzIbzK)(&zgsz3167);
-        goto finish_match_223;
-      }
-    case_225: ;
-      {
-        sailgen_NonezIbzK(&zgaz383, UNIT);
-        goto finish_match_223;
-      }
-    case_224: ;
-    finish_match_223: ;
-    }
-    uint64_t zgsz3171;
-    {
-      if (zgaz383.kind != Kind_zSomezIbzK) goto case_338;
-      zgsz3171 = CONVERT_OF(fbits, lbits)(zgaz383.variants.zSomezIbzK, true);
-      goto finish_match_229;
-    }
-  case_338: ;
-    {
-      __label__ case_337, case_238, finish_match_237;
-
-      /* complete */
-      struct zoptionzIbzK zgaz393;
-      CREATE(zoptionzIbzK)(&zgaz393);
-      {
-        __label__ case_233, case_232, finish_match_231;
-
-        {
-          __label__ case_236, case_235, finish_match_234;
-
-          bool zuz317;
-          zuz317 = zhead_expz3.ztup0.zR;
-          bool zuz318;
-          zuz318 = zhead_expz3.ztup0.zW;
-          bool zuz319;
-          zuz319 = zhead_expz3.ztup0.zC;
-          bool zuz320;
-          zuz320 = zhead_expz3.ztup0.zLM;
-          bool zuz321;
-          zuz321 = zhead_expz3.ztup0.zEL;
-          bool zuz322;
-          zuz322 = zhead_expz3.ztup0.zSL;
-          bool zuz323;
-          zuz323 = zhead_expz3.ztup0.zX;
-          bool zuz324;
-          zuz324 = zhead_expz3.ztup0.zASR;
-          enum zExecutionMode zmapping2z3;
-          zmapping2z3 = zhead_expz3.ztup1;
-          bool zgaz392;
-          {
-            bool zgaz391;
-            {
-              bool zgaz390;
-              {
-                bool zgaz389;
-                {
-                  bool zgaz388;
-                  {
-                    bool zgaz387;
-                    {
-                      bool zgaz386;
-                      {
-                        bool zgaz385;
-                        zgaz385 = sailgen_execution_mode_encdec_forwards_matches(zmapping2z3);
-                        bool zgsz3174;
-                        if (zgaz385) {  zgsz3174 = eq_bool(zuz324, false);  } else {  zgsz3174 = false;  }
-                        zgaz386 = zgsz3174;
-                      }
-                      bool zgsz3175;
-                      if (zgaz386) {  zgsz3175 = eq_bool(zuz323, false);  } else {  zgsz3175 = false;  }
-                      zgaz387 = zgsz3175;
-                    }
-                    bool zgsz3176;
-                    if (zgaz387) {  zgsz3176 = eq_bool(zuz322, false);  } else {  zgsz3176 = false;  }
-                    zgaz388 = zgsz3176;
-                  }
-                  bool zgsz3177;
-                  if (zgaz388) {  zgsz3177 = eq_bool(zuz321, false);  } else {  zgsz3177 = false;  }
-                  zgaz389 = zgsz3177;
-                }
-                bool zgsz3178;
-                if (zgaz389) {  zgsz3178 = eq_bool(zuz320, false);  } else {  zgsz3178 = false;  }
-                zgaz390 = zgsz3178;
-              }
-              bool zgsz3179;
-              if (zgaz390) {  zgsz3179 = eq_bool(zuz319, false);  } else {  zgsz3179 = false;  }
-              zgaz391 = zgsz3179;
-            }
-            bool zgsz3180;
-            if (zgaz391) {  zgsz3180 = eq_bool(zuz318, true);  } else {  zgsz3180 = false;  }
-            zgaz392 = zgsz3180;
-          }
-          bool zgsz3181;
-          if (zgaz392) {  zgsz3181 = eq_bool(zuz317, false);  } else {  zgsz3181 = false;  }
-          bool zgsz3185;
-          zgsz3185 = zgsz3181;
-          if (!(zgsz3185)) {  goto case_233;  }
-          uint64_t zgaz384;
-          zgaz384 = sailgen_execution_mode_encdec_forwards_infallible(zmapping2z3);
-          struct zoptionzIbzK zgsz3182;
-          CREATE(zoptionzIbzK)(&zgsz3182);
-          {
-            uint64_t zb__7;
-            zb__7 = zgaz384;
-            bool zgsz3184;
-            zgsz3184 = (zb__7 == UINT64_C(0b0));
-            if (!(zgsz3184)) {  goto case_236;  }
-            {
-              RECREATE(lbits)(&zghz3120);
-              CONVERT_OF(lbits, fbits)(&zghz3120, UINT64_C(0b00100), UINT64_C(5) , true);
-              sailgen_SomezIbzK(&zgsz3182, zghz3120);
-            }
-            goto finish_match_234;
-          }
-        case_236: ;
-          {
-            sailgen_NonezIbzK(&zgsz3182, UNIT);
-            goto finish_match_234;
-          }
-        case_235: ;
-        finish_match_234: ;
-          COPY(zoptionzIbzK)(&zgaz393, zgsz3182);
-          KILL(zoptionzIbzK)(&zgsz3182);
-          goto finish_match_231;
-        }
-      case_233: ;
-        {
-          sailgen_NonezIbzK(&zgaz393, UNIT);
-          goto finish_match_231;
-        }
-      case_232: ;
-      finish_match_231: ;
-      }
-      uint64_t zgsz3186;
-      {
-        if (zgaz393.kind != Kind_zSomezIbzK) goto case_337;
-        zgsz3186 = CONVERT_OF(fbits, lbits)(zgaz393.variants.zSomezIbzK, true);
-        goto finish_match_237;
-      }
-    case_337: ;
-      {
-        __label__ case_336, case_246, finish_match_245;
-
-        /* complete */
-        struct zoptionzIbzK zgaz3103;
-        CREATE(zoptionzIbzK)(&zgaz3103);
-        {
-          __label__ case_241, case_240, finish_match_239;
-
-          {
-            __label__ case_244, case_243, finish_match_242;
-
-            bool zuz326;
-            zuz326 = zhead_expz3.ztup0.zR;
-            bool zuz327;
-            zuz327 = zhead_expz3.ztup0.zW;
-            bool zuz328;
-            zuz328 = zhead_expz3.ztup0.zC;
-            bool zuz329;
-            zuz329 = zhead_expz3.ztup0.zLM;
-            bool zuz330;
-            zuz330 = zhead_expz3.ztup0.zEL;
-            bool zuz331;
-            zuz331 = zhead_expz3.ztup0.zSL;
-            bool zuz332;
-            zuz332 = zhead_expz3.ztup0.zX;
-            bool zuz333;
-            zuz333 = zhead_expz3.ztup0.zASR;
-            enum zExecutionMode zmapping3z3;
-            zmapping3z3 = zhead_expz3.ztup1;
-            bool zgaz3102;
-            {
-              bool zgaz3101;
-              {
-                bool zgaz3100;
-                {
-                  bool zgaz399;
-                  {
-                    bool zgaz398;
-                    {
-                      bool zgaz397;
-                      {
-                        bool zgaz396;
-                        {
-                          bool zgaz395;
-                          zgaz395 = sailgen_execution_mode_encdec_forwards_matches(zmapping3z3);
-                          bool zgsz3189;
-                          if (zgaz395) {  zgsz3189 = eq_bool(zuz333, false);  } else {  zgsz3189 = false;  }
-                          zgaz396 = zgsz3189;
-                        }
-                        bool zgsz3190;
-                        if (zgaz396) {  zgsz3190 = eq_bool(zuz332, false);  } else {  zgsz3190 = false;  }
-                        zgaz397 = zgsz3190;
-                      }
-                      bool zgsz3191;
-                      if (zgaz397) {  zgsz3191 = eq_bool(zuz331, false);  } else {  zgsz3191 = false;  }
-                      zgaz398 = zgsz3191;
-                    }
-                    bool zgsz3192;
-                    if (zgaz398) {  zgsz3192 = eq_bool(zuz330, false);  } else {  zgsz3192 = false;  }
-                    zgaz399 = zgsz3192;
-                  }
-                  bool zgsz3193;
-                  if (zgaz399) {  zgsz3193 = eq_bool(zuz329, false);  } else {  zgsz3193 = false;  }
-                  zgaz3100 = zgsz3193;
-                }
-                bool zgsz3194;
-                if (zgaz3100) {  zgsz3194 = eq_bool(zuz328, false);  } else {  zgsz3194 = false;  }
-                zgaz3101 = zgsz3194;
-              }
-              bool zgsz3195;
-              if (zgaz3101) {  zgsz3195 = eq_bool(zuz327, true);  } else {  zgsz3195 = false;  }
-              zgaz3102 = zgsz3195;
-            }
-            bool zgsz3196;
-            if (zgaz3102) {  zgsz3196 = eq_bool(zuz326, true);  } else {  zgsz3196 = false;  }
-            bool zgsz3200;
-            zgsz3200 = zgsz3196;
-            if (!(zgsz3200)) {  goto case_241;  }
-            uint64_t zgaz394;
-            zgaz394 = sailgen_execution_mode_encdec_forwards_infallible(zmapping3z3);
-            struct zoptionzIbzK zgsz3197;
-            CREATE(zoptionzIbzK)(&zgsz3197);
-            {
-              uint64_t zb__6;
-              zb__6 = zgaz394;
-              bool zgsz3199;
-              zgsz3199 = (zb__6 == UINT64_C(0b0));
-              if (!(zgsz3199)) {  goto case_244;  }
-              {
-                RECREATE(lbits)(&zghz3119);
-                CONVERT_OF(lbits, fbits)(&zghz3119, UINT64_C(0b00101), UINT64_C(5) , true);
-                sailgen_SomezIbzK(&zgsz3197, zghz3119);
-              }
-              goto finish_match_242;
-            }
-          case_244: ;
-            {
-              sailgen_NonezIbzK(&zgsz3197, UNIT);
-              goto finish_match_242;
-            }
-          case_243: ;
-          finish_match_242: ;
-            COPY(zoptionzIbzK)(&zgaz3103, zgsz3197);
-            KILL(zoptionzIbzK)(&zgsz3197);
-            goto finish_match_239;
-          }
-        case_241: ;
-          {
-            sailgen_NonezIbzK(&zgaz3103, UNIT);
-            goto finish_match_239;
-          }
-        case_240: ;
-        finish_match_239: ;
-        }
-        uint64_t zgsz3201;
-        {
-          if (zgaz3103.kind != Kind_zSomezIbzK) goto case_336;
-          zgsz3201 = CONVERT_OF(fbits, lbits)(zgaz3103.variants.zSomezIbzK, true);
-          goto finish_match_245;
-        }
-      case_336: ;
-        {
-          __label__ case_335, case_254, finish_match_253;
-
-          /* complete */
-          struct zoptionzIbzK zgaz3116;
-          CREATE(zoptionzIbzK)(&zgaz3116);
-          {
-            __label__ case_249, case_248, finish_match_247;
-
-            {
-              __label__ case_252, case_251, finish_match_250;
-
-              bool zuz335;
-              zuz335 = zhead_expz3.ztup0.zR;
-              bool zuz336;
-              zuz336 = zhead_expz3.ztup0.zW;
-              bool zuz337;
-              zuz337 = zhead_expz3.ztup0.zC;
-              bool zuz338;
-              zuz338 = zhead_expz3.ztup0.zLM;
-              bool zuz339;
-              zuz339 = zhead_expz3.ztup0.zEL;
-              bool zuz340;
-              zuz340 = zhead_expz3.ztup0.zSL;
-              bool zuz341;
-              zuz341 = zhead_expz3.ztup0.zX;
-              bool zuz342;
-              zuz342 = zhead_expz3.ztup0.zASR;
-              enum zExecutionMode zmapping4z3;
-              zmapping4z3 = zhead_expz3.ztup1;
-              bool zgaz3115;
-              {
-                bool zgaz3114;
-                {
-                  bool zgaz3113;
-                  {
-                    bool zgaz3112;
-                    {
-                      bool zgaz3111;
-                      {
-                        bool zgaz3110;
-                        {
-                          bool zgaz3109;
-                          {
-                            bool zgaz3108;
-                            zgaz3108 = sailgen_execution_mode_encdec_forwards_matches(zmapping4z3);
-                            bool zgsz3204;
-                            if (zgaz3108) {  zgsz3204 = eq_bool(zuz342, true);  } else {  zgsz3204 = false;  }
-                            zgaz3109 = zgsz3204;
-                          }
-                          bool zgsz3205;
-                          if (zgaz3109) {  zgsz3205 = eq_bool(zuz341, true);  } else {  zgsz3205 = false;  }
-                          zgaz3110 = zgsz3205;
-                        }
-                        bool zgsz3206;
-                        if (zgaz3110) {  zgsz3206 = eq_bool(zuz340, true);  } else {  zgsz3206 = false;  }
-                        zgaz3111 = zgsz3206;
-                      }
-                      bool zgsz3207;
-                      if (zgaz3111) {  zgsz3207 = eq_bool(zuz339, true);  } else {  zgsz3207 = false;  }
-                      zgaz3112 = zgsz3207;
-                    }
-                    bool zgsz3208;
-                    if (zgaz3112) {  zgsz3208 = eq_bool(zuz338, true);  } else {  zgsz3208 = false;  }
-                    zgaz3113 = zgsz3208;
-                  }
-                  bool zgsz3209;
-                  if (zgaz3113) {  zgsz3209 = eq_bool(zuz337, true);  } else {  zgsz3209 = false;  }
-                  zgaz3114 = zgsz3209;
-                }
-                bool zgsz3210;
-                if (zgaz3114) {  zgsz3210 = eq_bool(zuz336, true);  } else {  zgsz3210 = false;  }
-                zgaz3115 = zgsz3210;
-              }
-              bool zgsz3211;
-              if (zgaz3115) {  zgsz3211 = eq_bool(zuz335, true);  } else {  zgsz3211 = false;  }
-              bool zgsz3215;
-              zgsz3215 = zgsz3211;
-              if (!(zgsz3215)) {  goto case_249;  }
-              uint64_t zgaz3104;
-              zgaz3104 = sailgen_execution_mode_encdec_forwards_infallible(zmapping4z3);
-              struct zoptionzIbzK zgsz3212;
-              CREATE(zoptionzIbzK)(&zgsz3212);
-              {
-                uint64_t zm;
-                zm = zgaz3104;
-                uint64_t zgaz3107;
-                {
-                  uint64_t zgaz3106;
-                  {
-                    uint64_t zgaz3105;
-                    zgaz3105 = zm;
-                    zgaz3106 = (UINT64_C(0b00) << 1) | zgaz3105;
-                  }
-                  zgaz3107 = (UINT64_C(0b01) << 3) | zgaz3106;
-                }
-                {
-                  RECREATE(lbits)(&zghz3118);
-                  CONVERT_OF(lbits, fbits)(&zghz3118, zgaz3107, UINT64_C(5) , true);
-                  sailgen_SomezIbzK(&zgsz3212, zghz3118);
-                }
-                goto finish_match_250;
-              }
-            case_252: ;
-              {
-                sailgen_NonezIbzK(&zgsz3212, UNIT);
-                goto finish_match_250;
-              }
-            case_251: ;
-            finish_match_250: ;
-              COPY(zoptionzIbzK)(&zgaz3116, zgsz3212);
-              KILL(zoptionzIbzK)(&zgsz3212);
-              goto finish_match_247;
-            }
-          case_249: ;
-            {
-              sailgen_NonezIbzK(&zgaz3116, UNIT);
-              goto finish_match_247;
-            }
-          case_248: ;
-          finish_match_247: ;
-          }
-          uint64_t zgsz3216;
-          {
-            if (zgaz3116.kind != Kind_zSomezIbzK) goto case_335;
-            zgsz3216 = CONVERT_OF(fbits, lbits)(zgaz3116.variants.zSomezIbzK, true);
-            goto finish_match_253;
-          }
-        case_335: ;
-          {
-            __label__ case_334, case_262, finish_match_261;
-
-            /* complete */
-            struct zoptionzIbzK zgaz3129;
-            CREATE(zoptionzIbzK)(&zgaz3129);
-            {
-              __label__ case_257, case_256, finish_match_255;
-
-              {
-                __label__ case_260, case_259, finish_match_258;
-
-                bool zuz344;
-                zuz344 = zhead_expz3.ztup0.zR;
-                bool zuz345;
-                zuz345 = zhead_expz3.ztup0.zW;
-                bool zuz346;
-                zuz346 = zhead_expz3.ztup0.zC;
-                bool zuz347;
-                zuz347 = zhead_expz3.ztup0.zLM;
-                bool zuz348;
-                zuz348 = zhead_expz3.ztup0.zEL;
-                bool zuz349;
-                zuz349 = zhead_expz3.ztup0.zSL;
-                bool zuz350;
-                zuz350 = zhead_expz3.ztup0.zX;
-                bool zuz351;
-                zuz351 = zhead_expz3.ztup0.zASR;
-                enum zExecutionMode zmapping5z3;
-                zmapping5z3 = zhead_expz3.ztup1;
-                bool zgaz3128;
-                {
-                  bool zgaz3127;
-                  {
-                    bool zgaz3126;
-                    {
-                      bool zgaz3125;
-                      {
-                        bool zgaz3124;
-                        {
-                          bool zgaz3123;
-                          {
-                            bool zgaz3122;
-                            {
-                              bool zgaz3121;
-                              zgaz3121 = sailgen_execution_mode_encdec_forwards_matches(zmapping5z3);
-                              bool zgsz3219;
-                              if (zgaz3121) {  zgsz3219 = eq_bool(zuz351, false);  } else {  zgsz3219 = false;  }
-                              zgaz3122 = zgsz3219;
-                            }
-                            bool zgsz3220;
-                            if (zgaz3122) {  zgsz3220 = eq_bool(zuz350, true);  } else {  zgsz3220 = false;  }
-                            zgaz3123 = zgsz3220;
-                          }
-                          bool zgsz3221;
-                          if (zgaz3123) {  zgsz3221 = eq_bool(zuz349, true);  } else {  zgsz3221 = false;  }
-                          zgaz3124 = zgsz3221;
-                        }
-                        bool zgsz3222;
-                        if (zgaz3124) {  zgsz3222 = eq_bool(zuz348, true);  } else {  zgsz3222 = false;  }
-                        zgaz3125 = zgsz3222;
-                      }
-                      bool zgsz3223;
-                      if (zgaz3125) {  zgsz3223 = eq_bool(zuz347, true);  } else {  zgsz3223 = false;  }
-                      zgaz3126 = zgsz3223;
-                    }
-                    bool zgsz3224;
-                    if (zgaz3126) {  zgsz3224 = eq_bool(zuz346, true);  } else {  zgsz3224 = false;  }
-                    zgaz3127 = zgsz3224;
-                  }
-                  bool zgsz3225;
-                  if (zgaz3127) {  zgsz3225 = eq_bool(zuz345, false);  } else {  zgsz3225 = false;  }
-                  zgaz3128 = zgsz3225;
-                }
-                bool zgsz3226;
-                if (zgaz3128) {  zgsz3226 = eq_bool(zuz344, true);  } else {  zgsz3226 = false;  }
-                bool zgsz3230;
-                zgsz3230 = zgsz3226;
-                if (!(zgsz3230)) {  goto case_257;  }
-                uint64_t zgaz3117;
-                zgaz3117 = sailgen_execution_mode_encdec_forwards_infallible(zmapping5z3);
-                struct zoptionzIbzK zgsz3227;
-                CREATE(zoptionzIbzK)(&zgsz3227);
-                {
-                  uint64_t zuz352;
-                  zuz352 = zgaz3117;
-                  uint64_t zgaz3120;
-                  {
-                    uint64_t zgaz3119;
-                    {
-                      uint64_t zgaz3118;
-                      zgaz3118 = zuz352;
-                      zgaz3119 = (UINT64_C(0b01) << 1) | zgaz3118;
-                    }
-                    zgaz3120 = (UINT64_C(0b01) << 3) | zgaz3119;
-                  }
-                  {
-                    RECREATE(lbits)(&zghz3117);
-                    CONVERT_OF(lbits, fbits)(&zghz3117, zgaz3120, UINT64_C(5) , true);
-                    sailgen_SomezIbzK(&zgsz3227, zghz3117);
-                  }
-                  goto finish_match_258;
-                }
-              case_260: ;
-                {
-                  sailgen_NonezIbzK(&zgsz3227, UNIT);
-                  goto finish_match_258;
-                }
-              case_259: ;
-              finish_match_258: ;
-                COPY(zoptionzIbzK)(&zgaz3129, zgsz3227);
-                KILL(zoptionzIbzK)(&zgsz3227);
-                goto finish_match_255;
-              }
-            case_257: ;
-              {
-                sailgen_NonezIbzK(&zgaz3129, UNIT);
-                goto finish_match_255;
-              }
-            case_256: ;
-            finish_match_255: ;
-            }
-            uint64_t zgsz3231;
-            {
-              if (zgaz3129.kind != Kind_zSomezIbzK) goto case_334;
-              zgsz3231 = CONVERT_OF(fbits, lbits)(zgaz3129.variants.zSomezIbzK, true);
-              goto finish_match_261;
-            }
-          case_334: ;
-            {
-              __label__ case_333, case_270, finish_match_269;
-
-              /* complete */
-              struct zoptionzIbzK zgaz3142;
-              CREATE(zoptionzIbzK)(&zgaz3142);
-              {
-                __label__ case_265, case_264, finish_match_263;
-
-                {
-                  __label__ case_268, case_267, finish_match_266;
-
-                  bool zuz354;
-                  zuz354 = zhead_expz3.ztup0.zR;
-                  bool zuz355;
-                  zuz355 = zhead_expz3.ztup0.zW;
-                  bool zuz356;
-                  zuz356 = zhead_expz3.ztup0.zC;
-                  bool zuz357;
-                  zuz357 = zhead_expz3.ztup0.zLM;
-                  bool zuz358;
-                  zuz358 = zhead_expz3.ztup0.zEL;
-                  bool zuz359;
-                  zuz359 = zhead_expz3.ztup0.zSL;
-                  bool zuz360;
-                  zuz360 = zhead_expz3.ztup0.zX;
-                  bool zuz361;
-                  zuz361 = zhead_expz3.ztup0.zASR;
-                  enum zExecutionMode zmapping6z3;
-                  zmapping6z3 = zhead_expz3.ztup1;
-                  bool zgaz3141;
-                  {
-                    bool zgaz3140;
-                    {
-                      bool zgaz3139;
-                      {
-                        bool zgaz3138;
-                        {
-                          bool zgaz3137;
-                          {
-                            bool zgaz3136;
-                            {
-                              bool zgaz3135;
-                              {
-                                bool zgaz3134;
-                                zgaz3134 = sailgen_execution_mode_encdec_forwards_matches(zmapping6z3);
-                                bool zgsz3234;
-                                if (zgaz3134) {  zgsz3234 = eq_bool(zuz361, false);  } else {  zgsz3234 = false;  }
-                                zgaz3135 = zgsz3234;
-                              }
-                              bool zgsz3235;
-                              if (zgaz3135) {  zgsz3235 = eq_bool(zuz360, true);  } else {  zgsz3235 = false;  }
-                              zgaz3136 = zgsz3235;
-                            }
-                            bool zgsz3236;
-                            if (zgaz3136) {  zgsz3236 = eq_bool(zuz359, true);  } else {  zgsz3236 = false;  }
-                            zgaz3137 = zgsz3236;
-                          }
-                          bool zgsz3237;
-                          if (zgaz3137) {  zgsz3237 = eq_bool(zuz358, true);  } else {  zgsz3237 = false;  }
-                          zgaz3138 = zgsz3237;
-                        }
-                        bool zgsz3238;
-                        if (zgaz3138) {  zgsz3238 = eq_bool(zuz357, true);  } else {  zgsz3238 = false;  }
-                        zgaz3139 = zgsz3238;
-                      }
-                      bool zgsz3239;
-                      if (zgaz3139) {  zgsz3239 = eq_bool(zuz356, true);  } else {  zgsz3239 = false;  }
-                      zgaz3140 = zgsz3239;
-                    }
-                    bool zgsz3240;
-                    if (zgaz3140) {  zgsz3240 = eq_bool(zuz355, true);  } else {  zgsz3240 = false;  }
-                    zgaz3141 = zgsz3240;
-                  }
-                  bool zgsz3241;
-                  if (zgaz3141) {  zgsz3241 = eq_bool(zuz354, true);  } else {  zgsz3241 = false;  }
-                  bool zgsz3245;
-                  zgsz3245 = zgsz3241;
-                  if (!(zgsz3245)) {  goto case_265;  }
-                  uint64_t zgaz3130;
-                  zgaz3130 = sailgen_execution_mode_encdec_forwards_infallible(zmapping6z3);
-                  struct zoptionzIbzK zgsz3242;
-                  CREATE(zoptionzIbzK)(&zgsz3242);
-                  {
-                    uint64_t zuz362;
-                    zuz362 = zgaz3130;
-                    uint64_t zgaz3133;
-                    {
-                      uint64_t zgaz3132;
-                      {
-                        uint64_t zgaz3131;
-                        zgaz3131 = zuz362;
-                        zgaz3132 = (UINT64_C(0b10) << 1) | zgaz3131;
-                      }
-                      zgaz3133 = (UINT64_C(0b01) << 3) | zgaz3132;
-                    }
-                    {
-                      RECREATE(lbits)(&zghz3116);
-                      CONVERT_OF(lbits, fbits)(&zghz3116, zgaz3133, UINT64_C(5) , true);
-                      sailgen_SomezIbzK(&zgsz3242, zghz3116);
-                    }
-                    goto finish_match_266;
-                  }
-                case_268: ;
-                  {
-                    sailgen_NonezIbzK(&zgsz3242, UNIT);
-                    goto finish_match_266;
-                  }
-                case_267: ;
-                finish_match_266: ;
-                  COPY(zoptionzIbzK)(&zgaz3142, zgsz3242);
-                  KILL(zoptionzIbzK)(&zgsz3242);
-                  goto finish_match_263;
-                }
-              case_265: ;
-                {
-                  sailgen_NonezIbzK(&zgaz3142, UNIT);
-                  goto finish_match_263;
-                }
-              case_264: ;
-              finish_match_263: ;
-              }
-              uint64_t zgsz3246;
-              {
-                if (zgaz3142.kind != Kind_zSomezIbzK) goto case_333;
-                zgsz3246 = CONVERT_OF(fbits, lbits)(zgaz3142.variants.zSomezIbzK, true);
-                goto finish_match_269;
-              }
-            case_333: ;
-              {
-                __label__ case_332, case_278, finish_match_277;
-
-                /* complete */
-                struct zoptionzIbzK zgaz3155;
-                CREATE(zoptionzIbzK)(&zgaz3155);
-                {
-                  __label__ case_273, case_272, finish_match_271;
-
-                  {
-                    __label__ case_276, case_275, finish_match_274;
-
-                    bool zuz364;
-                    zuz364 = zhead_expz3.ztup0.zR;
-                    bool zuz365;
-                    zuz365 = zhead_expz3.ztup0.zW;
-                    bool zuz366;
-                    zuz366 = zhead_expz3.ztup0.zC;
-                    bool zuz367;
-                    zuz367 = zhead_expz3.ztup0.zLM;
-                    bool zuz368;
-                    zuz368 = zhead_expz3.ztup0.zEL;
-                    bool zuz369;
-                    zuz369 = zhead_expz3.ztup0.zSL;
-                    bool zuz370;
-                    zuz370 = zhead_expz3.ztup0.zX;
-                    bool zuz371;
-                    zuz371 = zhead_expz3.ztup0.zASR;
-                    enum zExecutionMode zmapping7z3;
-                    zmapping7z3 = zhead_expz3.ztup1;
-                    bool zgaz3154;
-                    {
-                      bool zgaz3153;
-                      {
-                        bool zgaz3152;
-                        {
-                          bool zgaz3151;
-                          {
-                            bool zgaz3150;
-                            {
-                              bool zgaz3149;
-                              {
-                                bool zgaz3148;
-                                {
-                                  bool zgaz3147;
-                                  zgaz3147 = sailgen_execution_mode_encdec_forwards_matches(zmapping7z3);
-                                  bool zgsz3249;
-                                  if (zgaz3147) {  zgsz3249 = eq_bool(zuz371, false);  } else {  zgsz3249 = false;  }
-                                  zgaz3148 = zgsz3249;
-                                }
-                                bool zgsz3250;
-                                if (zgaz3148) {  zgsz3250 = eq_bool(zuz370, true);  } else {  zgsz3250 = false;  }
-                                zgaz3149 = zgsz3250;
-                              }
-                              bool zgsz3251;
-                              if (zgaz3149) {  zgsz3251 = eq_bool(zuz369, false);  } else {  zgsz3251 = false;  }
-                              zgaz3150 = zgsz3251;
-                            }
-                            bool zgsz3252;
-                            if (zgaz3150) {  zgsz3252 = eq_bool(zuz368, false);  } else {  zgsz3252 = false;  }
-                            zgaz3151 = zgsz3252;
-                          }
-                          bool zgsz3253;
-                          if (zgaz3151) {  zgsz3253 = eq_bool(zuz367, false);  } else {  zgsz3253 = false;  }
-                          zgaz3152 = zgsz3253;
-                        }
-                        bool zgsz3254;
-                        if (zgaz3152) {  zgsz3254 = eq_bool(zuz366, false);  } else {  zgsz3254 = false;  }
-                        zgaz3153 = zgsz3254;
-                      }
-                      bool zgsz3255;
-                      if (zgaz3153) {  zgsz3255 = eq_bool(zuz365, true);  } else {  zgsz3255 = false;  }
-                      zgaz3154 = zgsz3255;
-                    }
-                    bool zgsz3256;
-                    if (zgaz3154) {  zgsz3256 = eq_bool(zuz364, true);  } else {  zgsz3256 = false;  }
-                    bool zgsz3260;
-                    zgsz3260 = zgsz3256;
-                    if (!(zgsz3260)) {  goto case_273;  }
-                    uint64_t zgaz3143;
-                    zgaz3143 = sailgen_execution_mode_encdec_forwards_infallible(zmapping7z3);
-                    struct zoptionzIbzK zgsz3257;
-                    CREATE(zoptionzIbzK)(&zgsz3257);
-                    {
-                      uint64_t zuz372;
-                      zuz372 = zgaz3143;
-                      uint64_t zgaz3146;
-                      {
-                        uint64_t zgaz3145;
-                        {
-                          uint64_t zgaz3144;
-                          zgaz3144 = zuz372;
-                          zgaz3145 = (UINT64_C(0b11) << 1) | zgaz3144;
-                        }
-                        zgaz3146 = (UINT64_C(0b01) << 3) | zgaz3145;
-                      }
-                      {
-                        RECREATE(lbits)(&zghz3115);
-                        CONVERT_OF(lbits, fbits)(&zghz3115, zgaz3146, UINT64_C(5) , true);
-                        sailgen_SomezIbzK(&zgsz3257, zghz3115);
-                      }
-                      goto finish_match_274;
-                    }
-                  case_276: ;
-                    {
-                      sailgen_NonezIbzK(&zgsz3257, UNIT);
-                      goto finish_match_274;
-                    }
-                  case_275: ;
-                  finish_match_274: ;
-                    COPY(zoptionzIbzK)(&zgaz3155, zgsz3257);
-                    KILL(zoptionzIbzK)(&zgsz3257);
-                    goto finish_match_271;
-                  }
-                case_273: ;
-                  {
-                    sailgen_NonezIbzK(&zgaz3155, UNIT);
-                    goto finish_match_271;
-                  }
-                case_272: ;
-                finish_match_271: ;
-                }
-                uint64_t zgsz3261;
-                {
-                  if (zgaz3155.kind != Kind_zSomezIbzK) goto case_332;
-                  zgsz3261 = CONVERT_OF(fbits, lbits)(zgaz3155.variants.zSomezIbzK, true);
-                  goto finish_match_277;
-                }
-              case_332: ;
-                {
-                  __label__ case_331, case_286, finish_match_285;
-
-                  /* complete */
-                  struct zoptionzIbzK zgaz3165;
-                  CREATE(zoptionzIbzK)(&zgaz3165);
-                  {
-                    __label__ case_281, case_280, finish_match_279;
-
-                    {
-                      __label__ case_284, case_283, finish_match_282;
-
-                      bool zuz374;
-                      zuz374 = zhead_expz3.ztup0.zR;
-                      bool zuz375;
-                      zuz375 = zhead_expz3.ztup0.zW;
-                      bool zuz376;
-                      zuz376 = zhead_expz3.ztup0.zC;
-                      bool zuz377;
-                      zuz377 = zhead_expz3.ztup0.zLM;
-                      bool zuz378;
-                      zuz378 = zhead_expz3.ztup0.zEL;
-                      bool zuz379;
-                      zuz379 = zhead_expz3.ztup0.zSL;
-                      bool zuz380;
-                      zuz380 = zhead_expz3.ztup0.zX;
-                      bool zuz381;
-                      zuz381 = zhead_expz3.ztup0.zASR;
-                      enum zExecutionMode zmapping8z3;
-                      zmapping8z3 = zhead_expz3.ztup1;
-                      bool zgaz3164;
-                      {
-                        bool zgaz3163;
-                        {
-                          bool zgaz3162;
-                          {
-                            bool zgaz3161;
-                            {
-                              bool zgaz3160;
-                              {
-                                bool zgaz3159;
-                                {
-                                  bool zgaz3158;
-                                  {
-                                    bool zgaz3157;
-                                    zgaz3157 = sailgen_execution_mode_encdec_forwards_matches(zmapping8z3);
-                                    bool zgsz3264;
-                                    if (zgaz3157) {  zgsz3264 = eq_bool(zuz381, false);  } else {  zgsz3264 = false;  }
-                                    zgaz3158 = zgsz3264;
-                                  }
-                                  bool zgsz3265;
-                                  if (zgaz3158) {  zgsz3265 = eq_bool(zuz380, false);  } else {  zgsz3265 = false;  }
-                                  zgaz3159 = zgsz3265;
-                                }
-                                bool zgsz3266;
-                                if (zgaz3159) {  zgsz3266 = eq_bool(zuz379, false);  } else {  zgsz3266 = false;  }
-                                zgaz3160 = zgsz3266;
-                              }
-                              bool zgsz3267;
-                              if (zgaz3160) {  zgsz3267 = eq_bool(zuz378, false);  } else {  zgsz3267 = false;  }
-                              zgaz3161 = zgsz3267;
-                            }
-                            bool zgsz3268;
-                            if (zgaz3161) {  zgsz3268 = eq_bool(zuz377, false);  } else {  zgsz3268 = false;  }
-                            zgaz3162 = zgsz3268;
-                          }
-                          bool zgsz3269;
-                          if (zgaz3162) {  zgsz3269 = eq_bool(zuz376, true);  } else {  zgsz3269 = false;  }
-                          zgaz3163 = zgsz3269;
-                        }
-                        bool zgsz3270;
-                        if (zgaz3163) {  zgsz3270 = eq_bool(zuz375, false);  } else {  zgsz3270 = false;  }
-                        zgaz3164 = zgsz3270;
-                      }
-                      bool zgsz3271;
-                      if (zgaz3164) {  zgsz3271 = eq_bool(zuz374, true);  } else {  zgsz3271 = false;  }
-                      bool zgsz3275;
-                      zgsz3275 = zgsz3271;
-                      if (!(zgsz3275)) {  goto case_281;  }
-                      uint64_t zgaz3156;
-                      zgaz3156 = sailgen_execution_mode_encdec_forwards_infallible(zmapping8z3);
-                      struct zoptionzIbzK zgsz3272;
-                      CREATE(zoptionzIbzK)(&zgsz3272);
-                      {
-                        uint64_t zb__5;
-                        zb__5 = zgaz3156;
-                        bool zgsz3274;
-                        zgsz3274 = (zb__5 == UINT64_C(0b0));
-                        if (!(zgsz3274)) {  goto case_284;  }
-                        {
-                          RECREATE(lbits)(&zghz3114);
-                          CONVERT_OF(lbits, fbits)(&zghz3114, UINT64_C(0b10011), UINT64_C(5) , true);
-                          sailgen_SomezIbzK(&zgsz3272, zghz3114);
-                        }
-                        goto finish_match_282;
-                      }
-                    case_284: ;
-                      {
-                        sailgen_NonezIbzK(&zgsz3272, UNIT);
-                        goto finish_match_282;
-                      }
-                    case_283: ;
-                    finish_match_282: ;
-                      COPY(zoptionzIbzK)(&zgaz3165, zgsz3272);
-                      KILL(zoptionzIbzK)(&zgsz3272);
-                      goto finish_match_279;
-                    }
-                  case_281: ;
-                    {
-                      sailgen_NonezIbzK(&zgaz3165, UNIT);
-                      goto finish_match_279;
-                    }
-                  case_280: ;
-                  finish_match_279: ;
-                  }
-                  uint64_t zgsz3276;
-                  {
-                    if (zgaz3165.kind != Kind_zSomezIbzK) goto case_331;
-                    zgsz3276 = CONVERT_OF(fbits, lbits)(zgaz3165.variants.zSomezIbzK, true);
-                    goto finish_match_285;
-                  }
-                case_331: ;
-                  {
-                    __label__ case_330, case_294, finish_match_293;
-
-                    /* complete */
-                    struct zoptionzIbzK zgaz3175;
-                    CREATE(zoptionzIbzK)(&zgaz3175);
-                    {
-                      __label__ case_289, case_288, finish_match_287;
-
-                      {
-                        __label__ case_292, case_291, finish_match_290;
-
-                        bool zuz383;
-                        zuz383 = zhead_expz3.ztup0.zR;
-                        bool zuz384;
-                        zuz384 = zhead_expz3.ztup0.zW;
-                        bool zuz385;
-                        zuz385 = zhead_expz3.ztup0.zC;
-                        bool zuz386;
-                        zuz386 = zhead_expz3.ztup0.zLM;
-                        bool zuz387;
-                        zuz387 = zhead_expz3.ztup0.zEL;
-                        bool zuz388;
-                        zuz388 = zhead_expz3.ztup0.zSL;
-                        bool zuz389;
-                        zuz389 = zhead_expz3.ztup0.zX;
-                        bool zuz390;
-                        zuz390 = zhead_expz3.ztup0.zASR;
-                        enum zExecutionMode zmapping9z3;
-                        zmapping9z3 = zhead_expz3.ztup1;
-                        bool zgaz3174;
-                        {
-                          bool zgaz3173;
-                          {
-                            bool zgaz3172;
-                            {
-                              bool zgaz3171;
-                              {
-                                bool zgaz3170;
-                                {
-                                  bool zgaz3169;
-                                  {
-                                    bool zgaz3168;
-                                    {
-                                      bool zgaz3167;
-                                      zgaz3167 = sailgen_execution_mode_encdec_forwards_matches(zmapping9z3);
-                                      bool zgsz3279;
-                                      if (zgaz3167) {  zgsz3279 = eq_bool(zuz390, false);  } else {
-                                        zgsz3279 = false;
-                                      }
-                                      zgaz3168 = zgsz3279;
-                                    }
-                                    bool zgsz3280;
-                                    if (zgaz3168) {  zgsz3280 = eq_bool(zuz389, false);  } else {  zgsz3280 = false;  }
-                                    zgaz3169 = zgsz3280;
-                                  }
-                                  bool zgsz3281;
-                                  if (zgaz3169) {  zgsz3281 = eq_bool(zuz388, true);  } else {  zgsz3281 = false;  }
-                                  zgaz3170 = zgsz3281;
-                                }
-                                bool zgsz3282;
-                                if (zgaz3170) {  zgsz3282 = eq_bool(zuz387, false);  } else {  zgsz3282 = false;  }
-                                zgaz3171 = zgsz3282;
-                              }
-                              bool zgsz3283;
-                              if (zgaz3171) {  zgsz3283 = eq_bool(zuz386, true);  } else {  zgsz3283 = false;  }
-                              zgaz3172 = zgsz3283;
-                            }
-                            bool zgsz3284;
-                            if (zgaz3172) {  zgsz3284 = eq_bool(zuz385, true);  } else {  zgsz3284 = false;  }
-                            zgaz3173 = zgsz3284;
-                          }
-                          bool zgsz3285;
-                          if (zgaz3173) {  zgsz3285 = eq_bool(zuz384, true);  } else {  zgsz3285 = false;  }
-                          zgaz3174 = zgsz3285;
-                        }
-                        bool zgsz3286;
-                        if (zgaz3174) {  zgsz3286 = eq_bool(zuz383, true);  } else {  zgsz3286 = false;  }
-                        bool zgsz3290;
-                        zgsz3290 = zgsz3286;
-                        if (!(zgsz3290)) {  goto case_289;  }
-                        uint64_t zgaz3166;
-                        zgaz3166 = sailgen_execution_mode_encdec_forwards_infallible(zmapping9z3);
-                        struct zoptionzIbzK zgsz3287;
-                        CREATE(zoptionzIbzK)(&zgsz3287);
-                        {
-                          uint64_t zb__4;
-                          zb__4 = zgaz3166;
-                          bool zgsz3289;
-                          zgsz3289 = (zb__4 == UINT64_C(0b0));
-                          if (!(zgsz3289)) {  goto case_292;  }
-                          {
-                            RECREATE(lbits)(&zghz3113);
-                            CONVERT_OF(lbits, fbits)(&zghz3113, UINT64_C(0b10110), UINT64_C(5) , true);
-                            sailgen_SomezIbzK(&zgsz3287, zghz3113);
-                          }
-                          goto finish_match_290;
-                        }
-                      case_292: ;
-                        {
-                          sailgen_NonezIbzK(&zgsz3287, UNIT);
-                          goto finish_match_290;
-                        }
-                      case_291: ;
-                      finish_match_290: ;
-                        COPY(zoptionzIbzK)(&zgaz3175, zgsz3287);
-                        KILL(zoptionzIbzK)(&zgsz3287);
-                        goto finish_match_287;
-                      }
-                    case_289: ;
-                      {
-                        sailgen_NonezIbzK(&zgaz3175, UNIT);
-                        goto finish_match_287;
-                      }
-                    case_288: ;
-                    finish_match_287: ;
-                    }
-                    uint64_t zgsz3291;
-                    {
-                      if (zgaz3175.kind != Kind_zSomezIbzK) goto case_330;
-                      zgsz3291 = CONVERT_OF(fbits, lbits)(zgaz3175.variants.zSomezIbzK, true);
-                      goto finish_match_293;
-                    }
-                  case_330: ;
-                    {
-                      __label__ case_329, case_302, finish_match_301;
-
-                      /* complete */
-                      struct zoptionzIbzK zgaz3185;
-                      CREATE(zoptionzIbzK)(&zgaz3185);
-                      {
-                        __label__ case_297, case_296, finish_match_295;
-
-                        {
-                          __label__ case_300, case_299, finish_match_298;
-
-                          bool zuz392;
-                          zuz392 = zhead_expz3.ztup0.zR;
-                          bool zuz393;
-                          zuz393 = zhead_expz3.ztup0.zW;
-                          bool zuz394;
-                          zuz394 = zhead_expz3.ztup0.zC;
-                          bool zuz395;
-                          zuz395 = zhead_expz3.ztup0.zLM;
-                          bool zuz396;
-                          zuz396 = zhead_expz3.ztup0.zEL;
-                          bool zuz397;
-                          zuz397 = zhead_expz3.ztup0.zSL;
-                          bool zuz398;
-                          zuz398 = zhead_expz3.ztup0.zX;
-                          bool zuz399;
-                          zuz399 = zhead_expz3.ztup0.zASR;
-                          enum zExecutionMode zmapping10z3;
-                          zmapping10z3 = zhead_expz3.ztup1;
-                          bool zgaz3184;
-                          {
-                            bool zgaz3183;
-                            {
-                              bool zgaz3182;
-                              {
-                                bool zgaz3181;
-                                {
-                                  bool zgaz3180;
-                                  {
-                                    bool zgaz3179;
-                                    {
-                                      bool zgaz3178;
-                                      {
-                                        bool zgaz3177;
-                                        zgaz3177 = sailgen_execution_mode_encdec_forwards_matches(zmapping10z3);
-                                        bool zgsz3294;
-                                        if (zgaz3177) {  zgsz3294 = eq_bool(zuz399, false);  } else {
-                                          zgsz3294 = false;
-                                        }
-                                        zgaz3178 = zgsz3294;
-                                      }
-                                      bool zgsz3295;
-                                      if (zgaz3178) {  zgsz3295 = eq_bool(zuz398, false);  } else {
-                                        zgsz3295 = false;
-                                      }
-                                      zgaz3179 = zgsz3295;
-                                    }
-                                    bool zgsz3296;
-                                    if (zgaz3179) {  zgsz3296 = eq_bool(zuz397, false);  } else {  zgsz3296 = false;  }
-                                    zgaz3180 = zgsz3296;
-                                  }
-                                  bool zgsz3297;
-                                  if (zgaz3180) {  zgsz3297 = eq_bool(zuz396, false);  } else {  zgsz3297 = false;  }
-                                  zgaz3181 = zgsz3297;
-                                }
-                                bool zgsz3298;
-                                if (zgaz3181) {  zgsz3298 = eq_bool(zuz395, true);  } else {  zgsz3298 = false;  }
-                                zgaz3182 = zgsz3298;
-                              }
-                              bool zgsz3299;
-                              if (zgaz3182) {  zgsz3299 = eq_bool(zuz394, true);  } else {  zgsz3299 = false;  }
-                              zgaz3183 = zgsz3299;
-                            }
-                            bool zgsz3300;
-                            if (zgaz3183) {  zgsz3300 = eq_bool(zuz393, true);  } else {  zgsz3300 = false;  }
-                            zgaz3184 = zgsz3300;
-                          }
-                          bool zgsz3301;
-                          if (zgaz3184) {  zgsz3301 = eq_bool(zuz392, true);  } else {  zgsz3301 = false;  }
-                          bool zgsz3305;
-                          zgsz3305 = zgsz3301;
-                          if (!(zgsz3305)) {  goto case_297;  }
-                          uint64_t zgaz3176;
-                          zgaz3176 = sailgen_execution_mode_encdec_forwards_infallible(zmapping10z3);
-                          struct zoptionzIbzK zgsz3302;
-                          CREATE(zoptionzIbzK)(&zgsz3302);
-                          {
-                            uint64_t zb__3;
-                            zb__3 = zgaz3176;
-                            bool zgsz3304;
-                            zgsz3304 = (zb__3 == UINT64_C(0b0));
-                            if (!(zgsz3304)) {  goto case_300;  }
-                            {
-                              RECREATE(lbits)(&zghz3112);
-                              CONVERT_OF(lbits, fbits)(&zghz3112, UINT64_C(0b10111), UINT64_C(5) , true);
-                              sailgen_SomezIbzK(&zgsz3302, zghz3112);
-                            }
-                            goto finish_match_298;
-                          }
-                        case_300: ;
-                          {
-                            sailgen_NonezIbzK(&zgsz3302, UNIT);
-                            goto finish_match_298;
-                          }
-                        case_299: ;
-                        finish_match_298: ;
-                          COPY(zoptionzIbzK)(&zgaz3185, zgsz3302);
-                          KILL(zoptionzIbzK)(&zgsz3302);
-                          goto finish_match_295;
-                        }
-                      case_297: ;
-                        {
-                          sailgen_NonezIbzK(&zgaz3185, UNIT);
-                          goto finish_match_295;
-                        }
-                      case_296: ;
-                      finish_match_295: ;
-                      }
-                      uint64_t zgsz3306;
-                      {
-                        if (zgaz3185.kind != Kind_zSomezIbzK) goto case_329;
-                        zgsz3306 = CONVERT_OF(fbits, lbits)(zgaz3185.variants.zSomezIbzK, true);
-                        goto finish_match_301;
-                      }
-                    case_329: ;
-                      {
-                        __label__ case_328, case_310, finish_match_309;
-
-                        /* complete */
-                        struct zoptionzIbzK zgaz3195;
-                        CREATE(zoptionzIbzK)(&zgaz3195);
-                        {
-                          __label__ case_305, case_304, finish_match_303;
-
-                          {
-                            __label__ case_308, case_307, finish_match_306;
-
-                            bool zuz3101;
-                            zuz3101 = zhead_expz3.ztup0.zR;
-                            bool zuz3102;
-                            zuz3102 = zhead_expz3.ztup0.zW;
-                            bool zuz3103;
-                            zuz3103 = zhead_expz3.ztup0.zC;
-                            bool zuz3104;
-                            zuz3104 = zhead_expz3.ztup0.zLM;
-                            bool zuz3105;
-                            zuz3105 = zhead_expz3.ztup0.zEL;
-                            bool zuz3106;
-                            zuz3106 = zhead_expz3.ztup0.zSL;
-                            bool zuz3107;
-                            zuz3107 = zhead_expz3.ztup0.zX;
-                            bool zuz3108;
-                            zuz3108 = zhead_expz3.ztup0.zASR;
-                            enum zExecutionMode zmapping11z3;
-                            zmapping11z3 = zhead_expz3.ztup1;
-                            bool zgaz3194;
-                            {
-                              bool zgaz3193;
-                              {
-                                bool zgaz3192;
-                                {
-                                  bool zgaz3191;
-                                  {
-                                    bool zgaz3190;
-                                    {
-                                      bool zgaz3189;
-                                      {
-                                        bool zgaz3188;
-                                        {
-                                          bool zgaz3187;
-                                          zgaz3187 = sailgen_execution_mode_encdec_forwards_matches(zmapping11z3);
-                                          bool zgsz3309;
-                                          if (zgaz3187) {  zgsz3309 = eq_bool(zuz3108, false);  } else {
-                                            zgsz3309 = false;
-                                          }
-                                          zgaz3188 = zgsz3309;
-                                        }
-                                        bool zgsz3310;
-                                        if (zgaz3188) {  zgsz3310 = eq_bool(zuz3107, false);  } else {
-                                          zgsz3310 = false;
-                                        }
-                                        zgaz3189 = zgsz3310;
-                                      }
-                                      bool zgsz3311;
-                                      if (zgaz3189) {  zgsz3311 = eq_bool(zuz3106, false);  } else {
-                                        zgsz3311 = false;
-                                      }
-                                      zgaz3190 = zgsz3311;
-                                    }
-                                    bool zgsz3312;
-                                    if (zgaz3190) {  zgsz3312 = eq_bool(zuz3105, true);  } else {  zgsz3312 = false;  }
-                                    zgaz3191 = zgsz3312;
-                                  }
-                                  bool zgsz3313;
-                                  if (zgaz3191) {  zgsz3313 = eq_bool(zuz3104, true);  } else {  zgsz3313 = false;  }
-                                  zgaz3192 = zgsz3313;
-                                }
-                                bool zgsz3314;
-                                if (zgaz3192) {  zgsz3314 = eq_bool(zuz3103, true);  } else {  zgsz3314 = false;  }
-                                zgaz3193 = zgsz3314;
-                              }
-                              bool zgsz3315;
-                              if (zgaz3193) {  zgsz3315 = eq_bool(zuz3102, false);  } else {  zgsz3315 = false;  }
-                              zgaz3194 = zgsz3315;
-                            }
-                            bool zgsz3316;
-                            if (zgaz3194) {  zgsz3316 = eq_bool(zuz3101, true);  } else {  zgsz3316 = false;  }
-                            bool zgsz3320;
-                            zgsz3320 = zgsz3316;
-                            if (!(zgsz3320)) {  goto case_305;  }
-                            uint64_t zgaz3186;
-                            zgaz3186 = sailgen_execution_mode_encdec_forwards_infallible(zmapping11z3);
-                            struct zoptionzIbzK zgsz3317;
-                            CREATE(zoptionzIbzK)(&zgsz3317);
-                            {
-                              uint64_t zb__2;
-                              zb__2 = zgaz3186;
-                              bool zgsz3319;
-                              zgsz3319 = (zb__2 == UINT64_C(0b0));
-                              if (!(zgsz3319)) {  goto case_308;  }
-                              {
-                                RECREATE(lbits)(&zghz3111);
-                                CONVERT_OF(lbits, fbits)(&zghz3111, UINT64_C(0b11011), UINT64_C(5) , true);
-                                sailgen_SomezIbzK(&zgsz3317, zghz3111);
-                              }
-                              goto finish_match_306;
-                            }
-                          case_308: ;
-                            {
-                              sailgen_NonezIbzK(&zgsz3317, UNIT);
-                              goto finish_match_306;
-                            }
-                          case_307: ;
-                          finish_match_306: ;
-                            COPY(zoptionzIbzK)(&zgaz3195, zgsz3317);
-                            KILL(zoptionzIbzK)(&zgsz3317);
-                            goto finish_match_303;
-                          }
-                        case_305: ;
-                          {
-                            sailgen_NonezIbzK(&zgaz3195, UNIT);
-                            goto finish_match_303;
-                          }
-                        case_304: ;
-                        finish_match_303: ;
-                        }
-                        uint64_t zgsz3321;
-                        {
-                          if (zgaz3195.kind != Kind_zSomezIbzK) goto case_328;
-                          zgsz3321 = CONVERT_OF(fbits, lbits)(zgaz3195.variants.zSomezIbzK, true);
-                          goto finish_match_309;
-                        }
-                      case_328: ;
-                        {
-                          __label__ case_327, case_318, finish_match_317;
-
-                          /* complete */
-                          struct zoptionzIbzK zgaz3205;
-                          CREATE(zoptionzIbzK)(&zgaz3205);
-                          {
-                            __label__ case_313, case_312, finish_match_311;
-
-                            {
-                              __label__ case_316, case_315, finish_match_314;
-
-                              bool zuz3110;
-                              zuz3110 = zhead_expz3.ztup0.zR;
-                              bool zuz3111;
-                              zuz3111 = zhead_expz3.ztup0.zW;
-                              bool zuz3112;
-                              zuz3112 = zhead_expz3.ztup0.zC;
-                              bool zuz3113;
-                              zuz3113 = zhead_expz3.ztup0.zLM;
-                              bool zuz3114;
-                              zuz3114 = zhead_expz3.ztup0.zEL;
-                              bool zuz3115;
-                              zuz3115 = zhead_expz3.ztup0.zSL;
-                              bool zuz3116;
-                              zuz3116 = zhead_expz3.ztup0.zX;
-                              bool zuz3117;
-                              zuz3117 = zhead_expz3.ztup0.zASR;
-                              enum zExecutionMode zmapping12z3;
-                              zmapping12z3 = zhead_expz3.ztup1;
-                              bool zgaz3204;
-                              {
-                                bool zgaz3203;
-                                {
-                                  bool zgaz3202;
-                                  {
-                                    bool zgaz3201;
-                                    {
-                                      bool zgaz3200;
-                                      {
-                                        bool zgaz3199;
-                                        {
-                                          bool zgaz3198;
-                                          {
-                                            bool zgaz3197;
-                                            zgaz3197 = sailgen_execution_mode_encdec_forwards_matches(zmapping12z3);
-                                            bool zgsz3324;
-                                            if (zgaz3197) {  zgsz3324 = eq_bool(zuz3117, false);  } else {
-                                              zgsz3324 = false;
-                                            }
-                                            zgaz3198 = zgsz3324;
-                                          }
-                                          bool zgsz3325;
-                                          if (zgaz3198) {  zgsz3325 = eq_bool(zuz3116, false);  } else {
-                                            zgsz3325 = false;
-                                          }
-                                          zgaz3199 = zgsz3325;
-                                        }
-                                        bool zgsz3326;
-                                        if (zgaz3199) {  zgsz3326 = eq_bool(zuz3115, true);  } else {
-                                          zgsz3326 = false;
-                                        }
-                                        zgaz3200 = zgsz3326;
-                                      }
-                                      bool zgsz3327;
-                                      if (zgaz3200) {  zgsz3327 = eq_bool(zuz3114, true);  } else {
-                                        zgsz3327 = false;
-                                      }
-                                      zgaz3201 = zgsz3327;
-                                    }
-                                    bool zgsz3328;
-                                    if (zgaz3201) {  zgsz3328 = eq_bool(zuz3113, true);  } else {  zgsz3328 = false;  }
-                                    zgaz3202 = zgsz3328;
-                                  }
-                                  bool zgsz3329;
-                                  if (zgaz3202) {  zgsz3329 = eq_bool(zuz3112, true);  } else {  zgsz3329 = false;  }
-                                  zgaz3203 = zgsz3329;
-                                }
-                                bool zgsz3330;
-                                if (zgaz3203) {  zgsz3330 = eq_bool(zuz3111, true);  } else {  zgsz3330 = false;  }
-                                zgaz3204 = zgsz3330;
-                              }
-                              bool zgsz3331;
-                              if (zgaz3204) {  zgsz3331 = eq_bool(zuz3110, true);  } else {  zgsz3331 = false;  }
-                              bool zgsz3335;
-                              zgsz3335 = zgsz3331;
-                              if (!(zgsz3335)) {  goto case_313;  }
-                              uint64_t zgaz3196;
-                              zgaz3196 = sailgen_execution_mode_encdec_forwards_infallible(zmapping12z3);
-                              struct zoptionzIbzK zgsz3332;
-                              CREATE(zoptionzIbzK)(&zgsz3332);
-                              {
-                                uint64_t zb__1;
-                                zb__1 = zgaz3196;
-                                bool zgsz3334;
-                                zgsz3334 = (zb__1 == UINT64_C(0b0));
-                                if (!(zgsz3334)) {  goto case_316;  }
-                                {
-                                  RECREATE(lbits)(&zghz3110);
-                                  CONVERT_OF(lbits, fbits)(&zghz3110, UINT64_C(0b11110), UINT64_C(5) , true);
-                                  sailgen_SomezIbzK(&zgsz3332, zghz3110);
-                                }
-                                goto finish_match_314;
-                              }
-                            case_316: ;
-                              {
-                                sailgen_NonezIbzK(&zgsz3332, UNIT);
-                                goto finish_match_314;
-                              }
-                            case_315: ;
-                            finish_match_314: ;
-                              COPY(zoptionzIbzK)(&zgaz3205, zgsz3332);
-                              KILL(zoptionzIbzK)(&zgsz3332);
-                              goto finish_match_311;
-                            }
-                          case_313: ;
-                            {
-                              sailgen_NonezIbzK(&zgaz3205, UNIT);
-                              goto finish_match_311;
-                            }
-                          case_312: ;
-                          finish_match_311: ;
-                          }
-                          uint64_t zgsz3336;
-                          {
-                            if (zgaz3205.kind != Kind_zSomezIbzK) goto case_327;
-                            zgsz3336 = CONVERT_OF(fbits, lbits)(zgaz3205.variants.zSomezIbzK, true);
-                            goto finish_match_317;
-                          }
-                        case_327: ;
-                          {
-                            __label__ case_326, finish_match_325;
-
-                            /* complete */
-                            struct zoptionzIbzK zgaz3215;
-                            CREATE(zoptionzIbzK)(&zgaz3215);
-                            {
-                              __label__ case_321, case_320, finish_match_319;
-
-                              {
-                                __label__ case_324, case_323, finish_match_322;
-
-                                bool zuz3119;
-                                zuz3119 = zhead_expz3.ztup0.zR;
-                                bool zuz3120;
-                                zuz3120 = zhead_expz3.ztup0.zW;
-                                bool zuz3121;
-                                zuz3121 = zhead_expz3.ztup0.zC;
-                                bool zuz3122;
-                                zuz3122 = zhead_expz3.ztup0.zLM;
-                                bool zuz3123;
-                                zuz3123 = zhead_expz3.ztup0.zEL;
-                                bool zuz3124;
-                                zuz3124 = zhead_expz3.ztup0.zSL;
-                                bool zuz3125;
-                                zuz3125 = zhead_expz3.ztup0.zX;
-                                bool zuz3126;
-                                zuz3126 = zhead_expz3.ztup0.zASR;
-                                enum zExecutionMode zmapping13z3;
-                                zmapping13z3 = zhead_expz3.ztup1;
-                                bool zgaz3214;
-                                {
-                                  bool zgaz3213;
-                                  {
-                                    bool zgaz3212;
-                                    {
-                                      bool zgaz3211;
-                                      {
-                                        bool zgaz3210;
-                                        {
-                                          bool zgaz3209;
-                                          {
-                                            bool zgaz3208;
-                                            {
-                                              bool zgaz3207;
-                                              zgaz3207 = sailgen_execution_mode_encdec_forwards_matches(zmapping13z3);
-                                              bool zgsz3339;
-                                              if (zgaz3207) {  zgsz3339 = eq_bool(zuz3126, false);  } else {
-                                                zgsz3339 = false;
-                                              }
-                                              zgaz3208 = zgsz3339;
-                                            }
-                                            bool zgsz3340;
-                                            if (zgaz3208) {  zgsz3340 = eq_bool(zuz3125, false);  } else {
-                                              zgsz3340 = false;
-                                            }
-                                            zgaz3209 = zgsz3340;
-                                          }
-                                          bool zgsz3341;
-                                          if (zgaz3209) {  zgsz3341 = eq_bool(zuz3124, false);  } else {
-                                            zgsz3341 = false;
-                                          }
-                                          zgaz3210 = zgsz3341;
-                                        }
-                                        bool zgsz3342;
-                                        if (zgaz3210) {  zgsz3342 = eq_bool(zuz3123, true);  } else {
-                                          zgsz3342 = false;
-                                        }
-                                        zgaz3211 = zgsz3342;
-                                      }
-                                      bool zgsz3343;
-                                      if (zgaz3211) {  zgsz3343 = eq_bool(zuz3122, true);  } else {
-                                        zgsz3343 = false;
-                                      }
-                                      zgaz3212 = zgsz3343;
-                                    }
-                                    bool zgsz3344;
-                                    if (zgaz3212) {  zgsz3344 = eq_bool(zuz3121, true);  } else {  zgsz3344 = false;  }
-                                    zgaz3213 = zgsz3344;
-                                  }
-                                  bool zgsz3345;
-                                  if (zgaz3213) {  zgsz3345 = eq_bool(zuz3120, true);  } else {  zgsz3345 = false;  }
-                                  zgaz3214 = zgsz3345;
-                                }
-                                bool zgsz3346;
-                                if (zgaz3214) {  zgsz3346 = eq_bool(zuz3119, true);  } else {  zgsz3346 = false;  }
-                                bool zgsz3350;
-                                zgsz3350 = zgsz3346;
-                                if (!(zgsz3350)) {  goto case_321;  }
-                                uint64_t zgaz3206;
-                                zgaz3206 = sailgen_execution_mode_encdec_forwards_infallible(zmapping13z3);
-                                struct zoptionzIbzK zgsz3347;
-                                CREATE(zoptionzIbzK)(&zgsz3347);
-                                {
-                                  uint64_t zb__0;
-                                  zb__0 = zgaz3206;
-                                  bool zgsz3349;
-                                  zgsz3349 = (zb__0 == UINT64_C(0b0));
-                                  if (!(zgsz3349)) {  goto case_324;  }
-                                  {
-                                    RECREATE(lbits)(&zghz3109);
-                                    CONVERT_OF(lbits, fbits)(&zghz3109, UINT64_C(0b11111), UINT64_C(5) , true);
-                                    sailgen_SomezIbzK(&zgsz3347, zghz3109);
-                                  }
-                                  goto finish_match_322;
-                                }
-                              case_324: ;
-                                {
-                                  sailgen_NonezIbzK(&zgsz3347, UNIT);
-                                  goto finish_match_322;
-                                }
-                              case_323: ;
-                              finish_match_322: ;
-                                COPY(zoptionzIbzK)(&zgaz3215, zgsz3347);
-                                KILL(zoptionzIbzK)(&zgsz3347);
-                                goto finish_match_319;
-                              }
-                            case_321: ;
-                              {
-                                sailgen_NonezIbzK(&zgaz3215, UNIT);
-                                goto finish_match_319;
-                              }
-                            case_320: ;
-                            finish_match_319: ;
-                            }
-                            uint64_t zgsz3351;
-                            {
-                              if (zgaz3215.kind != Kind_zSomezIbzK) goto case_326;
-                              zgsz3351 = CONVERT_OF(fbits, lbits)(zgaz3215.variants.zSomezIbzK, true);
-                              goto finish_match_325;
-                            }
-                          case_326: ;
-                            sail_match_failure("ap_m_encdec_backwards");
-                          finish_match_325: ;
-                            zgsz3336 = zgsz3351;
-                            KILL(zoptionzIbzK)(&zgaz3215);
-                            goto finish_match_317;
-                          }
-                        case_318: ;
-                        finish_match_317: ;
-                          zgsz3321 = zgsz3336;
-                          KILL(zoptionzIbzK)(&zgaz3205);
-                          goto finish_match_309;
-                        }
-                      case_310: ;
-                      finish_match_309: ;
-                        zgsz3306 = zgsz3321;
-                        KILL(zoptionzIbzK)(&zgaz3195);
-                        goto finish_match_301;
-                      }
-                    case_302: ;
-                    finish_match_301: ;
-                      zgsz3291 = zgsz3306;
-                      KILL(zoptionzIbzK)(&zgaz3185);
-                      goto finish_match_293;
-                    }
-                  case_294: ;
-                  finish_match_293: ;
-                    zgsz3276 = zgsz3291;
-                    KILL(zoptionzIbzK)(&zgaz3175);
-                    goto finish_match_285;
-                  }
-                case_286: ;
-                finish_match_285: ;
-                  zgsz3261 = zgsz3276;
-                  KILL(zoptionzIbzK)(&zgaz3165);
-                  goto finish_match_277;
-                }
-              case_278: ;
-              finish_match_277: ;
-                zgsz3246 = zgsz3261;
-                KILL(zoptionzIbzK)(&zgaz3155);
-                goto finish_match_269;
-              }
-            case_270: ;
-            finish_match_269: ;
-              zgsz3231 = zgsz3246;
-              KILL(zoptionzIbzK)(&zgaz3142);
-              goto finish_match_261;
-            }
-          case_262: ;
-          finish_match_261: ;
-            zgsz3216 = zgsz3231;
-            KILL(zoptionzIbzK)(&zgaz3129);
-            goto finish_match_253;
-          }
-        case_254: ;
-        finish_match_253: ;
-          zgsz3201 = zgsz3216;
-          KILL(zoptionzIbzK)(&zgaz3116);
-          goto finish_match_245;
-        }
-      case_246: ;
-      finish_match_245: ;
-        zgsz3186 = zgsz3201;
-        KILL(zoptionzIbzK)(&zgaz3103);
-        goto finish_match_237;
-      }
-    case_238: ;
-    finish_match_237: ;
-      zgsz3171 = zgsz3186;
-      KILL(zoptionzIbzK)(&zgaz393);
-      goto finish_match_229;
-    }
-  case_230: ;
-  finish_match_229: ;
-    zcbz349 = zgsz3171;
-    KILL(zoptionzIbzK)(&zgaz383);
-    goto finish_match_221;
-  }
-case_222: ;
-finish_match_221: ;
-  KILL(zoptionzIbzK)(&zgaz373);
-end_function_340: ;
-  return zcbz349;
-end_block_exception_341: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-
-
-static void finish_sailgen_ap_m_encdec_backwards(void)
-{
-  KILL(lbits)(&zghz3122);
-  KILL(lbits)(&zghz3121);
-  KILL(lbits)(&zghz3120);
-  KILL(lbits)(&zghz3119);
-  KILL(lbits)(&zghz3118);
-  KILL(lbits)(&zghz3117);
-  KILL(lbits)(&zghz3116);
-  KILL(lbits)(&zghz3115);
-  KILL(lbits)(&zghz3114);
-  KILL(lbits)(&zghz3113);
-  KILL(lbits)(&zghz3112);
-  KILL(lbits)(&zghz3111);
-  KILL(lbits)(&zghz3110);
-  KILL(lbits)(&zghz3109);
-}
-
-static uint64_t sailgen_ap_m_encdec_backwards_infallible(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9);
-
-lbits zghz3123;
-lbits zghz3124;
-lbits zghz3125;
-lbits zghz3126;
-lbits zghz3127;
-lbits zghz3128;
-lbits zghz3129;
-lbits zghz3130;
-lbits zghz3131;
-lbits zghz3132;
-lbits zghz3133;
-lbits zghz3134;
-lbits zghz3135;
-lbits zghz3136;
-
-static void startup_sailgen_ap_m_encdec_backwards_infallible(void)
-{
-  CREATE(lbits)(&zghz3123);
-  CREATE(lbits)(&zghz3124);
-  CREATE(lbits)(&zghz3125);
-  CREATE(lbits)(&zghz3126);
-  CREATE(lbits)(&zghz3127);
-  CREATE(lbits)(&zghz3128);
-  CREATE(lbits)(&zghz3129);
-  CREATE(lbits)(&zghz3130);
-  CREATE(lbits)(&zghz3131);
-  CREATE(lbits)(&zghz3132);
-  CREATE(lbits)(&zghz3133);
-  CREATE(lbits)(&zghz3134);
-  CREATE(lbits)(&zghz3135);
-  CREATE(lbits)(&zghz3136);
-}
-
-static uint64_t sailgen_ap_m_encdec_backwards_infallible(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zargz3)
-{
-  __label__ case_466, case_349, finish_match_348, end_function_467, end_block_exception_468;
-
-  uint64_t zcbz350;
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zhead_expz3;
-  zhead_expz3 = zargz3;
-  struct zoptionzIbzK zgaz373;
-  CREATE(zoptionzIbzK)(&zgaz373);
-  {
-    __label__ case_344, case_343, finish_match_342;
-
-    {
-      __label__ case_347, case_346, finish_match_345;
-
-      bool zp0z3;
-      zp0z3 = zhead_expz3.ztup0.zR;
-      bool zp1z3;
-      zp1z3 = zhead_expz3.ztup0.zW;
-      bool zp2z3;
-      zp2z3 = zhead_expz3.ztup0.zC;
-      bool zp3z3;
-      zp3z3 = zhead_expz3.ztup0.zLM;
-      bool zp4z3;
-      zp4z3 = zhead_expz3.ztup0.zEL;
-      bool zp5z3;
-      zp5z3 = zhead_expz3.ztup0.zSL;
-      bool zp6z3;
-      zp6z3 = zhead_expz3.ztup0.zX;
-      bool zp7z3;
-      zp7z3 = zhead_expz3.ztup0.zASR;
-      enum zExecutionMode zmapping0z3;
-      zmapping0z3 = zhead_expz3.ztup1;
-      bool zgaz372;
-      {
-        bool zgaz371;
-        {
-          bool zgaz370;
-          {
-            bool zgaz369;
-            {
-              bool zgaz368;
-              {
-                bool zgaz367;
-                {
-                  bool zgaz366;
-                  {
-                    bool zgaz365;
-                    zgaz365 = sailgen_execution_mode_encdec_forwards_matches(zmapping0z3);
-                    bool zgsz3381;
-                    if (zgaz365) {  zgsz3381 = eq_bool(zp7z3, false);  } else {  zgsz3381 = false;  }
-                    zgaz366 = zgsz3381;
-                  }
-                  bool zgsz3382;
-                  if (zgaz366) {  zgsz3382 = eq_bool(zp6z3, false);  } else {  zgsz3382 = false;  }
-                  zgaz367 = zgsz3382;
-                }
-                bool zgsz3383;
-                if (zgaz367) {  zgsz3383 = eq_bool(zp5z3, false);  } else {  zgsz3383 = false;  }
-                zgaz368 = zgsz3383;
-              }
-              bool zgsz3384;
-              if (zgaz368) {  zgsz3384 = eq_bool(zp4z3, false);  } else {  zgsz3384 = false;  }
-              zgaz369 = zgsz3384;
-            }
-            bool zgsz3385;
-            if (zgaz369) {  zgsz3385 = eq_bool(zp3z3, false);  } else {  zgsz3385 = false;  }
-            zgaz370 = zgsz3385;
-          }
-          bool zgsz3386;
-          if (zgaz370) {  zgsz3386 = eq_bool(zp2z3, false);  } else {  zgsz3386 = false;  }
-          zgaz371 = zgsz3386;
-        }
-        bool zgsz3387;
-        if (zgaz371) {  zgsz3387 = eq_bool(zp1z3, false);  } else {  zgsz3387 = false;  }
-        zgaz372 = zgsz3387;
-      }
-      bool zgsz3388;
-      if (zgaz372) {  zgsz3388 = eq_bool(zp0z3, false);  } else {  zgsz3388 = false;  }
-      bool zgsz3392;
-      zgsz3392 = zgsz3388;
-      if (!(zgsz3392)) {  goto case_344;  }
-      uint64_t zgaz364;
-      zgaz364 = sailgen_execution_mode_encdec_forwards_infallible(zmapping0z3);
-      struct zoptionzIbzK zgsz3389;
-      CREATE(zoptionzIbzK)(&zgsz3389);
-      {
-        uint64_t zb__9;
-        zb__9 = zgaz364;
-        bool zgsz3391;
-        zgsz3391 = (zb__9 == UINT64_C(0b0));
-        if (!(zgsz3391)) {  goto case_347;  }
-        {
-          RECREATE(lbits)(&zghz3136);
-          CONVERT_OF(lbits, fbits)(&zghz3136, UINT64_C(0b00000), UINT64_C(5) , true);
-          sailgen_SomezIbzK(&zgsz3389, zghz3136);
-        }
-        goto finish_match_345;
-      }
-    case_347: ;
-      {
-        sailgen_NonezIbzK(&zgsz3389, UNIT);
-        goto finish_match_345;
-      }
-    case_346: ;
-    finish_match_345: ;
-      COPY(zoptionzIbzK)(&zgaz373, zgsz3389);
-      KILL(zoptionzIbzK)(&zgsz3389);
-      goto finish_match_342;
-    }
-  case_344: ;
-    {
-      sailgen_NonezIbzK(&zgaz373, UNIT);
-      goto finish_match_342;
-    }
-  case_343: ;
-  finish_match_342: ;
-  }
-  {
-    if (zgaz373.kind != Kind_zSomezIbzK) goto case_466;
-    uint64_t zresult;
-    zresult = CONVERT_OF(fbits, lbits)(zgaz373.variants.zSomezIbzK, true);
-    zcbz350 = zresult;
-    goto finish_match_348;
-  }
-case_466: ;
-  {
-    __label__ case_465, case_357, finish_match_356;
-
-    /* complete */
-    struct zoptionzIbzK zgaz383;
-    CREATE(zoptionzIbzK)(&zgaz383);
-    {
-      __label__ case_352, case_351, finish_match_350;
-
-      {
-        __label__ case_355, case_354, finish_match_353;
-
-        bool zuz3128;
-        zuz3128 = zhead_expz3.ztup0.zR;
-        bool zuz3129;
-        zuz3129 = zhead_expz3.ztup0.zW;
-        bool zuz3130;
-        zuz3130 = zhead_expz3.ztup0.zC;
-        bool zuz3131;
-        zuz3131 = zhead_expz3.ztup0.zLM;
-        bool zuz3132;
-        zuz3132 = zhead_expz3.ztup0.zEL;
-        bool zuz3133;
-        zuz3133 = zhead_expz3.ztup0.zSL;
-        bool zuz3134;
-        zuz3134 = zhead_expz3.ztup0.zX;
-        bool zuz3135;
-        zuz3135 = zhead_expz3.ztup0.zASR;
-        enum zExecutionMode zmapping1z3;
-        zmapping1z3 = zhead_expz3.ztup1;
-        bool zgaz382;
-        {
-          bool zgaz381;
-          {
-            bool zgaz380;
-            {
-              bool zgaz379;
-              {
-                bool zgaz378;
-                {
-                  bool zgaz377;
-                  {
-                    bool zgaz376;
-                    {
-                      bool zgaz375;
-                      zgaz375 = sailgen_execution_mode_encdec_forwards_matches(zmapping1z3);
-                      bool zgsz3396;
-                      if (zgaz375) {  zgsz3396 = eq_bool(zuz3135, false);  } else {  zgsz3396 = false;  }
-                      zgaz376 = zgsz3396;
-                    }
-                    bool zgsz3397;
-                    if (zgaz376) {  zgsz3397 = eq_bool(zuz3134, false);  } else {  zgsz3397 = false;  }
-                    zgaz377 = zgsz3397;
-                  }
-                  bool zgsz3398;
-                  if (zgaz377) {  zgsz3398 = eq_bool(zuz3133, false);  } else {  zgsz3398 = false;  }
-                  zgaz378 = zgsz3398;
-                }
-                bool zgsz3399;
-                if (zgaz378) {  zgsz3399 = eq_bool(zuz3132, false);  } else {  zgsz3399 = false;  }
-                zgaz379 = zgsz3399;
-              }
-              bool zgsz3400;
-              if (zgaz379) {  zgsz3400 = eq_bool(zuz3131, false);  } else {  zgsz3400 = false;  }
-              zgaz380 = zgsz3400;
-            }
-            bool zgsz3401;
-            if (zgaz380) {  zgsz3401 = eq_bool(zuz3130, false);  } else {  zgsz3401 = false;  }
-            zgaz381 = zgsz3401;
-          }
-          bool zgsz3402;
-          if (zgaz381) {  zgsz3402 = eq_bool(zuz3129, false);  } else {  zgsz3402 = false;  }
-          zgaz382 = zgsz3402;
-        }
-        bool zgsz3403;
-        if (zgaz382) {  zgsz3403 = eq_bool(zuz3128, true);  } else {  zgsz3403 = false;  }
-        bool zgsz3407;
-        zgsz3407 = zgsz3403;
-        if (!(zgsz3407)) {  goto case_352;  }
-        uint64_t zgaz374;
-        zgaz374 = sailgen_execution_mode_encdec_forwards_infallible(zmapping1z3);
-        struct zoptionzIbzK zgsz3404;
-        CREATE(zoptionzIbzK)(&zgsz3404);
-        {
-          uint64_t zb__8;
-          zb__8 = zgaz374;
-          bool zgsz3406;
-          zgsz3406 = (zb__8 == UINT64_C(0b0));
-          if (!(zgsz3406)) {  goto case_355;  }
-          {
-            RECREATE(lbits)(&zghz3135);
-            CONVERT_OF(lbits, fbits)(&zghz3135, UINT64_C(0b00001), UINT64_C(5) , true);
-            sailgen_SomezIbzK(&zgsz3404, zghz3135);
-          }
-          goto finish_match_353;
-        }
-      case_355: ;
-        {
-          sailgen_NonezIbzK(&zgsz3404, UNIT);
-          goto finish_match_353;
-        }
-      case_354: ;
-      finish_match_353: ;
-        COPY(zoptionzIbzK)(&zgaz383, zgsz3404);
-        KILL(zoptionzIbzK)(&zgsz3404);
-        goto finish_match_350;
-      }
-    case_352: ;
-      {
-        sailgen_NonezIbzK(&zgaz383, UNIT);
-        goto finish_match_350;
-      }
-    case_351: ;
-    finish_match_350: ;
-    }
-    uint64_t zgsz3408;
-    {
-      if (zgaz383.kind != Kind_zSomezIbzK) goto case_465;
-      zgsz3408 = CONVERT_OF(fbits, lbits)(zgaz383.variants.zSomezIbzK, true);
-      goto finish_match_356;
-    }
-  case_465: ;
-    {
-      __label__ case_464, case_365, finish_match_364;
-
-      /* complete */
-      struct zoptionzIbzK zgaz393;
-      CREATE(zoptionzIbzK)(&zgaz393);
-      {
-        __label__ case_360, case_359, finish_match_358;
-
-        {
-          __label__ case_363, case_362, finish_match_361;
-
-          bool zuz3137;
-          zuz3137 = zhead_expz3.ztup0.zR;
-          bool zuz3138;
-          zuz3138 = zhead_expz3.ztup0.zW;
-          bool zuz3139;
-          zuz3139 = zhead_expz3.ztup0.zC;
-          bool zuz3140;
-          zuz3140 = zhead_expz3.ztup0.zLM;
-          bool zuz3141;
-          zuz3141 = zhead_expz3.ztup0.zEL;
-          bool zuz3142;
-          zuz3142 = zhead_expz3.ztup0.zSL;
-          bool zuz3143;
-          zuz3143 = zhead_expz3.ztup0.zX;
-          bool zuz3144;
-          zuz3144 = zhead_expz3.ztup0.zASR;
-          enum zExecutionMode zmapping2z3;
-          zmapping2z3 = zhead_expz3.ztup1;
-          bool zgaz392;
-          {
-            bool zgaz391;
-            {
-              bool zgaz390;
-              {
-                bool zgaz389;
-                {
-                  bool zgaz388;
-                  {
-                    bool zgaz387;
-                    {
-                      bool zgaz386;
-                      {
-                        bool zgaz385;
-                        zgaz385 = sailgen_execution_mode_encdec_forwards_matches(zmapping2z3);
-                        bool zgsz3411;
-                        if (zgaz385) {  zgsz3411 = eq_bool(zuz3144, false);  } else {  zgsz3411 = false;  }
-                        zgaz386 = zgsz3411;
-                      }
-                      bool zgsz3412;
-                      if (zgaz386) {  zgsz3412 = eq_bool(zuz3143, false);  } else {  zgsz3412 = false;  }
-                      zgaz387 = zgsz3412;
-                    }
-                    bool zgsz3413;
-                    if (zgaz387) {  zgsz3413 = eq_bool(zuz3142, false);  } else {  zgsz3413 = false;  }
-                    zgaz388 = zgsz3413;
-                  }
-                  bool zgsz3414;
-                  if (zgaz388) {  zgsz3414 = eq_bool(zuz3141, false);  } else {  zgsz3414 = false;  }
-                  zgaz389 = zgsz3414;
-                }
-                bool zgsz3415;
-                if (zgaz389) {  zgsz3415 = eq_bool(zuz3140, false);  } else {  zgsz3415 = false;  }
-                zgaz390 = zgsz3415;
-              }
-              bool zgsz3416;
-              if (zgaz390) {  zgsz3416 = eq_bool(zuz3139, false);  } else {  zgsz3416 = false;  }
-              zgaz391 = zgsz3416;
-            }
-            bool zgsz3417;
-            if (zgaz391) {  zgsz3417 = eq_bool(zuz3138, true);  } else {  zgsz3417 = false;  }
-            zgaz392 = zgsz3417;
-          }
-          bool zgsz3418;
-          if (zgaz392) {  zgsz3418 = eq_bool(zuz3137, false);  } else {  zgsz3418 = false;  }
-          bool zgsz3422;
-          zgsz3422 = zgsz3418;
-          if (!(zgsz3422)) {  goto case_360;  }
-          uint64_t zgaz384;
-          zgaz384 = sailgen_execution_mode_encdec_forwards_infallible(zmapping2z3);
-          struct zoptionzIbzK zgsz3419;
-          CREATE(zoptionzIbzK)(&zgsz3419);
-          {
-            uint64_t zb__7;
-            zb__7 = zgaz384;
-            bool zgsz3421;
-            zgsz3421 = (zb__7 == UINT64_C(0b0));
-            if (!(zgsz3421)) {  goto case_363;  }
-            {
-              RECREATE(lbits)(&zghz3134);
-              CONVERT_OF(lbits, fbits)(&zghz3134, UINT64_C(0b00100), UINT64_C(5) , true);
-              sailgen_SomezIbzK(&zgsz3419, zghz3134);
-            }
-            goto finish_match_361;
-          }
-        case_363: ;
-          {
-            sailgen_NonezIbzK(&zgsz3419, UNIT);
-            goto finish_match_361;
-          }
-        case_362: ;
-        finish_match_361: ;
-          COPY(zoptionzIbzK)(&zgaz393, zgsz3419);
-          KILL(zoptionzIbzK)(&zgsz3419);
-          goto finish_match_358;
-        }
-      case_360: ;
-        {
-          sailgen_NonezIbzK(&zgaz393, UNIT);
-          goto finish_match_358;
-        }
-      case_359: ;
-      finish_match_358: ;
-      }
-      uint64_t zgsz3423;
-      {
-        if (zgaz393.kind != Kind_zSomezIbzK) goto case_464;
-        zgsz3423 = CONVERT_OF(fbits, lbits)(zgaz393.variants.zSomezIbzK, true);
-        goto finish_match_364;
-      }
-    case_464: ;
-      {
-        __label__ case_463, case_373, finish_match_372;
-
-        /* complete */
-        struct zoptionzIbzK zgaz3103;
-        CREATE(zoptionzIbzK)(&zgaz3103);
-        {
-          __label__ case_368, case_367, finish_match_366;
-
-          {
-            __label__ case_371, case_370, finish_match_369;
-
-            bool zuz3146;
-            zuz3146 = zhead_expz3.ztup0.zR;
-            bool zuz3147;
-            zuz3147 = zhead_expz3.ztup0.zW;
-            bool zuz3148;
-            zuz3148 = zhead_expz3.ztup0.zC;
-            bool zuz3149;
-            zuz3149 = zhead_expz3.ztup0.zLM;
-            bool zuz3150;
-            zuz3150 = zhead_expz3.ztup0.zEL;
-            bool zuz3151;
-            zuz3151 = zhead_expz3.ztup0.zSL;
-            bool zuz3152;
-            zuz3152 = zhead_expz3.ztup0.zX;
-            bool zuz3153;
-            zuz3153 = zhead_expz3.ztup0.zASR;
-            enum zExecutionMode zmapping3z3;
-            zmapping3z3 = zhead_expz3.ztup1;
-            bool zgaz3102;
-            {
-              bool zgaz3101;
-              {
-                bool zgaz3100;
-                {
-                  bool zgaz399;
-                  {
-                    bool zgaz398;
-                    {
-                      bool zgaz397;
-                      {
-                        bool zgaz396;
-                        {
-                          bool zgaz395;
-                          zgaz395 = sailgen_execution_mode_encdec_forwards_matches(zmapping3z3);
-                          bool zgsz3426;
-                          if (zgaz395) {  zgsz3426 = eq_bool(zuz3153, false);  } else {  zgsz3426 = false;  }
-                          zgaz396 = zgsz3426;
-                        }
-                        bool zgsz3427;
-                        if (zgaz396) {  zgsz3427 = eq_bool(zuz3152, false);  } else {  zgsz3427 = false;  }
-                        zgaz397 = zgsz3427;
-                      }
-                      bool zgsz3428;
-                      if (zgaz397) {  zgsz3428 = eq_bool(zuz3151, false);  } else {  zgsz3428 = false;  }
-                      zgaz398 = zgsz3428;
-                    }
-                    bool zgsz3429;
-                    if (zgaz398) {  zgsz3429 = eq_bool(zuz3150, false);  } else {  zgsz3429 = false;  }
-                    zgaz399 = zgsz3429;
-                  }
-                  bool zgsz3430;
-                  if (zgaz399) {  zgsz3430 = eq_bool(zuz3149, false);  } else {  zgsz3430 = false;  }
-                  zgaz3100 = zgsz3430;
-                }
-                bool zgsz3431;
-                if (zgaz3100) {  zgsz3431 = eq_bool(zuz3148, false);  } else {  zgsz3431 = false;  }
-                zgaz3101 = zgsz3431;
-              }
-              bool zgsz3432;
-              if (zgaz3101) {  zgsz3432 = eq_bool(zuz3147, true);  } else {  zgsz3432 = false;  }
-              zgaz3102 = zgsz3432;
-            }
-            bool zgsz3433;
-            if (zgaz3102) {  zgsz3433 = eq_bool(zuz3146, true);  } else {  zgsz3433 = false;  }
-            bool zgsz3437;
-            zgsz3437 = zgsz3433;
-            if (!(zgsz3437)) {  goto case_368;  }
-            uint64_t zgaz394;
-            zgaz394 = sailgen_execution_mode_encdec_forwards_infallible(zmapping3z3);
-            struct zoptionzIbzK zgsz3434;
-            CREATE(zoptionzIbzK)(&zgsz3434);
-            {
-              uint64_t zb__6;
-              zb__6 = zgaz394;
-              bool zgsz3436;
-              zgsz3436 = (zb__6 == UINT64_C(0b0));
-              if (!(zgsz3436)) {  goto case_371;  }
-              {
-                RECREATE(lbits)(&zghz3133);
-                CONVERT_OF(lbits, fbits)(&zghz3133, UINT64_C(0b00101), UINT64_C(5) , true);
-                sailgen_SomezIbzK(&zgsz3434, zghz3133);
-              }
-              goto finish_match_369;
-            }
-          case_371: ;
-            {
-              sailgen_NonezIbzK(&zgsz3434, UNIT);
-              goto finish_match_369;
-            }
-          case_370: ;
-          finish_match_369: ;
-            COPY(zoptionzIbzK)(&zgaz3103, zgsz3434);
-            KILL(zoptionzIbzK)(&zgsz3434);
-            goto finish_match_366;
-          }
-        case_368: ;
-          {
-            sailgen_NonezIbzK(&zgaz3103, UNIT);
-            goto finish_match_366;
-          }
-        case_367: ;
-        finish_match_366: ;
-        }
-        uint64_t zgsz3438;
-        {
-          if (zgaz3103.kind != Kind_zSomezIbzK) goto case_463;
-          zgsz3438 = CONVERT_OF(fbits, lbits)(zgaz3103.variants.zSomezIbzK, true);
-          goto finish_match_372;
-        }
-      case_463: ;
-        {
-          __label__ case_462, case_381, finish_match_380;
-
-          /* complete */
-          struct zoptionzIbzK zgaz3116;
-          CREATE(zoptionzIbzK)(&zgaz3116);
-          {
-            __label__ case_376, case_375, finish_match_374;
-
-            {
-              __label__ case_379, case_378, finish_match_377;
-
-              bool zuz3155;
-              zuz3155 = zhead_expz3.ztup0.zR;
-              bool zuz3156;
-              zuz3156 = zhead_expz3.ztup0.zW;
-              bool zuz3157;
-              zuz3157 = zhead_expz3.ztup0.zC;
-              bool zuz3158;
-              zuz3158 = zhead_expz3.ztup0.zLM;
-              bool zuz3159;
-              zuz3159 = zhead_expz3.ztup0.zEL;
-              bool zuz3160;
-              zuz3160 = zhead_expz3.ztup0.zSL;
-              bool zuz3161;
-              zuz3161 = zhead_expz3.ztup0.zX;
-              bool zuz3162;
-              zuz3162 = zhead_expz3.ztup0.zASR;
-              enum zExecutionMode zmapping4z3;
-              zmapping4z3 = zhead_expz3.ztup1;
-              bool zgaz3115;
-              {
-                bool zgaz3114;
-                {
-                  bool zgaz3113;
-                  {
-                    bool zgaz3112;
-                    {
-                      bool zgaz3111;
-                      {
-                        bool zgaz3110;
-                        {
-                          bool zgaz3109;
-                          {
-                            bool zgaz3108;
-                            zgaz3108 = sailgen_execution_mode_encdec_forwards_matches(zmapping4z3);
-                            bool zgsz3441;
-                            if (zgaz3108) {  zgsz3441 = eq_bool(zuz3162, true);  } else {  zgsz3441 = false;  }
-                            zgaz3109 = zgsz3441;
-                          }
-                          bool zgsz3442;
-                          if (zgaz3109) {  zgsz3442 = eq_bool(zuz3161, true);  } else {  zgsz3442 = false;  }
-                          zgaz3110 = zgsz3442;
-                        }
-                        bool zgsz3443;
-                        if (zgaz3110) {  zgsz3443 = eq_bool(zuz3160, true);  } else {  zgsz3443 = false;  }
-                        zgaz3111 = zgsz3443;
-                      }
-                      bool zgsz3444;
-                      if (zgaz3111) {  zgsz3444 = eq_bool(zuz3159, true);  } else {  zgsz3444 = false;  }
-                      zgaz3112 = zgsz3444;
-                    }
-                    bool zgsz3445;
-                    if (zgaz3112) {  zgsz3445 = eq_bool(zuz3158, true);  } else {  zgsz3445 = false;  }
-                    zgaz3113 = zgsz3445;
-                  }
-                  bool zgsz3446;
-                  if (zgaz3113) {  zgsz3446 = eq_bool(zuz3157, true);  } else {  zgsz3446 = false;  }
-                  zgaz3114 = zgsz3446;
-                }
-                bool zgsz3447;
-                if (zgaz3114) {  zgsz3447 = eq_bool(zuz3156, true);  } else {  zgsz3447 = false;  }
-                zgaz3115 = zgsz3447;
-              }
-              bool zgsz3448;
-              if (zgaz3115) {  zgsz3448 = eq_bool(zuz3155, true);  } else {  zgsz3448 = false;  }
-              bool zgsz3452;
-              zgsz3452 = zgsz3448;
-              if (!(zgsz3452)) {  goto case_376;  }
-              uint64_t zgaz3104;
-              zgaz3104 = sailgen_execution_mode_encdec_forwards_infallible(zmapping4z3);
-              struct zoptionzIbzK zgsz3449;
-              CREATE(zoptionzIbzK)(&zgsz3449);
-              {
-                uint64_t zm;
-                zm = zgaz3104;
-                uint64_t zgaz3107;
-                {
-                  uint64_t zgaz3106;
-                  {
-                    uint64_t zgaz3105;
-                    zgaz3105 = zm;
-                    zgaz3106 = (UINT64_C(0b00) << 1) | zgaz3105;
-                  }
-                  zgaz3107 = (UINT64_C(0b01) << 3) | zgaz3106;
-                }
-                {
-                  RECREATE(lbits)(&zghz3132);
-                  CONVERT_OF(lbits, fbits)(&zghz3132, zgaz3107, UINT64_C(5) , true);
-                  sailgen_SomezIbzK(&zgsz3449, zghz3132);
-                }
-                goto finish_match_377;
-              }
-            case_379: ;
-              {
-                sailgen_NonezIbzK(&zgsz3449, UNIT);
-                goto finish_match_377;
-              }
-            case_378: ;
-            finish_match_377: ;
-              COPY(zoptionzIbzK)(&zgaz3116, zgsz3449);
-              KILL(zoptionzIbzK)(&zgsz3449);
-              goto finish_match_374;
-            }
-          case_376: ;
-            {
-              sailgen_NonezIbzK(&zgaz3116, UNIT);
-              goto finish_match_374;
-            }
-          case_375: ;
-          finish_match_374: ;
-          }
-          uint64_t zgsz3453;
-          {
-            if (zgaz3116.kind != Kind_zSomezIbzK) goto case_462;
-            zgsz3453 = CONVERT_OF(fbits, lbits)(zgaz3116.variants.zSomezIbzK, true);
-            goto finish_match_380;
-          }
-        case_462: ;
-          {
-            __label__ case_461, case_389, finish_match_388;
-
-            /* complete */
-            struct zoptionzIbzK zgaz3129;
-            CREATE(zoptionzIbzK)(&zgaz3129);
-            {
-              __label__ case_384, case_383, finish_match_382;
-
-              {
-                __label__ case_387, case_386, finish_match_385;
-
-                bool zuz3164;
-                zuz3164 = zhead_expz3.ztup0.zR;
-                bool zuz3165;
-                zuz3165 = zhead_expz3.ztup0.zW;
-                bool zuz3166;
-                zuz3166 = zhead_expz3.ztup0.zC;
-                bool zuz3167;
-                zuz3167 = zhead_expz3.ztup0.zLM;
-                bool zuz3168;
-                zuz3168 = zhead_expz3.ztup0.zEL;
-                bool zuz3169;
-                zuz3169 = zhead_expz3.ztup0.zSL;
-                bool zuz3170;
-                zuz3170 = zhead_expz3.ztup0.zX;
-                bool zuz3171;
-                zuz3171 = zhead_expz3.ztup0.zASR;
-                enum zExecutionMode zmapping5z3;
-                zmapping5z3 = zhead_expz3.ztup1;
-                bool zgaz3128;
-                {
-                  bool zgaz3127;
-                  {
-                    bool zgaz3126;
-                    {
-                      bool zgaz3125;
-                      {
-                        bool zgaz3124;
-                        {
-                          bool zgaz3123;
-                          {
-                            bool zgaz3122;
-                            {
-                              bool zgaz3121;
-                              zgaz3121 = sailgen_execution_mode_encdec_forwards_matches(zmapping5z3);
-                              bool zgsz3456;
-                              if (zgaz3121) {  zgsz3456 = eq_bool(zuz3171, false);  } else {  zgsz3456 = false;  }
-                              zgaz3122 = zgsz3456;
-                            }
-                            bool zgsz3457;
-                            if (zgaz3122) {  zgsz3457 = eq_bool(zuz3170, true);  } else {  zgsz3457 = false;  }
-                            zgaz3123 = zgsz3457;
-                          }
-                          bool zgsz3458;
-                          if (zgaz3123) {  zgsz3458 = eq_bool(zuz3169, true);  } else {  zgsz3458 = false;  }
-                          zgaz3124 = zgsz3458;
-                        }
-                        bool zgsz3459;
-                        if (zgaz3124) {  zgsz3459 = eq_bool(zuz3168, true);  } else {  zgsz3459 = false;  }
-                        zgaz3125 = zgsz3459;
-                      }
-                      bool zgsz3460;
-                      if (zgaz3125) {  zgsz3460 = eq_bool(zuz3167, true);  } else {  zgsz3460 = false;  }
-                      zgaz3126 = zgsz3460;
-                    }
-                    bool zgsz3461;
-                    if (zgaz3126) {  zgsz3461 = eq_bool(zuz3166, true);  } else {  zgsz3461 = false;  }
-                    zgaz3127 = zgsz3461;
-                  }
-                  bool zgsz3462;
-                  if (zgaz3127) {  zgsz3462 = eq_bool(zuz3165, false);  } else {  zgsz3462 = false;  }
-                  zgaz3128 = zgsz3462;
-                }
-                bool zgsz3463;
-                if (zgaz3128) {  zgsz3463 = eq_bool(zuz3164, true);  } else {  zgsz3463 = false;  }
-                bool zgsz3467;
-                zgsz3467 = zgsz3463;
-                if (!(zgsz3467)) {  goto case_384;  }
-                uint64_t zgaz3117;
-                zgaz3117 = sailgen_execution_mode_encdec_forwards_infallible(zmapping5z3);
-                struct zoptionzIbzK zgsz3464;
-                CREATE(zoptionzIbzK)(&zgsz3464);
-                {
-                  uint64_t zuz3172;
-                  zuz3172 = zgaz3117;
-                  uint64_t zgaz3120;
-                  {
-                    uint64_t zgaz3119;
-                    {
-                      uint64_t zgaz3118;
-                      zgaz3118 = zuz3172;
-                      zgaz3119 = (UINT64_C(0b01) << 1) | zgaz3118;
-                    }
-                    zgaz3120 = (UINT64_C(0b01) << 3) | zgaz3119;
-                  }
-                  {
-                    RECREATE(lbits)(&zghz3131);
-                    CONVERT_OF(lbits, fbits)(&zghz3131, zgaz3120, UINT64_C(5) , true);
-                    sailgen_SomezIbzK(&zgsz3464, zghz3131);
-                  }
-                  goto finish_match_385;
-                }
-              case_387: ;
-                {
-                  sailgen_NonezIbzK(&zgsz3464, UNIT);
-                  goto finish_match_385;
-                }
-              case_386: ;
-              finish_match_385: ;
-                COPY(zoptionzIbzK)(&zgaz3129, zgsz3464);
-                KILL(zoptionzIbzK)(&zgsz3464);
-                goto finish_match_382;
-              }
-            case_384: ;
-              {
-                sailgen_NonezIbzK(&zgaz3129, UNIT);
-                goto finish_match_382;
-              }
-            case_383: ;
-            finish_match_382: ;
-            }
-            uint64_t zgsz3468;
-            {
-              if (zgaz3129.kind != Kind_zSomezIbzK) goto case_461;
-              zgsz3468 = CONVERT_OF(fbits, lbits)(zgaz3129.variants.zSomezIbzK, true);
-              goto finish_match_388;
-            }
-          case_461: ;
-            {
-              __label__ case_460, case_397, finish_match_396;
-
-              /* complete */
-              struct zoptionzIbzK zgaz3142;
-              CREATE(zoptionzIbzK)(&zgaz3142);
-              {
-                __label__ case_392, case_391, finish_match_390;
-
-                {
-                  __label__ case_395, case_394, finish_match_393;
-
-                  bool zuz3174;
-                  zuz3174 = zhead_expz3.ztup0.zR;
-                  bool zuz3175;
-                  zuz3175 = zhead_expz3.ztup0.zW;
-                  bool zuz3176;
-                  zuz3176 = zhead_expz3.ztup0.zC;
-                  bool zuz3177;
-                  zuz3177 = zhead_expz3.ztup0.zLM;
-                  bool zuz3178;
-                  zuz3178 = zhead_expz3.ztup0.zEL;
-                  bool zuz3179;
-                  zuz3179 = zhead_expz3.ztup0.zSL;
-                  bool zuz3180;
-                  zuz3180 = zhead_expz3.ztup0.zX;
-                  bool zuz3181;
-                  zuz3181 = zhead_expz3.ztup0.zASR;
-                  enum zExecutionMode zmapping6z3;
-                  zmapping6z3 = zhead_expz3.ztup1;
-                  bool zgaz3141;
-                  {
-                    bool zgaz3140;
-                    {
-                      bool zgaz3139;
-                      {
-                        bool zgaz3138;
-                        {
-                          bool zgaz3137;
-                          {
-                            bool zgaz3136;
-                            {
-                              bool zgaz3135;
-                              {
-                                bool zgaz3134;
-                                zgaz3134 = sailgen_execution_mode_encdec_forwards_matches(zmapping6z3);
-                                bool zgsz3471;
-                                if (zgaz3134) {  zgsz3471 = eq_bool(zuz3181, false);  } else {  zgsz3471 = false;  }
-                                zgaz3135 = zgsz3471;
-                              }
-                              bool zgsz3472;
-                              if (zgaz3135) {  zgsz3472 = eq_bool(zuz3180, true);  } else {  zgsz3472 = false;  }
-                              zgaz3136 = zgsz3472;
-                            }
-                            bool zgsz3473;
-                            if (zgaz3136) {  zgsz3473 = eq_bool(zuz3179, true);  } else {  zgsz3473 = false;  }
-                            zgaz3137 = zgsz3473;
-                          }
-                          bool zgsz3474;
-                          if (zgaz3137) {  zgsz3474 = eq_bool(zuz3178, true);  } else {  zgsz3474 = false;  }
-                          zgaz3138 = zgsz3474;
-                        }
-                        bool zgsz3475;
-                        if (zgaz3138) {  zgsz3475 = eq_bool(zuz3177, true);  } else {  zgsz3475 = false;  }
-                        zgaz3139 = zgsz3475;
-                      }
-                      bool zgsz3476;
-                      if (zgaz3139) {  zgsz3476 = eq_bool(zuz3176, true);  } else {  zgsz3476 = false;  }
-                      zgaz3140 = zgsz3476;
-                    }
-                    bool zgsz3477;
-                    if (zgaz3140) {  zgsz3477 = eq_bool(zuz3175, true);  } else {  zgsz3477 = false;  }
-                    zgaz3141 = zgsz3477;
-                  }
-                  bool zgsz3478;
-                  if (zgaz3141) {  zgsz3478 = eq_bool(zuz3174, true);  } else {  zgsz3478 = false;  }
-                  bool zgsz3482;
-                  zgsz3482 = zgsz3478;
-                  if (!(zgsz3482)) {  goto case_392;  }
-                  uint64_t zgaz3130;
-                  zgaz3130 = sailgen_execution_mode_encdec_forwards_infallible(zmapping6z3);
-                  struct zoptionzIbzK zgsz3479;
-                  CREATE(zoptionzIbzK)(&zgsz3479);
-                  {
-                    uint64_t zuz3182;
-                    zuz3182 = zgaz3130;
-                    uint64_t zgaz3133;
-                    {
-                      uint64_t zgaz3132;
-                      {
-                        uint64_t zgaz3131;
-                        zgaz3131 = zuz3182;
-                        zgaz3132 = (UINT64_C(0b10) << 1) | zgaz3131;
-                      }
-                      zgaz3133 = (UINT64_C(0b01) << 3) | zgaz3132;
-                    }
-                    {
-                      RECREATE(lbits)(&zghz3130);
-                      CONVERT_OF(lbits, fbits)(&zghz3130, zgaz3133, UINT64_C(5) , true);
-                      sailgen_SomezIbzK(&zgsz3479, zghz3130);
-                    }
-                    goto finish_match_393;
-                  }
-                case_395: ;
-                  {
-                    sailgen_NonezIbzK(&zgsz3479, UNIT);
-                    goto finish_match_393;
-                  }
-                case_394: ;
-                finish_match_393: ;
-                  COPY(zoptionzIbzK)(&zgaz3142, zgsz3479);
-                  KILL(zoptionzIbzK)(&zgsz3479);
-                  goto finish_match_390;
-                }
-              case_392: ;
-                {
-                  sailgen_NonezIbzK(&zgaz3142, UNIT);
-                  goto finish_match_390;
-                }
-              case_391: ;
-              finish_match_390: ;
-              }
-              uint64_t zgsz3483;
-              {
-                if (zgaz3142.kind != Kind_zSomezIbzK) goto case_460;
-                zgsz3483 = CONVERT_OF(fbits, lbits)(zgaz3142.variants.zSomezIbzK, true);
-                goto finish_match_396;
-              }
-            case_460: ;
-              {
-                __label__ case_459, case_405, finish_match_404;
-
-                /* complete */
-                struct zoptionzIbzK zgaz3155;
-                CREATE(zoptionzIbzK)(&zgaz3155);
-                {
-                  __label__ case_400, case_399, finish_match_398;
-
-                  {
-                    __label__ case_403, case_402, finish_match_401;
-
-                    bool zuz3184;
-                    zuz3184 = zhead_expz3.ztup0.zR;
-                    bool zuz3185;
-                    zuz3185 = zhead_expz3.ztup0.zW;
-                    bool zuz3186;
-                    zuz3186 = zhead_expz3.ztup0.zC;
-                    bool zuz3187;
-                    zuz3187 = zhead_expz3.ztup0.zLM;
-                    bool zuz3188;
-                    zuz3188 = zhead_expz3.ztup0.zEL;
-                    bool zuz3189;
-                    zuz3189 = zhead_expz3.ztup0.zSL;
-                    bool zuz3190;
-                    zuz3190 = zhead_expz3.ztup0.zX;
-                    bool zuz3191;
-                    zuz3191 = zhead_expz3.ztup0.zASR;
-                    enum zExecutionMode zmapping7z3;
-                    zmapping7z3 = zhead_expz3.ztup1;
-                    bool zgaz3154;
-                    {
-                      bool zgaz3153;
-                      {
-                        bool zgaz3152;
-                        {
-                          bool zgaz3151;
-                          {
-                            bool zgaz3150;
-                            {
-                              bool zgaz3149;
-                              {
-                                bool zgaz3148;
-                                {
-                                  bool zgaz3147;
-                                  zgaz3147 = sailgen_execution_mode_encdec_forwards_matches(zmapping7z3);
-                                  bool zgsz3486;
-                                  if (zgaz3147) {  zgsz3486 = eq_bool(zuz3191, false);  } else {  zgsz3486 = false;  }
-                                  zgaz3148 = zgsz3486;
-                                }
-                                bool zgsz3487;
-                                if (zgaz3148) {  zgsz3487 = eq_bool(zuz3190, true);  } else {  zgsz3487 = false;  }
-                                zgaz3149 = zgsz3487;
-                              }
-                              bool zgsz3488;
-                              if (zgaz3149) {  zgsz3488 = eq_bool(zuz3189, false);  } else {  zgsz3488 = false;  }
-                              zgaz3150 = zgsz3488;
-                            }
-                            bool zgsz3489;
-                            if (zgaz3150) {  zgsz3489 = eq_bool(zuz3188, false);  } else {  zgsz3489 = false;  }
-                            zgaz3151 = zgsz3489;
-                          }
-                          bool zgsz3490;
-                          if (zgaz3151) {  zgsz3490 = eq_bool(zuz3187, false);  } else {  zgsz3490 = false;  }
-                          zgaz3152 = zgsz3490;
-                        }
-                        bool zgsz3491;
-                        if (zgaz3152) {  zgsz3491 = eq_bool(zuz3186, false);  } else {  zgsz3491 = false;  }
-                        zgaz3153 = zgsz3491;
-                      }
-                      bool zgsz3492;
-                      if (zgaz3153) {  zgsz3492 = eq_bool(zuz3185, true);  } else {  zgsz3492 = false;  }
-                      zgaz3154 = zgsz3492;
-                    }
-                    bool zgsz3493;
-                    if (zgaz3154) {  zgsz3493 = eq_bool(zuz3184, true);  } else {  zgsz3493 = false;  }
-                    bool zgsz3497;
-                    zgsz3497 = zgsz3493;
-                    if (!(zgsz3497)) {  goto case_400;  }
-                    uint64_t zgaz3143;
-                    zgaz3143 = sailgen_execution_mode_encdec_forwards_infallible(zmapping7z3);
-                    struct zoptionzIbzK zgsz3494;
-                    CREATE(zoptionzIbzK)(&zgsz3494);
-                    {
-                      uint64_t zuz3192;
-                      zuz3192 = zgaz3143;
-                      uint64_t zgaz3146;
-                      {
-                        uint64_t zgaz3145;
-                        {
-                          uint64_t zgaz3144;
-                          zgaz3144 = zuz3192;
-                          zgaz3145 = (UINT64_C(0b11) << 1) | zgaz3144;
-                        }
-                        zgaz3146 = (UINT64_C(0b01) << 3) | zgaz3145;
-                      }
-                      {
-                        RECREATE(lbits)(&zghz3129);
-                        CONVERT_OF(lbits, fbits)(&zghz3129, zgaz3146, UINT64_C(5) , true);
-                        sailgen_SomezIbzK(&zgsz3494, zghz3129);
-                      }
-                      goto finish_match_401;
-                    }
-                  case_403: ;
-                    {
-                      sailgen_NonezIbzK(&zgsz3494, UNIT);
-                      goto finish_match_401;
-                    }
-                  case_402: ;
-                  finish_match_401: ;
-                    COPY(zoptionzIbzK)(&zgaz3155, zgsz3494);
-                    KILL(zoptionzIbzK)(&zgsz3494);
-                    goto finish_match_398;
-                  }
-                case_400: ;
-                  {
-                    sailgen_NonezIbzK(&zgaz3155, UNIT);
-                    goto finish_match_398;
-                  }
-                case_399: ;
-                finish_match_398: ;
-                }
-                uint64_t zgsz3498;
-                {
-                  if (zgaz3155.kind != Kind_zSomezIbzK) goto case_459;
-                  zgsz3498 = CONVERT_OF(fbits, lbits)(zgaz3155.variants.zSomezIbzK, true);
-                  goto finish_match_404;
-                }
-              case_459: ;
-                {
-                  __label__ case_458, case_413, finish_match_412;
-
-                  /* complete */
-                  struct zoptionzIbzK zgaz3165;
-                  CREATE(zoptionzIbzK)(&zgaz3165);
-                  {
-                    __label__ case_408, case_407, finish_match_406;
-
-                    {
-                      __label__ case_411, case_410, finish_match_409;
-
-                      bool zuz3194;
-                      zuz3194 = zhead_expz3.ztup0.zR;
-                      bool zuz3195;
-                      zuz3195 = zhead_expz3.ztup0.zW;
-                      bool zuz3196;
-                      zuz3196 = zhead_expz3.ztup0.zC;
-                      bool zuz3197;
-                      zuz3197 = zhead_expz3.ztup0.zLM;
-                      bool zuz3198;
-                      zuz3198 = zhead_expz3.ztup0.zEL;
-                      bool zuz3199;
-                      zuz3199 = zhead_expz3.ztup0.zSL;
-                      bool zuz3200;
-                      zuz3200 = zhead_expz3.ztup0.zX;
-                      bool zuz3201;
-                      zuz3201 = zhead_expz3.ztup0.zASR;
-                      enum zExecutionMode zmapping8z3;
-                      zmapping8z3 = zhead_expz3.ztup1;
-                      bool zgaz3164;
-                      {
-                        bool zgaz3163;
-                        {
-                          bool zgaz3162;
-                          {
-                            bool zgaz3161;
-                            {
-                              bool zgaz3160;
-                              {
-                                bool zgaz3159;
-                                {
-                                  bool zgaz3158;
-                                  {
-                                    bool zgaz3157;
-                                    zgaz3157 = sailgen_execution_mode_encdec_forwards_matches(zmapping8z3);
-                                    bool zgsz3501;
-                                    if (zgaz3157) {  zgsz3501 = eq_bool(zuz3201, false);  } else {  zgsz3501 = false;  }
-                                    zgaz3158 = zgsz3501;
-                                  }
-                                  bool zgsz3502;
-                                  if (zgaz3158) {  zgsz3502 = eq_bool(zuz3200, false);  } else {  zgsz3502 = false;  }
-                                  zgaz3159 = zgsz3502;
-                                }
-                                bool zgsz3503;
-                                if (zgaz3159) {  zgsz3503 = eq_bool(zuz3199, false);  } else {  zgsz3503 = false;  }
-                                zgaz3160 = zgsz3503;
-                              }
-                              bool zgsz3504;
-                              if (zgaz3160) {  zgsz3504 = eq_bool(zuz3198, false);  } else {  zgsz3504 = false;  }
-                              zgaz3161 = zgsz3504;
-                            }
-                            bool zgsz3505;
-                            if (zgaz3161) {  zgsz3505 = eq_bool(zuz3197, false);  } else {  zgsz3505 = false;  }
-                            zgaz3162 = zgsz3505;
-                          }
-                          bool zgsz3506;
-                          if (zgaz3162) {  zgsz3506 = eq_bool(zuz3196, true);  } else {  zgsz3506 = false;  }
-                          zgaz3163 = zgsz3506;
-                        }
-                        bool zgsz3507;
-                        if (zgaz3163) {  zgsz3507 = eq_bool(zuz3195, false);  } else {  zgsz3507 = false;  }
-                        zgaz3164 = zgsz3507;
-                      }
-                      bool zgsz3508;
-                      if (zgaz3164) {  zgsz3508 = eq_bool(zuz3194, true);  } else {  zgsz3508 = false;  }
-                      bool zgsz3512;
-                      zgsz3512 = zgsz3508;
-                      if (!(zgsz3512)) {  goto case_408;  }
-                      uint64_t zgaz3156;
-                      zgaz3156 = sailgen_execution_mode_encdec_forwards_infallible(zmapping8z3);
-                      struct zoptionzIbzK zgsz3509;
-                      CREATE(zoptionzIbzK)(&zgsz3509);
-                      {
-                        uint64_t zb__5;
-                        zb__5 = zgaz3156;
-                        bool zgsz3511;
-                        zgsz3511 = (zb__5 == UINT64_C(0b0));
-                        if (!(zgsz3511)) {  goto case_411;  }
-                        {
-                          RECREATE(lbits)(&zghz3128);
-                          CONVERT_OF(lbits, fbits)(&zghz3128, UINT64_C(0b10011), UINT64_C(5) , true);
-                          sailgen_SomezIbzK(&zgsz3509, zghz3128);
-                        }
-                        goto finish_match_409;
-                      }
-                    case_411: ;
-                      {
-                        sailgen_NonezIbzK(&zgsz3509, UNIT);
-                        goto finish_match_409;
-                      }
-                    case_410: ;
-                    finish_match_409: ;
-                      COPY(zoptionzIbzK)(&zgaz3165, zgsz3509);
-                      KILL(zoptionzIbzK)(&zgsz3509);
-                      goto finish_match_406;
-                    }
-                  case_408: ;
-                    {
-                      sailgen_NonezIbzK(&zgaz3165, UNIT);
-                      goto finish_match_406;
-                    }
-                  case_407: ;
-                  finish_match_406: ;
-                  }
-                  uint64_t zgsz3513;
-                  {
-                    if (zgaz3165.kind != Kind_zSomezIbzK) goto case_458;
-                    zgsz3513 = CONVERT_OF(fbits, lbits)(zgaz3165.variants.zSomezIbzK, true);
-                    goto finish_match_412;
-                  }
-                case_458: ;
-                  {
-                    __label__ case_457, case_421, finish_match_420;
-
-                    /* complete */
-                    struct zoptionzIbzK zgaz3175;
-                    CREATE(zoptionzIbzK)(&zgaz3175);
-                    {
-                      __label__ case_416, case_415, finish_match_414;
-
-                      {
-                        __label__ case_419, case_418, finish_match_417;
-
-                        bool zuz3203;
-                        zuz3203 = zhead_expz3.ztup0.zR;
-                        bool zuz3204;
-                        zuz3204 = zhead_expz3.ztup0.zW;
-                        bool zuz3205;
-                        zuz3205 = zhead_expz3.ztup0.zC;
-                        bool zuz3206;
-                        zuz3206 = zhead_expz3.ztup0.zLM;
-                        bool zuz3207;
-                        zuz3207 = zhead_expz3.ztup0.zEL;
-                        bool zuz3208;
-                        zuz3208 = zhead_expz3.ztup0.zSL;
-                        bool zuz3209;
-                        zuz3209 = zhead_expz3.ztup0.zX;
-                        bool zuz3210;
-                        zuz3210 = zhead_expz3.ztup0.zASR;
-                        enum zExecutionMode zmapping9z3;
-                        zmapping9z3 = zhead_expz3.ztup1;
-                        bool zgaz3174;
-                        {
-                          bool zgaz3173;
-                          {
-                            bool zgaz3172;
-                            {
-                              bool zgaz3171;
-                              {
-                                bool zgaz3170;
-                                {
-                                  bool zgaz3169;
-                                  {
-                                    bool zgaz3168;
-                                    {
-                                      bool zgaz3167;
-                                      zgaz3167 = sailgen_execution_mode_encdec_forwards_matches(zmapping9z3);
-                                      bool zgsz3516;
-                                      if (zgaz3167) {  zgsz3516 = eq_bool(zuz3210, false);  } else {
-                                        zgsz3516 = false;
-                                      }
-                                      zgaz3168 = zgsz3516;
-                                    }
-                                    bool zgsz3517;
-                                    if (zgaz3168) {  zgsz3517 = eq_bool(zuz3209, false);  } else {  zgsz3517 = false;  }
-                                    zgaz3169 = zgsz3517;
-                                  }
-                                  bool zgsz3518;
-                                  if (zgaz3169) {  zgsz3518 = eq_bool(zuz3208, true);  } else {  zgsz3518 = false;  }
-                                  zgaz3170 = zgsz3518;
-                                }
-                                bool zgsz3519;
-                                if (zgaz3170) {  zgsz3519 = eq_bool(zuz3207, false);  } else {  zgsz3519 = false;  }
-                                zgaz3171 = zgsz3519;
-                              }
-                              bool zgsz3520;
-                              if (zgaz3171) {  zgsz3520 = eq_bool(zuz3206, true);  } else {  zgsz3520 = false;  }
-                              zgaz3172 = zgsz3520;
-                            }
-                            bool zgsz3521;
-                            if (zgaz3172) {  zgsz3521 = eq_bool(zuz3205, true);  } else {  zgsz3521 = false;  }
-                            zgaz3173 = zgsz3521;
-                          }
-                          bool zgsz3522;
-                          if (zgaz3173) {  zgsz3522 = eq_bool(zuz3204, true);  } else {  zgsz3522 = false;  }
-                          zgaz3174 = zgsz3522;
-                        }
-                        bool zgsz3523;
-                        if (zgaz3174) {  zgsz3523 = eq_bool(zuz3203, true);  } else {  zgsz3523 = false;  }
-                        bool zgsz3527;
-                        zgsz3527 = zgsz3523;
-                        if (!(zgsz3527)) {  goto case_416;  }
-                        uint64_t zgaz3166;
-                        zgaz3166 = sailgen_execution_mode_encdec_forwards_infallible(zmapping9z3);
-                        struct zoptionzIbzK zgsz3524;
-                        CREATE(zoptionzIbzK)(&zgsz3524);
-                        {
-                          uint64_t zb__4;
-                          zb__4 = zgaz3166;
-                          bool zgsz3526;
-                          zgsz3526 = (zb__4 == UINT64_C(0b0));
-                          if (!(zgsz3526)) {  goto case_419;  }
-                          {
-                            RECREATE(lbits)(&zghz3127);
-                            CONVERT_OF(lbits, fbits)(&zghz3127, UINT64_C(0b10110), UINT64_C(5) , true);
-                            sailgen_SomezIbzK(&zgsz3524, zghz3127);
-                          }
-                          goto finish_match_417;
-                        }
-                      case_419: ;
-                        {
-                          sailgen_NonezIbzK(&zgsz3524, UNIT);
-                          goto finish_match_417;
-                        }
-                      case_418: ;
-                      finish_match_417: ;
-                        COPY(zoptionzIbzK)(&zgaz3175, zgsz3524);
-                        KILL(zoptionzIbzK)(&zgsz3524);
-                        goto finish_match_414;
-                      }
-                    case_416: ;
-                      {
-                        sailgen_NonezIbzK(&zgaz3175, UNIT);
-                        goto finish_match_414;
-                      }
-                    case_415: ;
-                    finish_match_414: ;
-                    }
-                    uint64_t zgsz3528;
-                    {
-                      if (zgaz3175.kind != Kind_zSomezIbzK) goto case_457;
-                      zgsz3528 = CONVERT_OF(fbits, lbits)(zgaz3175.variants.zSomezIbzK, true);
-                      goto finish_match_420;
-                    }
-                  case_457: ;
-                    {
-                      __label__ case_456, case_429, finish_match_428;
-
-                      /* complete */
-                      struct zoptionzIbzK zgaz3185;
-                      CREATE(zoptionzIbzK)(&zgaz3185);
-                      {
-                        __label__ case_424, case_423, finish_match_422;
-
-                        {
-                          __label__ case_427, case_426, finish_match_425;
-
-                          bool zuz3212;
-                          zuz3212 = zhead_expz3.ztup0.zR;
-                          bool zuz3213;
-                          zuz3213 = zhead_expz3.ztup0.zW;
-                          bool zuz3214;
-                          zuz3214 = zhead_expz3.ztup0.zC;
-                          bool zuz3215;
-                          zuz3215 = zhead_expz3.ztup0.zLM;
-                          bool zuz3216;
-                          zuz3216 = zhead_expz3.ztup0.zEL;
-                          bool zuz3217;
-                          zuz3217 = zhead_expz3.ztup0.zSL;
-                          bool zuz3218;
-                          zuz3218 = zhead_expz3.ztup0.zX;
-                          bool zuz3219;
-                          zuz3219 = zhead_expz3.ztup0.zASR;
-                          enum zExecutionMode zmapping10z3;
-                          zmapping10z3 = zhead_expz3.ztup1;
-                          bool zgaz3184;
-                          {
-                            bool zgaz3183;
-                            {
-                              bool zgaz3182;
-                              {
-                                bool zgaz3181;
-                                {
-                                  bool zgaz3180;
-                                  {
-                                    bool zgaz3179;
-                                    {
-                                      bool zgaz3178;
-                                      {
-                                        bool zgaz3177;
-                                        zgaz3177 = sailgen_execution_mode_encdec_forwards_matches(zmapping10z3);
-                                        bool zgsz3531;
-                                        if (zgaz3177) {  zgsz3531 = eq_bool(zuz3219, false);  } else {
-                                          zgsz3531 = false;
-                                        }
-                                        zgaz3178 = zgsz3531;
-                                      }
-                                      bool zgsz3532;
-                                      if (zgaz3178) {  zgsz3532 = eq_bool(zuz3218, false);  } else {
-                                        zgsz3532 = false;
-                                      }
-                                      zgaz3179 = zgsz3532;
-                                    }
-                                    bool zgsz3533;
-                                    if (zgaz3179) {  zgsz3533 = eq_bool(zuz3217, false);  } else {  zgsz3533 = false;  }
-                                    zgaz3180 = zgsz3533;
-                                  }
-                                  bool zgsz3534;
-                                  if (zgaz3180) {  zgsz3534 = eq_bool(zuz3216, false);  } else {  zgsz3534 = false;  }
-                                  zgaz3181 = zgsz3534;
-                                }
-                                bool zgsz3535;
-                                if (zgaz3181) {  zgsz3535 = eq_bool(zuz3215, true);  } else {  zgsz3535 = false;  }
-                                zgaz3182 = zgsz3535;
-                              }
-                              bool zgsz3536;
-                              if (zgaz3182) {  zgsz3536 = eq_bool(zuz3214, true);  } else {  zgsz3536 = false;  }
-                              zgaz3183 = zgsz3536;
-                            }
-                            bool zgsz3537;
-                            if (zgaz3183) {  zgsz3537 = eq_bool(zuz3213, true);  } else {  zgsz3537 = false;  }
-                            zgaz3184 = zgsz3537;
-                          }
-                          bool zgsz3538;
-                          if (zgaz3184) {  zgsz3538 = eq_bool(zuz3212, true);  } else {  zgsz3538 = false;  }
-                          bool zgsz3542;
-                          zgsz3542 = zgsz3538;
-                          if (!(zgsz3542)) {  goto case_424;  }
-                          uint64_t zgaz3176;
-                          zgaz3176 = sailgen_execution_mode_encdec_forwards_infallible(zmapping10z3);
-                          struct zoptionzIbzK zgsz3539;
-                          CREATE(zoptionzIbzK)(&zgsz3539);
-                          {
-                            uint64_t zb__3;
-                            zb__3 = zgaz3176;
-                            bool zgsz3541;
-                            zgsz3541 = (zb__3 == UINT64_C(0b0));
-                            if (!(zgsz3541)) {  goto case_427;  }
-                            {
-                              RECREATE(lbits)(&zghz3126);
-                              CONVERT_OF(lbits, fbits)(&zghz3126, UINT64_C(0b10111), UINT64_C(5) , true);
-                              sailgen_SomezIbzK(&zgsz3539, zghz3126);
-                            }
-                            goto finish_match_425;
-                          }
-                        case_427: ;
-                          {
-                            sailgen_NonezIbzK(&zgsz3539, UNIT);
-                            goto finish_match_425;
-                          }
-                        case_426: ;
-                        finish_match_425: ;
-                          COPY(zoptionzIbzK)(&zgaz3185, zgsz3539);
-                          KILL(zoptionzIbzK)(&zgsz3539);
-                          goto finish_match_422;
-                        }
-                      case_424: ;
-                        {
-                          sailgen_NonezIbzK(&zgaz3185, UNIT);
-                          goto finish_match_422;
-                        }
-                      case_423: ;
-                      finish_match_422: ;
-                      }
-                      uint64_t zgsz3543;
-                      {
-                        if (zgaz3185.kind != Kind_zSomezIbzK) goto case_456;
-                        zgsz3543 = CONVERT_OF(fbits, lbits)(zgaz3185.variants.zSomezIbzK, true);
-                        goto finish_match_428;
-                      }
-                    case_456: ;
-                      {
-                        __label__ case_455, case_437, finish_match_436;
-
-                        /* complete */
-                        struct zoptionzIbzK zgaz3195;
-                        CREATE(zoptionzIbzK)(&zgaz3195);
-                        {
-                          __label__ case_432, case_431, finish_match_430;
-
-                          {
-                            __label__ case_435, case_434, finish_match_433;
-
-                            bool zuz3221;
-                            zuz3221 = zhead_expz3.ztup0.zR;
-                            bool zuz3222;
-                            zuz3222 = zhead_expz3.ztup0.zW;
-                            bool zuz3223;
-                            zuz3223 = zhead_expz3.ztup0.zC;
-                            bool zuz3224;
-                            zuz3224 = zhead_expz3.ztup0.zLM;
-                            bool zuz3225;
-                            zuz3225 = zhead_expz3.ztup0.zEL;
-                            bool zuz3226;
-                            zuz3226 = zhead_expz3.ztup0.zSL;
-                            bool zuz3227;
-                            zuz3227 = zhead_expz3.ztup0.zX;
-                            bool zuz3228;
-                            zuz3228 = zhead_expz3.ztup0.zASR;
-                            enum zExecutionMode zmapping11z3;
-                            zmapping11z3 = zhead_expz3.ztup1;
-                            bool zgaz3194;
-                            {
-                              bool zgaz3193;
-                              {
-                                bool zgaz3192;
-                                {
-                                  bool zgaz3191;
-                                  {
-                                    bool zgaz3190;
-                                    {
-                                      bool zgaz3189;
-                                      {
-                                        bool zgaz3188;
-                                        {
-                                          bool zgaz3187;
-                                          zgaz3187 = sailgen_execution_mode_encdec_forwards_matches(zmapping11z3);
-                                          bool zgsz3546;
-                                          if (zgaz3187) {  zgsz3546 = eq_bool(zuz3228, false);  } else {
-                                            zgsz3546 = false;
-                                          }
-                                          zgaz3188 = zgsz3546;
-                                        }
-                                        bool zgsz3547;
-                                        if (zgaz3188) {  zgsz3547 = eq_bool(zuz3227, false);  } else {
-                                          zgsz3547 = false;
-                                        }
-                                        zgaz3189 = zgsz3547;
-                                      }
-                                      bool zgsz3548;
-                                      if (zgaz3189) {  zgsz3548 = eq_bool(zuz3226, false);  } else {
-                                        zgsz3548 = false;
-                                      }
-                                      zgaz3190 = zgsz3548;
-                                    }
-                                    bool zgsz3549;
-                                    if (zgaz3190) {  zgsz3549 = eq_bool(zuz3225, true);  } else {  zgsz3549 = false;  }
-                                    zgaz3191 = zgsz3549;
-                                  }
-                                  bool zgsz3550;
-                                  if (zgaz3191) {  zgsz3550 = eq_bool(zuz3224, true);  } else {  zgsz3550 = false;  }
-                                  zgaz3192 = zgsz3550;
-                                }
-                                bool zgsz3551;
-                                if (zgaz3192) {  zgsz3551 = eq_bool(zuz3223, true);  } else {  zgsz3551 = false;  }
-                                zgaz3193 = zgsz3551;
-                              }
-                              bool zgsz3552;
-                              if (zgaz3193) {  zgsz3552 = eq_bool(zuz3222, false);  } else {  zgsz3552 = false;  }
-                              zgaz3194 = zgsz3552;
-                            }
-                            bool zgsz3553;
-                            if (zgaz3194) {  zgsz3553 = eq_bool(zuz3221, true);  } else {  zgsz3553 = false;  }
-                            bool zgsz3557;
-                            zgsz3557 = zgsz3553;
-                            if (!(zgsz3557)) {  goto case_432;  }
-                            uint64_t zgaz3186;
-                            zgaz3186 = sailgen_execution_mode_encdec_forwards_infallible(zmapping11z3);
-                            struct zoptionzIbzK zgsz3554;
-                            CREATE(zoptionzIbzK)(&zgsz3554);
-                            {
-                              uint64_t zb__2;
-                              zb__2 = zgaz3186;
-                              bool zgsz3556;
-                              zgsz3556 = (zb__2 == UINT64_C(0b0));
-                              if (!(zgsz3556)) {  goto case_435;  }
-                              {
-                                RECREATE(lbits)(&zghz3125);
-                                CONVERT_OF(lbits, fbits)(&zghz3125, UINT64_C(0b11011), UINT64_C(5) , true);
-                                sailgen_SomezIbzK(&zgsz3554, zghz3125);
-                              }
-                              goto finish_match_433;
-                            }
-                          case_435: ;
-                            {
-                              sailgen_NonezIbzK(&zgsz3554, UNIT);
-                              goto finish_match_433;
-                            }
-                          case_434: ;
-                          finish_match_433: ;
-                            COPY(zoptionzIbzK)(&zgaz3195, zgsz3554);
-                            KILL(zoptionzIbzK)(&zgsz3554);
-                            goto finish_match_430;
-                          }
-                        case_432: ;
-                          {
-                            sailgen_NonezIbzK(&zgaz3195, UNIT);
-                            goto finish_match_430;
-                          }
-                        case_431: ;
-                        finish_match_430: ;
-                        }
-                        uint64_t zgsz3558;
-                        {
-                          if (zgaz3195.kind != Kind_zSomezIbzK) goto case_455;
-                          zgsz3558 = CONVERT_OF(fbits, lbits)(zgaz3195.variants.zSomezIbzK, true);
-                          goto finish_match_436;
-                        }
-                      case_455: ;
-                        {
-                          __label__ case_454, case_445, finish_match_444;
-
-                          /* complete */
-                          struct zoptionzIbzK zgaz3205;
-                          CREATE(zoptionzIbzK)(&zgaz3205);
-                          {
-                            __label__ case_440, case_439, finish_match_438;
-
-                            {
-                              __label__ case_443, case_442, finish_match_441;
-
-                              bool zuz3230;
-                              zuz3230 = zhead_expz3.ztup0.zR;
-                              bool zuz3231;
-                              zuz3231 = zhead_expz3.ztup0.zW;
-                              bool zuz3232;
-                              zuz3232 = zhead_expz3.ztup0.zC;
-                              bool zuz3233;
-                              zuz3233 = zhead_expz3.ztup0.zLM;
-                              bool zuz3234;
-                              zuz3234 = zhead_expz3.ztup0.zEL;
-                              bool zuz3235;
-                              zuz3235 = zhead_expz3.ztup0.zSL;
-                              bool zuz3236;
-                              zuz3236 = zhead_expz3.ztup0.zX;
-                              bool zuz3237;
-                              zuz3237 = zhead_expz3.ztup0.zASR;
-                              enum zExecutionMode zmapping12z3;
-                              zmapping12z3 = zhead_expz3.ztup1;
-                              bool zgaz3204;
-                              {
-                                bool zgaz3203;
-                                {
-                                  bool zgaz3202;
-                                  {
-                                    bool zgaz3201;
-                                    {
-                                      bool zgaz3200;
-                                      {
-                                        bool zgaz3199;
-                                        {
-                                          bool zgaz3198;
-                                          {
-                                            bool zgaz3197;
-                                            zgaz3197 = sailgen_execution_mode_encdec_forwards_matches(zmapping12z3);
-                                            bool zgsz3561;
-                                            if (zgaz3197) {  zgsz3561 = eq_bool(zuz3237, false);  } else {
-                                              zgsz3561 = false;
-                                            }
-                                            zgaz3198 = zgsz3561;
-                                          }
-                                          bool zgsz3562;
-                                          if (zgaz3198) {  zgsz3562 = eq_bool(zuz3236, false);  } else {
-                                            zgsz3562 = false;
-                                          }
-                                          zgaz3199 = zgsz3562;
-                                        }
-                                        bool zgsz3563;
-                                        if (zgaz3199) {  zgsz3563 = eq_bool(zuz3235, true);  } else {
-                                          zgsz3563 = false;
-                                        }
-                                        zgaz3200 = zgsz3563;
-                                      }
-                                      bool zgsz3564;
-                                      if (zgaz3200) {  zgsz3564 = eq_bool(zuz3234, true);  } else {
-                                        zgsz3564 = false;
-                                      }
-                                      zgaz3201 = zgsz3564;
-                                    }
-                                    bool zgsz3565;
-                                    if (zgaz3201) {  zgsz3565 = eq_bool(zuz3233, true);  } else {  zgsz3565 = false;  }
-                                    zgaz3202 = zgsz3565;
-                                  }
-                                  bool zgsz3566;
-                                  if (zgaz3202) {  zgsz3566 = eq_bool(zuz3232, true);  } else {  zgsz3566 = false;  }
-                                  zgaz3203 = zgsz3566;
-                                }
-                                bool zgsz3567;
-                                if (zgaz3203) {  zgsz3567 = eq_bool(zuz3231, true);  } else {  zgsz3567 = false;  }
-                                zgaz3204 = zgsz3567;
-                              }
-                              bool zgsz3568;
-                              if (zgaz3204) {  zgsz3568 = eq_bool(zuz3230, true);  } else {  zgsz3568 = false;  }
-                              bool zgsz3572;
-                              zgsz3572 = zgsz3568;
-                              if (!(zgsz3572)) {  goto case_440;  }
-                              uint64_t zgaz3196;
-                              zgaz3196 = sailgen_execution_mode_encdec_forwards_infallible(zmapping12z3);
-                              struct zoptionzIbzK zgsz3569;
-                              CREATE(zoptionzIbzK)(&zgsz3569);
-                              {
-                                uint64_t zb__1;
-                                zb__1 = zgaz3196;
-                                bool zgsz3571;
-                                zgsz3571 = (zb__1 == UINT64_C(0b0));
-                                if (!(zgsz3571)) {  goto case_443;  }
-                                {
-                                  RECREATE(lbits)(&zghz3124);
-                                  CONVERT_OF(lbits, fbits)(&zghz3124, UINT64_C(0b11110), UINT64_C(5) , true);
-                                  sailgen_SomezIbzK(&zgsz3569, zghz3124);
-                                }
-                                goto finish_match_441;
-                              }
-                            case_443: ;
-                              {
-                                sailgen_NonezIbzK(&zgsz3569, UNIT);
-                                goto finish_match_441;
-                              }
-                            case_442: ;
-                            finish_match_441: ;
-                              COPY(zoptionzIbzK)(&zgaz3205, zgsz3569);
-                              KILL(zoptionzIbzK)(&zgsz3569);
-                              goto finish_match_438;
-                            }
-                          case_440: ;
-                            {
-                              sailgen_NonezIbzK(&zgaz3205, UNIT);
-                              goto finish_match_438;
-                            }
-                          case_439: ;
-                          finish_match_438: ;
-                          }
-                          uint64_t zgsz3573;
-                          {
-                            if (zgaz3205.kind != Kind_zSomezIbzK) goto case_454;
-                            zgsz3573 = CONVERT_OF(fbits, lbits)(zgaz3205.variants.zSomezIbzK, true);
-                            goto finish_match_444;
-                          }
-                        case_454: ;
-                          {
-                            __label__ case_453, finish_match_452;
-
-                            /* complete */
-                            struct zoptionzIbzK zgaz3215;
-                            CREATE(zoptionzIbzK)(&zgaz3215);
-                            {
-                              __label__ case_448, case_447, finish_match_446;
-
-                              {
-                                __label__ case_451, case_450, finish_match_449;
-
-                                bool zuz3239;
-                                zuz3239 = zhead_expz3.ztup0.zR;
-                                bool zuz3240;
-                                zuz3240 = zhead_expz3.ztup0.zW;
-                                bool zuz3241;
-                                zuz3241 = zhead_expz3.ztup0.zC;
-                                bool zuz3242;
-                                zuz3242 = zhead_expz3.ztup0.zLM;
-                                bool zuz3243;
-                                zuz3243 = zhead_expz3.ztup0.zEL;
-                                bool zuz3244;
-                                zuz3244 = zhead_expz3.ztup0.zSL;
-                                bool zuz3245;
-                                zuz3245 = zhead_expz3.ztup0.zX;
-                                bool zuz3246;
-                                zuz3246 = zhead_expz3.ztup0.zASR;
-                                enum zExecutionMode zmapping13z3;
-                                zmapping13z3 = zhead_expz3.ztup1;
-                                bool zgaz3214;
-                                {
-                                  bool zgaz3213;
-                                  {
-                                    bool zgaz3212;
-                                    {
-                                      bool zgaz3211;
-                                      {
-                                        bool zgaz3210;
-                                        {
-                                          bool zgaz3209;
-                                          {
-                                            bool zgaz3208;
-                                            {
-                                              bool zgaz3207;
-                                              zgaz3207 = sailgen_execution_mode_encdec_forwards_matches(zmapping13z3);
-                                              bool zgsz3576;
-                                              if (zgaz3207) {  zgsz3576 = eq_bool(zuz3246, false);  } else {
-                                                zgsz3576 = false;
-                                              }
-                                              zgaz3208 = zgsz3576;
-                                            }
-                                            bool zgsz3577;
-                                            if (zgaz3208) {  zgsz3577 = eq_bool(zuz3245, false);  } else {
-                                              zgsz3577 = false;
-                                            }
-                                            zgaz3209 = zgsz3577;
-                                          }
-                                          bool zgsz3578;
-                                          if (zgaz3209) {  zgsz3578 = eq_bool(zuz3244, false);  } else {
-                                            zgsz3578 = false;
-                                          }
-                                          zgaz3210 = zgsz3578;
-                                        }
-                                        bool zgsz3579;
-                                        if (zgaz3210) {  zgsz3579 = eq_bool(zuz3243, true);  } else {
-                                          zgsz3579 = false;
-                                        }
-                                        zgaz3211 = zgsz3579;
-                                      }
-                                      bool zgsz3580;
-                                      if (zgaz3211) {  zgsz3580 = eq_bool(zuz3242, true);  } else {
-                                        zgsz3580 = false;
-                                      }
-                                      zgaz3212 = zgsz3580;
-                                    }
-                                    bool zgsz3581;
-                                    if (zgaz3212) {  zgsz3581 = eq_bool(zuz3241, true);  } else {  zgsz3581 = false;  }
-                                    zgaz3213 = zgsz3581;
-                                  }
-                                  bool zgsz3582;
-                                  if (zgaz3213) {  zgsz3582 = eq_bool(zuz3240, true);  } else {  zgsz3582 = false;  }
-                                  zgaz3214 = zgsz3582;
-                                }
-                                bool zgsz3583;
-                                if (zgaz3214) {  zgsz3583 = eq_bool(zuz3239, true);  } else {  zgsz3583 = false;  }
-                                bool zgsz3587;
-                                zgsz3587 = zgsz3583;
-                                if (!(zgsz3587)) {  goto case_448;  }
-                                uint64_t zgaz3206;
-                                zgaz3206 = sailgen_execution_mode_encdec_forwards_infallible(zmapping13z3);
-                                struct zoptionzIbzK zgsz3584;
-                                CREATE(zoptionzIbzK)(&zgsz3584);
-                                {
-                                  uint64_t zb__0;
-                                  zb__0 = zgaz3206;
-                                  bool zgsz3586;
-                                  zgsz3586 = (zb__0 == UINT64_C(0b0));
-                                  if (!(zgsz3586)) {  goto case_451;  }
-                                  {
-                                    RECREATE(lbits)(&zghz3123);
-                                    CONVERT_OF(lbits, fbits)(&zghz3123, UINT64_C(0b11111), UINT64_C(5) , true);
-                                    sailgen_SomezIbzK(&zgsz3584, zghz3123);
-                                  }
-                                  goto finish_match_449;
-                                }
-                              case_451: ;
-                                {
-                                  sailgen_NonezIbzK(&zgsz3584, UNIT);
-                                  goto finish_match_449;
-                                }
-                              case_450: ;
-                              finish_match_449: ;
-                                COPY(zoptionzIbzK)(&zgaz3215, zgsz3584);
-                                KILL(zoptionzIbzK)(&zgsz3584);
-                                goto finish_match_446;
-                              }
-                            case_448: ;
-                              {
-                                sailgen_NonezIbzK(&zgaz3215, UNIT);
-                                goto finish_match_446;
-                              }
-                            case_447: ;
-                            finish_match_446: ;
-                            }
-                            uint64_t zgsz3588;
-                            {
-                              if (zgaz3215.kind != Kind_zSomezIbzK) goto case_453;
-                              zgsz3588 = CONVERT_OF(fbits, lbits)(zgaz3215.variants.zSomezIbzK, true);
-                              goto finish_match_452;
-                            }
-                          case_453: ;
-                            sail_match_failure("ap_m_encdec_backwards_infallible");
-                          finish_match_452: ;
-                            zgsz3573 = zgsz3588;
-                            KILL(zoptionzIbzK)(&zgaz3215);
-                            goto finish_match_444;
-                          }
-                        case_445: ;
-                        finish_match_444: ;
-                          zgsz3558 = zgsz3573;
-                          KILL(zoptionzIbzK)(&zgaz3205);
-                          goto finish_match_436;
-                        }
-                      case_437: ;
-                      finish_match_436: ;
-                        zgsz3543 = zgsz3558;
-                        KILL(zoptionzIbzK)(&zgaz3195);
-                        goto finish_match_428;
-                      }
-                    case_429: ;
-                    finish_match_428: ;
-                      zgsz3528 = zgsz3543;
-                      KILL(zoptionzIbzK)(&zgaz3185);
-                      goto finish_match_420;
-                    }
-                  case_421: ;
-                  finish_match_420: ;
-                    zgsz3513 = zgsz3528;
-                    KILL(zoptionzIbzK)(&zgaz3175);
-                    goto finish_match_412;
-                  }
-                case_413: ;
-                finish_match_412: ;
-                  zgsz3498 = zgsz3513;
-                  KILL(zoptionzIbzK)(&zgaz3165);
-                  goto finish_match_404;
-                }
-              case_405: ;
-              finish_match_404: ;
-                zgsz3483 = zgsz3498;
-                KILL(zoptionzIbzK)(&zgaz3155);
-                goto finish_match_396;
-              }
-            case_397: ;
-            finish_match_396: ;
-              zgsz3468 = zgsz3483;
-              KILL(zoptionzIbzK)(&zgaz3142);
-              goto finish_match_388;
-            }
-          case_389: ;
-          finish_match_388: ;
-            zgsz3453 = zgsz3468;
-            KILL(zoptionzIbzK)(&zgaz3129);
-            goto finish_match_380;
-          }
-        case_381: ;
-        finish_match_380: ;
-          zgsz3438 = zgsz3453;
-          KILL(zoptionzIbzK)(&zgaz3116);
-          goto finish_match_372;
-        }
-      case_373: ;
-      finish_match_372: ;
-        zgsz3423 = zgsz3438;
-        KILL(zoptionzIbzK)(&zgaz3103);
-        goto finish_match_364;
-      }
-    case_365: ;
-    finish_match_364: ;
-      zgsz3408 = zgsz3423;
-      KILL(zoptionzIbzK)(&zgaz393);
-      goto finish_match_356;
-    }
-  case_357: ;
-  finish_match_356: ;
-    zcbz350 = zgsz3408;
-    KILL(zoptionzIbzK)(&zgaz383);
-    goto finish_match_348;
-  }
-case_349: ;
-finish_match_348: ;
-  KILL(zoptionzIbzK)(&zgaz373);
-end_function_467: ;
-  return zcbz350;
-end_block_exception_468: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-
-
-static void finish_sailgen_ap_m_encdec_backwards_infallible(void)
-{
-  KILL(lbits)(&zghz3136);
-  KILL(lbits)(&zghz3135);
-  KILL(lbits)(&zghz3134);
-  KILL(lbits)(&zghz3133);
-  KILL(lbits)(&zghz3132);
-  KILL(lbits)(&zghz3131);
-  KILL(lbits)(&zghz3130);
-  KILL(lbits)(&zghz3129);
-  KILL(lbits)(&zghz3128);
-  KILL(lbits)(&zghz3127);
-  KILL(lbits)(&zghz3126);
-  KILL(lbits)(&zghz3125);
-  KILL(lbits)(&zghz3124);
-  KILL(lbits)(&zghz3123);
-}
-
-static bool sailgen_ap_m_encdec_forwards_matches(uint64_t zargz3)
-{
-  __label__ case_485, case_484, case_483, case_482, case_481, case_480, case_479, case_478, case_477, case_476, case_475, case_474, case_473, case_472, case_471, finish_match_470, end_function_486, end_block_exception_487;
-
-  bool zcbz351;
-  {
-    uint64_t zv__42;
-    zv__42 = zargz3;
-    bool zgsz3631;
-    zgsz3631 = (zv__42 == UINT64_C(0b00000));
-    if (!(zgsz3631)) {  goto case_485;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_485: ;
-  {
-    uint64_t zv__45;
-    zv__45 = zargz3;
-    bool zgsz3630;
-    zgsz3630 = (zv__45 == UINT64_C(0b00001));
-    if (!(zgsz3630)) {  goto case_484;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_484: ;
-  {
-    uint64_t zv__48;
-    zv__48 = zargz3;
-    bool zgsz3629;
-    zgsz3629 = (zv__48 == UINT64_C(0b00100));
-    if (!(zgsz3629)) {  goto case_483;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_483: ;
-  {
-    uint64_t zv__51;
-    zv__51 = zargz3;
-    bool zgsz3628;
-    zgsz3628 = (zv__51 == UINT64_C(0b00101));
-    if (!(zgsz3628)) {  goto case_482;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_482: ;
-  {
-    uint64_t zv__54;
-    zv__54 = zargz3;
-    uint64_t zgaz3216;
-    zgaz3216 = (safe_rshift(UINT64_MAX, 64 - 4) & (zv__54 >> INT64_C(1)));
-    bool zgsz3627;
-    zgsz3627 = (zgaz3216 == UINT64_C(0x4));
-    if (!(zgsz3627)) {  goto case_481;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_481: ;
-  {
-    uint64_t zv__57;
-    zv__57 = zargz3;
-    uint64_t zgaz3217;
-    zgaz3217 = (safe_rshift(UINT64_MAX, 64 - 4) & (zv__57 >> INT64_C(1)));
-    bool zgsz3626;
-    zgsz3626 = (zgaz3217 == UINT64_C(0x5));
-    if (!(zgsz3626)) {  goto case_480;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_480: ;
-  {
-    uint64_t zv__60;
-    zv__60 = zargz3;
-    uint64_t zgaz3218;
-    zgaz3218 = (safe_rshift(UINT64_MAX, 64 - 4) & (zv__60 >> INT64_C(1)));
-    bool zgsz3625;
-    zgsz3625 = (zgaz3218 == UINT64_C(0x6));
-    if (!(zgsz3625)) {  goto case_479;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_479: ;
-  {
-    uint64_t zv__63;
-    zv__63 = zargz3;
-    uint64_t zgaz3219;
-    zgaz3219 = (safe_rshift(UINT64_MAX, 64 - 4) & (zv__63 >> INT64_C(1)));
-    bool zgsz3624;
-    zgsz3624 = (zgaz3219 == UINT64_C(0x7));
-    if (!(zgsz3624)) {  goto case_478;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_478: ;
-  {
-    uint64_t zv__66;
-    zv__66 = zargz3;
-    bool zgsz3623;
-    zgsz3623 = (zv__66 == UINT64_C(0b10011));
-    if (!(zgsz3623)) {  goto case_477;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_477: ;
-  {
-    uint64_t zv__69;
-    zv__69 = zargz3;
-    bool zgsz3622;
-    zgsz3622 = (zv__69 == UINT64_C(0b10110));
-    if (!(zgsz3622)) {  goto case_476;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_476: ;
-  {
-    uint64_t zv__72;
-    zv__72 = zargz3;
-    bool zgsz3621;
-    zgsz3621 = (zv__72 == UINT64_C(0b10111));
-    if (!(zgsz3621)) {  goto case_475;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_475: ;
-  {
-    uint64_t zv__75;
-    zv__75 = zargz3;
-    bool zgsz3620;
-    zgsz3620 = (zv__75 == UINT64_C(0b11011));
-    if (!(zgsz3620)) {  goto case_474;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_474: ;
-  {
-    uint64_t zv__78;
-    zv__78 = zargz3;
-    bool zgsz3619;
-    zgsz3619 = (zv__78 == UINT64_C(0b11110));
-    if (!(zgsz3619)) {  goto case_473;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_473: ;
-  {
-    uint64_t zv__81;
-    zv__81 = zargz3;
-    bool zgsz3618;
-    zgsz3618 = (zv__81 == UINT64_C(0b11111));
-    if (!(zgsz3618)) {  goto case_472;  }
-    zcbz351 = true;
-    goto finish_match_470;
-  }
-case_472: ;
-  {
-    zcbz351 = false;
-    goto finish_match_470;
-  }
-case_471: ;
-finish_match_470: ;
-end_function_486: ;
-  return zcbz351;
-end_block_exception_487: ;
-
-  return false;
-}
-
-static uint64_t znull_ap_m;
-static void create_letbind_14(void) {
-
-
-  uint64_t zgsz3632;
-  zgsz3632 = UINT64_C(0b00000);
-  znull_ap_m = zgsz3632;
-let_end_488: ;
-}
-static void kill_letbind_14(void) {
-}
-
-static uint64_t zinfinite_ap_m;
-static void create_letbind_15(void) {
-
-
-  uint64_t zgsz3633;
-  zgsz3633 = UINT64_C(0b01001);
-  zinfinite_ap_m = zgsz3633;
-let_end_489: ;
-}
-static void kill_letbind_15(void) {
-}
-
-static struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_legalizzePermsAndMode(struct zArchPerms, enum zExecutionMode);
-
-struct zArchPerms zghz3137;
-struct zArchPerms zghz3138;
-struct zArchPerms zghz3139;
-struct zArchPerms zghz3140;
-struct zArchPerms zghz3141;
-struct zArchPerms zghz3142;
-struct zArchPerms zghz3143;
-struct zArchPerms zghz3144;
-struct zArchPerms zghz3145;
-struct zArchPerms zghz3146;
-struct zArchPerms zghz3147;
-struct zArchPerms zghz3148;
-struct zArchPerms zghz3149;
-struct zArchPerms zghz3150;
-struct zArchPerms zghz3151;
-struct zArchPerms zghz3152;
-struct zArchPerms zghz3153;
-struct zArchPerms zghz3154;
-struct zArchPerms zghz3155;
-struct zArchPerms zghz3156;
-struct zArchPerms zghz3157;
-struct zArchPerms zghz3158;
-struct zArchPerms zghz3159;
-struct zArchPerms zghz3160;
-struct zArchPerms zghz3161;
-struct zArchPerms zghz3162;
-struct zArchPerms zghz3163;
-struct zArchPerms zghz3164;
-
-static void startup_sailgen_legalizzePermsAndMode(void)
-{
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-static struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_legalizzePermsAndMode(struct zArchPerms zperms, enum zExecutionMode zmode)
-{
-  __label__ end_function_491, end_block_exception_492;
-
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zcbz352;
-  struct zArchPerms zghz3137;
-  {
-    bool zgaz3258;
-    {
-      bool zgaz3257;
-      zgaz3257 = zperms.zR;
-      bool zgsz3640;
-      if (zgaz3257) {
-        bool zgaz3256;
-        zgaz3256 = zperms.zW;
-        bool zgsz3639;
-        if (zgaz3256) {
-          bool zgaz3255;
-          zgaz3255 = zperms.zX;
-          bool zgsz3638;
-          if (zgaz3255) {
-            bool zgaz3254;
-            zgaz3254 = zperms.zASR;
-            bool zgsz3637;
-            if (zgaz3254) {
-              bool zgaz3253;
-              zgaz3253 = zperms.zC;
-              bool zgsz3636;
-              if (zgaz3253) {
-                bool zgaz3252;
-                zgaz3252 = zperms.zLM;
-                bool zgsz3635;
-                if (zgaz3252) {
-                  bool zgaz3251;
-                  zgaz3251 = zperms.zEL;
-                  bool zgsz3634;
-                  if (zgaz3251) {  zgsz3634 = zperms.zSL;  } else {  zgsz3634 = false;  }
-                  zgsz3635 = zgsz3634;
-                } else {  zgsz3635 = false;  }
-                zgsz3636 = zgsz3635;
-              } else {  zgsz3636 = false;  }
-              zgsz3637 = zgsz3636;
-            } else {  zgsz3637 = false;  }
-            zgsz3638 = zgsz3637;
-          } else {  zgsz3638 = false;  }
-          zgsz3639 = zgsz3638;
-        } else {  zgsz3639 = false;  }
-        zgsz3640 = zgsz3639;
-      } else {  zgsz3640 = false;  }
-      zgaz3258 = zgsz3640;
-    }
-    if (zgaz3258) {  zghz3137 = zperms;  } else {
-      struct zArchPerms zghz3164;
-      zghz3164 = zperms;
-      zghz3164.zASR = false;
-      zghz3137 = zghz3164;
-    }
-  }
-  struct zArchPerms zghz3138;
-  {
-    bool zgaz3250;
-    {
-      bool zgaz3249;
-      zgaz3249 = zghz3137.zR;
-      bool zgsz3642;
-      if (zgaz3249) {  zgsz3642 = true;  } else {  zgsz3642 = zghz3137.zW;  }
-      zgaz3250 = zgsz3642;
-    }
-    if (zgaz3250) {  zghz3138 = zghz3137;  } else {
-      struct zArchPerms zghz3163;
-      zghz3163 = zghz3137;
-      zghz3163.zC = false;
-      zghz3138 = zghz3163;
-    }
-  }
-  struct zArchPerms zghz3139;
-  {
-    bool zgaz3248;
-    zgaz3248 = zghz3138.zR;
-    if (zgaz3248) {  zghz3139 = zghz3138;  } else {
-      struct zArchPerms zghz3162;
-      zghz3162 = zghz3138;
-      zghz3162.zC = false;
-      zghz3139 = zghz3162;
-    }
-  }
-  struct zArchPerms zghz3140;
-  {
-    bool zgaz3247;
-    zgaz3247 = zghz3139.zR;
-    if (zgaz3247) {  zghz3140 = zghz3139;  } else {
-      struct zArchPerms zghz3161;
-      zghz3161 = zghz3139;
-      zghz3161.zX = false;
-      zghz3140 = zghz3161;
-    }
-  }
-  struct zArchPerms zghz3141;
-  {
-    bool zgaz3246;
-    {
-      bool zgaz3245;
-      {
-        bool zgaz3244;
-        zgaz3244 = zghz3140.zC;
-        zgaz3245 = sailgen_not(zgaz3244);
-      }
-      bool zgsz3646;
-      if (zgaz3245) {  zgsz3646 = true;  } else {  zgsz3646 = zghz3140.zLM;  }
-      zgaz3246 = zgsz3646;
-    }
-    if (zgaz3246) {  zghz3141 = zghz3140;  } else {
-      struct zArchPerms zghz3160;
-      zghz3160 = zghz3140;
-      zghz3160.zW = false;
-      zghz3141 = zghz3160;
-    }
-  }
-  struct zArchPerms zghz3142;
-  {
-    bool zgaz3243;
-    {
-      bool zgaz3242;
-      zgaz3242 = zghz3141.zW;
-      bool zgsz3648;
-      if (zgaz3242) {  zgsz3648 = true;  } else {  zgsz3648 = zghz3141.zC;  }
-      zgaz3243 = zgsz3648;
-    }
-    if (zgaz3243) {  zghz3142 = zghz3141;  } else {
-      struct zArchPerms zghz3159;
-      zghz3159 = zghz3141;
-      zghz3159.zX = false;
-      zghz3142 = zghz3159;
-    }
-  }
-  struct zArchPerms zghz3143;
-  {
-    bool zgaz3241;
-    {
-      bool zgaz3240;
-      zgaz3240 = zghz3142.zC;
-      bool zgsz3650;
-      if (zgaz3240) {  zgsz3650 = zghz3142.zR;  } else {  zgsz3650 = false;  }
-      zgaz3241 = zgsz3650;
-    }
-    if (zgaz3241) {  zghz3143 = zghz3142;  } else {
-      struct zArchPerms zghz3158;
-      zghz3158 = zghz3142;
-      zghz3158.zEL = false;
-      zghz3143 = zghz3158;
-    }
-  }
-  struct zArchPerms zghz3144;
-  {
-    bool zgaz3239;
-    zgaz3239 = zghz3143.zLM;
-    if (zgaz3239) {  zghz3144 = zghz3143;  } else {
-      struct zArchPerms zghz3157;
-      zghz3157 = zghz3143;
-      zghz3157.zEL = false;
-      zghz3144 = zghz3157;
-    }
-  }
-  struct zArchPerms zghz3145;
-  {
-    bool zgaz3238;
-    {
-      bool zgaz3237;
-      zgaz3237 = zghz3144.zC;
-      bool zgsz3653;
-      if (zgaz3237) {  zgsz3653 = zghz3144.zR;  } else {  zgsz3653 = false;  }
-      zgaz3238 = zgsz3653;
-    }
-    if (zgaz3238) {  zghz3145 = zghz3144;  } else {
-      struct zArchPerms zghz3156;
-      zghz3156 = zghz3144;
-      zghz3156.zLM = false;
-      zghz3145 = zghz3156;
-    }
-  }
-  struct zArchPerms zghz3146;
-  {
-    bool zgaz3236;
-    {
-      bool zgaz3235;
-      zgaz3235 = zghz3145.zW;
-      bool zgsz3655;
-      if (zgaz3235) {  zgsz3655 = true;  } else {  zgsz3655 = zghz3145.zEL;  }
-      zgaz3236 = zgsz3655;
-    }
-    if (zgaz3236) {  zghz3146 = zghz3145;  } else {
-      struct zArchPerms zghz3155;
-      zghz3155 = zghz3145;
-      zghz3155.zLM = false;
-      zghz3146 = zghz3155;
-    }
-  }
-  struct zArchPerms zghz3147;
-  {
-    bool zgaz3234;
-    zgaz3234 = zghz3146.zC;
-    if (zgaz3234) {  zghz3147 = zghz3146;  } else {
-      struct zArchPerms zghz3154;
-      zghz3154 = zghz3146;
-      zghz3154.zSL = false;
-      zghz3147 = zghz3154;
-    }
-  }
-  struct zArchPerms zghz3148;
-  {
-    bool zgaz3233;
-    {
-      bool zgaz3232;
-      zgaz3232 = zghz3147.zLM;
-      bool zgsz3659;
-      if (zgaz3232) {
-        bool zgaz3231;
-        zgaz3231 = zghz3147.zX;
-        bool zgsz3658;
-        if (zgaz3231) {  zgsz3658 = true;  } else {  zgsz3658 = zghz3147.zW;  }
-        zgsz3659 = zgsz3658;
-      } else {  zgsz3659 = false;  }
-      zgaz3233 = zgsz3659;
-    }
-    if (zgaz3233) {  zghz3148 = zghz3147;  } else {
-      struct zArchPerms zghz3153;
-      zghz3153 = zghz3147;
-      zghz3153.zSL = false;
-      zghz3148 = zghz3153;
-    }
-  }
-  struct zArchPerms zghz3149;
-  {
-    bool zgaz3230;
-    {
-      bool zgaz3229;
-      {
-        bool zgaz3222;
-        zgaz3222 = zghz3148.zC;
-        bool zgaz3223;
-        zgaz3223 = zghz3148.zLM;
-        zgaz3229 = eq_bool(zgaz3222, zgaz3223);
-      }
-      bool zgsz3662;
-      if (zgaz3229) {
-        bool zgaz3228;
-        {
-          bool zgaz3224;
-          zgaz3224 = zghz3148.zC;
-          bool zgaz3225;
-          zgaz3225 = zghz3148.zEL;
-          zgaz3228 = eq_bool(zgaz3224, zgaz3225);
-        }
-        bool zgsz3661;
-        if (zgaz3228) {
-          bool zgaz3226;
-          zgaz3226 = zghz3148.zC;
-          bool zgaz3227;
-          zgaz3227 = zghz3148.zSL;
-          zgsz3661 = eq_bool(zgaz3226, zgaz3227);
-        } else {  zgsz3661 = false;  }
-        zgsz3662 = zgsz3661;
-      } else {  zgsz3662 = false;  }
-      zgaz3230 = zgsz3662;
-    }
-    if (zgaz3230) {  zghz3149 = zghz3148;  } else {
-      struct zArchPerms zghz3152;
-      zghz3152 = zghz3148;
-      zghz3152.zX = false;
-      zghz3149 = zghz3152;
-    }
-  }
-  struct zArchPerms zghz3150;
-  {
-    bool zgaz3221;
-    zgaz3221 = zghz3149.zX;
-    if (zgaz3221) {  zghz3150 = zghz3149;  } else {
-      struct zArchPerms zghz3151;
-      zghz3151 = zghz3149;
-      zghz3151.zASR = false;
-      zghz3150 = zghz3151;
-    }
-  }
-  enum zExecutionMode zmodeshadowz314;
-  {
-    bool zgaz3220;
-    zgaz3220 = zghz3150.zX;
-    if (zgaz3220) {  zmodeshadowz314 = zmode;  } else {
-      zmodeshadowz314 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    }
-  }
-  zcbz352.ztup0 = zghz3150;
-  zcbz352.ztup1 = zmodeshadowz314;
-end_function_491: ;
-  return zcbz352;
-end_block_exception_492: ;
-  struct zArchPerms zcbz3104 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
-  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zcbz3103 = { .ztup0 = zcbz3104, .ztup1 = zCapPtrMode };
-  return zcbz3103;
-}
-
-
-
-static void finish_sailgen_legalizzePermsAndMode(void)
-{
-}
-
-static uint64_t sailgen_getMetadataL8(struct zEncMetadata);
-
-static uint64_t sailgen_getMetadataL8(struct zEncMetadata zmeta)
-{
-  __label__ end_function_494, end_block_exception_495;
-
-  uint64_t zcbz353;
-  zcbz353 = sailgen__get_EncMetadata_L8(zmeta);
-end_function_494: ;
-  return zcbz353;
-end_block_exception_495: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static struct zEncMetadata sailgen_setMetadataL8(struct zEncMetadata, uint64_t);
-
-struct zEncMetadata zghz3165;
-
-static void startup_sailgen_setMetadataL8(void)
-{
-}
-
-static struct zEncMetadata sailgen_setMetadataL8(struct zEncMetadata zmeta, uint64_t zL8)
-{
-  __label__ end_function_497, end_block_exception_498;
-
-  struct zEncMetadata zghz3165;
-  zghz3165 = sailgen__update_EncMetadata_L8(zmeta, zL8);
-end_function_497: ;
-  return zghz3165;
-end_block_exception_498: ;
-  struct zEncMetadata zcbz3105 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz3105;
-}
-
-
-
-static void finish_sailgen_setMetadataL8(void)
-{
-}
-
-static uint64_t sailgen_getMetadataInternalExponent(struct zEncMetadata);
-
-static uint64_t sailgen_getMetadataInternalExponent(struct zEncMetadata zmeta)
-{
-  __label__ end_function_500, end_block_exception_501;
-
-  uint64_t zcbz355;
-  uint64_t zgaz3261;
-  zgaz3261 = sailgen__get_EncMetadata_L8(zmeta);
-  uint64_t zgaz3262;
-  {
-    uint64_t zgaz3259;
-    zgaz3259 = sailgen__get_EncMetadata_TE(zmeta);
-    uint64_t zgaz3260;
-    zgaz3260 = sailgen__get_EncMetadata_BE(zmeta);
-    zgaz3262 = (zgaz3259 << 2) | zgaz3260;
-  }
-  zcbz355 = (zgaz3261 << 4) | zgaz3262;
-end_function_500: ;
-  return zcbz355;
-end_block_exception_501: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static int64_t zcap_sizze;
-static void create_letbind_16(void) {
-
-
-  int64_t zgsz3666;
-  zgsz3666 = INT64_C(8);
-  zcap_sizze = zgsz3666;
-let_end_502: ;
-}
-static void kill_letbind_16(void) {
-}
-
-static int64_t zcap_addr_width;
-static void create_letbind_17(void) {
-
-
-  int64_t zgsz3667;
-  zgsz3667 = INT64_C(32);
-  zcap_addr_width = zgsz3667;
-let_end_503: ;
-}
-static void kill_letbind_17(void) {
-}
-
-static int64_t zcap_len_width;
-static void create_letbind_18(void) {
-
-
-  int64_t zgsz3668;
-  zgsz3668 = INT64_C(33);
-  zcap_len_width = zgsz3668;
-let_end_504: ;
-}
-static void kill_letbind_18(void) {
-}
-
-static int64_t zcap_max_addr;
-static void create_letbind_19(void) {
-
-
-  int64_t zgsz3669;
-  {
-    sail_int zgsz3904;
-    CREATE(sail_int)(&zgsz3904);
-    CONVERT_OF(sail_int, mach_int)(&zgsz3904, zcap_addr_width);
-    sail_int zgsz3905;
-    CREATE(sail_int)(&zgsz3905);
-    sailgen_MAX(&zgsz3905, zgsz3904);
-    zgsz3669 = CONVERT_OF(mach_int, sail_int)(zgsz3905);
-    KILL(sail_int)(&zgsz3905);
-    KILL(sail_int)(&zgsz3904);
-  }
-  zcap_max_addr = zgsz3669;
-let_end_505: ;
-}
-static void kill_letbind_19(void) {
-}
-
-static int64_t zcap_xe_width;
-static void create_letbind_20(void) {
-
-
-  int64_t zgsz3670;
-  zgsz3670 = INT64_C(2);
-  zcap_xe_width = zgsz3670;
-let_end_506: ;
-}
-static void kill_letbind_20(void) {
-}
-
-static int64_t zcap_max_E;
-static void create_letbind_21(void) {
-
-
-  int64_t zgsz3671;
-  zgsz3671 = INT64_C(24);
-  zcap_max_E = zgsz3671;
-let_end_507: ;
-}
-static void kill_letbind_21(void) {
-}
-
-static int64_t zcap_min_E;
-static void create_letbind_22(void) {
-
-
-  int64_t zgsz3672;
-  zgsz3672 = INT64_C(-7);
-  zcap_min_E = zgsz3672;
-let_end_508: ;
-}
-static void kill_letbind_22(void) {
-}
-
-static int64_t zlvlbits;
-static void create_letbind_23(void) {
-
-
-  int64_t zgsz3673;
-  zgsz3673 = INT64_C(1);
-  zlvlbits = zgsz3673;
-let_end_509: ;
-}
-static void kill_letbind_23(void) {
-}
-
-static uint64_t sailgen_internal_exponent_encdec_forwards(bool);
-
-static bool sailgen_internal_exponent_encdec_backwards(uint64_t);
-
-static uint64_t sailgen_internal_exponent_encdec_forwards(bool zargz3)
-{
-  __label__ case_513, case_512, finish_match_511, end_function_514, end_block_exception_515;
-
-  uint64_t zcbz356;
-  {
-    bool zp0z3;
-    zp0z3 = zargz3;
-    bool zgsz3676;
-    zgsz3676 = eq_bool(zp0z3, false);
-    if (!(zgsz3676)) {  goto case_513;  }
-    zcbz356 = UINT64_C(0b1);
-    goto finish_match_511;
-  }
-case_513: ;
-  {
-    bool zuz3248;
-    zuz3248 = zargz3;
-    bool zgsz3675;
-    zgsz3675 = eq_bool(zuz3248, true);
-    if (!(zgsz3675)) {  goto case_512;  }
-    zcbz356 = UINT64_C(0b0);
-    goto finish_match_511;
-  }
-case_512: ;
-finish_match_511: ;
-end_function_514: ;
-  return zcbz356;
-end_block_exception_515: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static uint64_t sailgen_internal_exponent_encdec_forwards_infallible(bool);
-
-static uint64_t sailgen_internal_exponent_encdec_forwards_infallible(bool zargz3)
-{
-  __label__ case_518, case_517, finish_match_516, end_function_519, end_block_exception_520;
-
-  uint64_t zcbz357;
-  {
-    bool zp0z3;
-    zp0z3 = zargz3;
-    bool zgsz3679;
-    zgsz3679 = eq_bool(zp0z3, false);
-    if (!(zgsz3679)) {  goto case_518;  }
-    zcbz357 = UINT64_C(0b1);
-    goto finish_match_516;
-  }
-case_518: ;
-  {
-    bool zuz3249;
-    zuz3249 = zargz3;
-    bool zgsz3678;
-    zgsz3678 = eq_bool(zuz3249, true);
-    if (!(zgsz3678)) {  goto case_517;  }
-    zcbz357 = UINT64_C(0b0);
-    goto finish_match_516;
-  }
-case_517: ;
-finish_match_516: ;
-end_function_519: ;
-  return zcbz357;
-end_block_exception_520: ;
-
-  return UINT64_C(0xdeadc0de);
-}
-
-static bool sailgen_internal_exponent_encdec_backwards(uint64_t zargz3)
-{
-  __label__ case_524, case_523, finish_match_522, end_function_525, end_block_exception_526;
-
-  bool zcbz358;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz3682;
-    zgsz3682 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz3682)) {  goto case_524;  }
-    zcbz358 = false;
-    goto finish_match_522;
-  }
-case_524: ;
-  {
-    zcbz358 = true;
-    goto finish_match_522;
-  }
-case_523: ;
-finish_match_522: ;
-end_function_525: ;
-  return zcbz358;
-end_block_exception_526: ;
-
-  return false;
-}
-
-static bool sailgen_internal_exponent_encdec_backwards_infallible(uint64_t);
-
-static bool sailgen_internal_exponent_encdec_backwards_infallible(uint64_t zargz3)
-{
-  __label__ case_529, case_528, finish_match_527, end_function_530, end_block_exception_531;
-
-  bool zcbz359;
-  {
-    uint64_t zb__0;
-    zb__0 = zargz3;
-    bool zgsz3685;
-    zgsz3685 = (zb__0 == UINT64_C(0b1));
-    if (!(zgsz3685)) {  goto case_529;  }
-    zcbz359 = false;
-    goto finish_match_527;
-  }
-case_529: ;
-  {
-    zcbz359 = true;
-    goto finish_match_527;
-  }
-case_528: ;
-finish_match_527: ;
-end_function_530: ;
-  return zcbz359;
-end_block_exception_531: ;
-
-  return false;
-}
-
-static struct zCapability sailgen_undefined_Capability(unit);
-
-struct zCapability zghz3166;
-sail_int zghz3167;
-
-static void startup_sailgen_undefined_Capability(void)
-{
-
-  CREATE(sail_int)(&zghz3167);
-}
-
-static struct zCapability sailgen_undefined_Capability(unit zgsz3686)
-{
-  __label__ end_function_533, end_block_exception_534;
-
-  struct zCapability zghz3166;
-  zghz3166.zB = UINT64_C(0b0000000000);
-  RECREATE(sail_int)(&zghz3167);
-  CONVERT_OF(sail_int, mach_int)(&zghz3167, INT64_C(-7));
-  zghz3166.zE = CONVERT_OF(mach_int, sail_int)(zghz3167);
-  zghz3166.zT = UINT64_C(0b0000000000);
-  zghz3166.zaddress = UINT64_C(0x00000000);
-  zghz3166.zap_m = UINT64_C(0b00000);
-  zghz3166.zcl = UINT64_C(0b0);
-  zghz3166.zinternal_exponent = false;
-  zghz3166.zreserved_0 = UINT64_C(0b00);
-  zghz3166.zreserved_1 = UINT64_C(0b0);
-  zghz3166.zsd_perms = UINT64_C(0b00);
-  zghz3166.zsealed = false;
-  zghz3166.ztag = false;
-end_function_533: ;
-  return zghz3166;
-end_block_exception_534: ;
-  struct zCapability zcbz3106 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  return zcbz3106;
-}
-
-
-
-static void finish_sailgen_undefined_Capability(void)
-{    KILL(sail_int)(&zghz3167);
-}
-
-static struct zCapability sailgen_bitsToCap(bool, uint64_t);
-
-struct zCapability zghz3168;
-struct zEncMetadata zghz3169;
-struct zCapability zghz3170;
-sail_int zghz3171;
-sail_int zghz3172;
-sail_int zghz3173;
-lbits zghz3174;
-lbits zghz3175;
-lbits zghz3176;
-lbits zghz3177;
-lbits zghz3178;
-lbits zghz3179;
-lbits zghz3180;
-sail_int zghz3181;
-sail_int zghz3182;
-lbits zghz3183;
-sail_int zghz3184;
-sail_int zghz3185;
-sail_int zghz3186;
-sail_int zghz3187;
-sail_int zghz3188;
-sail_int zghz3189;
-lbits zghz3190;
-lbits zghz3191;
-lbits zghz3192;
-sail_int zghz3193;
-sail_int zghz3194;
-lbits zghz3195;
-sail_int zghz3196;
-sail_int zghz3197;
-sail_int zghz3198;
-sail_int zghz3199;
-sail_int zghz3200;
-sail_int zghz3201;
-lbits zghz3202;
-sail_int zghz3203;
-sail_int zghz3204;
-sail_int zghz3205;
-sail_int zghz3206;
-sail_int zghz3207;
-sail_int zghz3208;
-sail_int zghz3209;
-
-static void startup_sailgen_bitsToCap(void)
-{
-
-
-
-  CREATE(sail_int)(&zghz3171);
-  CREATE(sail_int)(&zghz3172);
-  CREATE(sail_int)(&zghz3173);
-  CREATE(lbits)(&zghz3174);
-  CREATE(lbits)(&zghz3175);
-  CREATE(lbits)(&zghz3176);
-  CREATE(lbits)(&zghz3177);
-  CREATE(lbits)(&zghz3178);
-  CREATE(lbits)(&zghz3179);
-  CREATE(lbits)(&zghz3180);
-  CREATE(sail_int)(&zghz3181);
-  CREATE(sail_int)(&zghz3182);
-  CREATE(lbits)(&zghz3183);
-  CREATE(sail_int)(&zghz3184);
-  CREATE(sail_int)(&zghz3185);
-  CREATE(sail_int)(&zghz3186);
-  CREATE(sail_int)(&zghz3187);
-  CREATE(sail_int)(&zghz3188);
-  CREATE(sail_int)(&zghz3189);
-  CREATE(lbits)(&zghz3190);
-  CREATE(lbits)(&zghz3191);
-  CREATE(lbits)(&zghz3192);
-  CREATE(sail_int)(&zghz3193);
-  CREATE(sail_int)(&zghz3194);
-  CREATE(lbits)(&zghz3195);
-  CREATE(sail_int)(&zghz3196);
-  CREATE(sail_int)(&zghz3197);
-  CREATE(sail_int)(&zghz3198);
-  CREATE(sail_int)(&zghz3199);
-  CREATE(sail_int)(&zghz3200);
-  CREATE(sail_int)(&zghz3201);
-  CREATE(lbits)(&zghz3202);
-  CREATE(sail_int)(&zghz3203);
-  CREATE(sail_int)(&zghz3204);
-  CREATE(sail_int)(&zghz3205);
-  CREATE(sail_int)(&zghz3206);
-  CREATE(sail_int)(&zghz3207);
-  CREATE(sail_int)(&zghz3208);
-  CREATE(sail_int)(&zghz3209);
-}
-
-static struct zCapability sailgen_bitsToCap(bool ztag, uint64_t zcap_bits)
-{
-  __label__ case_537, finish_match_536, end_function_538, end_block_exception_539;
-
-  struct zCapability zghz3168;
-  struct zEncMetadata zghz3169;
-  {
-    uint64_t zgaz3290;
-    {
-      int64_t zgaz3289;
-      {
-        int64_t zgaz3288;
-        {
-          RECREATE(sail_int)(&zghz3207);
-          CONVERT_OF(sail_int, mach_int)(&zghz3207, zxlen);
-          RECREATE(sail_int)(&zghz3208);
-          CONVERT_OF(sail_int, mach_int)(&zghz3208, INT64_C(2));
-          RECREATE(sail_int)(&zghz3209);
-          mult_int(&zghz3209, zghz3207, zghz3208);
-          zgaz3288 = CONVERT_OF(mach_int, sail_int)(zghz3209);
-        }
-        {
-          RECREATE(sail_int)(&zghz3204);
-          CONVERT_OF(sail_int, mach_int)(&zghz3204, zgaz3288);
-          RECREATE(sail_int)(&zghz3205);
-          CONVERT_OF(sail_int, mach_int)(&zghz3205, INT64_C(1));
-          RECREATE(sail_int)(&zghz3206);
-          sub_int(&zghz3206, zghz3204, zghz3205);
-          zgaz3289 = CONVERT_OF(mach_int, sail_int)(zghz3206);
-        }
-      }
-      zgaz3290 = (safe_rshift(UINT64_MAX, 64 - 32) & (zcap_bits >> zxlen));
-    }
-    zghz3169 = sailgen_Mk_EncMetadata(zgaz3290);
-  }
-  bool zinternal_exponent;
-  {
-    uint64_t zgaz3287;
-    zgaz3287 = sailgen__get_EncMetadata_EF(zghz3169);
-    zinternal_exponent = sailgen_internal_exponent_encdec_backwards(zgaz3287);
-  }
-  {
-    int64_t zMW;
-    zMW = zcap_mantissa_width;
-    int64_t zE;
-    if (zinternal_exponent) {
-      int64_t zgaz3286;
-      {
-        uint64_t zgaz3285;
-        zgaz3285 = sailgen_getMetadataInternalExponent(zghz3169);
-        {
-          RECREATE(lbits)(&zghz3202);
-          CONVERT_OF(lbits, fbits)(&zghz3202, zgaz3285, UINT64_C(5) , true);
-          RECREATE(sail_int)(&zghz3203);
-          sail_unsigned(&zghz3203, zghz3202);
-          zgaz3286 = CONVERT_OF(mach_int, sail_int)(zghz3203);
-        }
-      }
-      {
-        RECREATE(sail_int)(&zghz3199);
-        CONVERT_OF(sail_int, mach_int)(&zghz3199, zcap_max_E);
-        RECREATE(sail_int)(&zghz3200);
-        CONVERT_OF(sail_int, mach_int)(&zghz3200, zgaz3286);
-        RECREATE(sail_int)(&zghz3201);
-        sub_int(&zghz3201, zghz3199, zghz3200);
-        zE = CONVERT_OF(mach_int, sail_int)(zghz3201);
-      }
-    } else {  zE = INT64_C(0);  }
-    uint64_t zLMSB;
-    if (zinternal_exponent) {  zLMSB = UINT64_C(0b01);  } else {
-      uint64_t zgaz3284;
-      zgaz3284 = sailgen_getMetadataL8(zghz3169);
-      zLMSB = (UINT64_C(0b0) << 1) | zgaz3284;
-    }
-    uint64_t zT_low;
-    {
-      bool zgaz3283;
-      zgaz3283 = sailgen_not(zinternal_exponent);
-      if (zgaz3283) {  zT_low = sailgen__get_EncMetadata_TE(zghz3169);  } else {  zT_low = UINT64_C(0b00);  }
-    }
-    uint64_t zB_low;
-    {
-      bool zgaz3282;
-      zgaz3282 = sailgen_not(zinternal_exponent);
-      if (zgaz3282) {  zB_low = sailgen__get_EncMetadata_BE(zghz3169);  } else {  zB_low = UINT64_C(0b00);  }
-    }
-    sbits zT;
-    {
-      uint64_t zgaz3281;
-      zgaz3281 = sailgen__get_EncMetadata_Tm(zghz3169);
-      zT = CONVERT_OF(sbits, fbits)((zgaz3281 << 2) | zT_low, UINT64_C(8) , true);
-    }
-    sbits zB;
-    {
-      uint64_t zgaz3280;
-      zgaz3280 = sailgen__get_EncMetadata_Bm(zghz3169);
-      zB = CONVERT_OF(sbits, fbits)((zgaz3280 << 2) | zB_low, UINT64_C(10) , true);
-    }
-    uint64_t zLCout;
-    {
-      bool zgaz3279;
-      {
-        sbits zgaz3278;
-        {
-          int64_t zgaz3277;
-          {
-            RECREATE(sail_int)(&zghz3196);
-            CONVERT_OF(sail_int, mach_int)(&zghz3196, zMW);
-            RECREATE(sail_int)(&zghz3197);
-            CONVERT_OF(sail_int, mach_int)(&zghz3197, INT64_C(3));
-            RECREATE(sail_int)(&zghz3198);
-            sub_int(&zghz3198, zghz3196, zghz3197);
-            zgaz3277 = CONVERT_OF(mach_int, sail_int)(zghz3198);
-          }
-          {
-            RECREATE(lbits)(&zghz3192);
-            CONVERT_OF(lbits, sbits)(&zghz3192, zB, true);
-            RECREATE(sail_int)(&zghz3193);
-            CONVERT_OF(sail_int, mach_int)(&zghz3193, zgaz3277);
-            RECREATE(sail_int)(&zghz3194);
-            CONVERT_OF(sail_int, mach_int)(&zghz3194, INT64_C(0));
-            RECREATE(lbits)(&zghz3195);
-            vector_subrange_lbits(&zghz3195, zghz3192, zghz3193, zghz3194);
-            zgaz3278 = CONVERT_OF(sbits, lbits)(zghz3195, true);
-          }
-        }
-        {
-          RECREATE(lbits)(&zghz3190);
-          CONVERT_OF(lbits, sbits)(&zghz3190, zT, true);
-          RECREATE(lbits)(&zghz3191);
-          CONVERT_OF(lbits, sbits)(&zghz3191, zgaz3278, true);
-          zgaz3279 = sailgen_z8operatorz0zI_uz9(zghz3190, zghz3191);
-        }
-      }
-      if (zgaz3279) {  zLCout = UINT64_C(0b01);  } else {  zLCout = UINT64_C(0b00);  }
-    }
-    sbits zTshadowz315;
-    {
-      sbits zgaz3276;
-      {
-        sbits zgaz3275;
-        {
-          sbits zgaz3274;
-          {
-            int64_t zgaz3272;
-            {
-              RECREATE(sail_int)(&zghz3187);
-              CONVERT_OF(sail_int, mach_int)(&zghz3187, zMW);
-              RECREATE(sail_int)(&zghz3188);
-              CONVERT_OF(sail_int, mach_int)(&zghz3188, INT64_C(1));
-              RECREATE(sail_int)(&zghz3189);
-              sub_int(&zghz3189, zghz3187, zghz3188);
-              zgaz3272 = CONVERT_OF(mach_int, sail_int)(zghz3189);
-            }
-            int64_t zgaz3273;
-            {
-              RECREATE(sail_int)(&zghz3184);
-              CONVERT_OF(sail_int, mach_int)(&zghz3184, zMW);
-              RECREATE(sail_int)(&zghz3185);
-              CONVERT_OF(sail_int, mach_int)(&zghz3185, INT64_C(2));
-              RECREATE(sail_int)(&zghz3186);
-              sub_int(&zghz3186, zghz3184, zghz3185);
-              zgaz3273 = CONVERT_OF(mach_int, sail_int)(zghz3186);
-            }
-            {
-              RECREATE(lbits)(&zghz3180);
-              CONVERT_OF(lbits, sbits)(&zghz3180, zB, true);
-              RECREATE(sail_int)(&zghz3181);
-              CONVERT_OF(sail_int, mach_int)(&zghz3181, zgaz3272);
-              RECREATE(sail_int)(&zghz3182);
-              CONVERT_OF(sail_int, mach_int)(&zghz3182, zgaz3273);
-              RECREATE(lbits)(&zghz3183);
-              vector_subrange_lbits(&zghz3183, zghz3180, zghz3181, zghz3182);
-              zgaz3274 = CONVERT_OF(sbits, lbits)(zghz3183, true);
-            }
-          }
-          {
-            RECREATE(lbits)(&zghz3177);
-            CONVERT_OF(lbits, sbits)(&zghz3177, zgaz3274, true);
-            RECREATE(lbits)(&zghz3178);
-            CONVERT_OF(lbits, fbits)(&zghz3178, zLCout, UINT64_C(2) , true);
-            RECREATE(lbits)(&zghz3179);
-            add_bits(&zghz3179, zghz3177, zghz3178);
-            zgaz3275 = CONVERT_OF(sbits, lbits)(zghz3179, true);
-          }
-        }
-        {
-          RECREATE(lbits)(&zghz3174);
-          CONVERT_OF(lbits, sbits)(&zghz3174, zgaz3275, true);
-          RECREATE(lbits)(&zghz3175);
-          CONVERT_OF(lbits, fbits)(&zghz3175, zLMSB, UINT64_C(2) , true);
-          RECREATE(lbits)(&zghz3176);
-          add_bits(&zghz3176, zghz3174, zghz3175);
-          zgaz3276 = CONVERT_OF(sbits, lbits)(zghz3176, true);
-        }
-      }
-      zTshadowz315 = append_ss(zgaz3276, zT);
-    }
-    uint64_t zgaz3263;
-    zgaz3263 = sailgen__get_EncMetadata_SDP(zghz3169);
-    uint64_t zgaz3264;
-    zgaz3264 = sailgen__get_EncMetadata_AP_M(zghz3169);
-    uint64_t zgaz3265;
-    zgaz3265 = sailgen__get_EncMetadata_CL(zghz3169);
-    bool zgaz3267;
-    {
-      uint64_t zgaz3266;
-      zgaz3266 = sailgen__get_EncMetadata_CT(zghz3169);
-      zgaz3267 = sailgen_bool_bits_backwards(zgaz3266);
-    }
-    uint64_t zgaz3268;
-    zgaz3268 = sailgen__get_EncMetadata_reserved_0(zghz3169);
-    uint64_t zgaz3269;
-    zgaz3269 = sailgen__get_EncMetadata_reserved_1(zghz3169);
-    uint64_t zgaz3271;
-    {
-      int64_t zgaz3270;
-      {
-        RECREATE(sail_int)(&zghz3171);
-        CONVERT_OF(sail_int, mach_int)(&zghz3171, zxlen);
-        RECREATE(sail_int)(&zghz3172);
-        CONVERT_OF(sail_int, mach_int)(&zghz3172, INT64_C(1));
-        RECREATE(sail_int)(&zghz3173);
-        sub_int(&zghz3173, zghz3171, zghz3172);
-        zgaz3270 = CONVERT_OF(mach_int, sail_int)(zghz3173);
-      }
-      zgaz3271 = (safe_rshift(UINT64_MAX, 64 - 32) & (zcap_bits >> INT64_C(0)));
-    }
-    struct zCapability zghz3170;
-    zghz3170.zB = CONVERT_OF(fbits, sbits)(zB, true);
-    zghz3170.zE = zE;
-    zghz3170.zT = CONVERT_OF(fbits, sbits)(zTshadowz315, true);
-    zghz3170.zaddress = zgaz3271;
-    zghz3170.zap_m = zgaz3264;
-    zghz3170.zcl = zgaz3265;
-    zghz3170.zinternal_exponent = zinternal_exponent;
-    zghz3170.zreserved_0 = zgaz3268;
-    zghz3170.zreserved_1 = zgaz3269;
-    zghz3170.zsd_perms = zgaz3263;
-    zghz3170.zsealed = zgaz3267;
-    zghz3170.ztag = ztag;
-    zghz3168 = zghz3170;
-    goto finish_match_536;
-  }
-case_537: ;
-  sail_match_failure("bitsToCap");
-finish_match_536: ;
-end_function_538: ;
-  return zghz3168;
-end_block_exception_539: ;
-  struct zCapability zcbz3107 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  return zcbz3107;
-}
-
-
-
-static void finish_sailgen_bitsToCap(void)
-{
-  KILL(sail_int)(&zghz3209);
-  KILL(sail_int)(&zghz3208);
-  KILL(sail_int)(&zghz3207);
-  KILL(sail_int)(&zghz3206);
-  KILL(sail_int)(&zghz3205);
-  KILL(sail_int)(&zghz3204);
-  KILL(sail_int)(&zghz3203);
-  KILL(lbits)(&zghz3202);
-  KILL(sail_int)(&zghz3201);
-  KILL(sail_int)(&zghz3200);
-  KILL(sail_int)(&zghz3199);
-  KILL(sail_int)(&zghz3198);
-  KILL(sail_int)(&zghz3197);
-  KILL(sail_int)(&zghz3196);
-  KILL(lbits)(&zghz3195);
-  KILL(sail_int)(&zghz3194);
-  KILL(sail_int)(&zghz3193);
-  KILL(lbits)(&zghz3192);
-  KILL(lbits)(&zghz3191);
-  KILL(lbits)(&zghz3190);
-  KILL(sail_int)(&zghz3189);
-  KILL(sail_int)(&zghz3188);
-  KILL(sail_int)(&zghz3187);
-  KILL(sail_int)(&zghz3186);
-  KILL(sail_int)(&zghz3185);
-  KILL(sail_int)(&zghz3184);
-  KILL(lbits)(&zghz3183);
-  KILL(sail_int)(&zghz3182);
-  KILL(sail_int)(&zghz3181);
-  KILL(lbits)(&zghz3180);
-  KILL(lbits)(&zghz3179);
-  KILL(lbits)(&zghz3178);
-  KILL(lbits)(&zghz3177);
-  KILL(lbits)(&zghz3176);
-  KILL(lbits)(&zghz3175);
-  KILL(lbits)(&zghz3174);
-  KILL(sail_int)(&zghz3173);
-  KILL(sail_int)(&zghz3172);
-  KILL(sail_int)(&zghz3171);
-}
-
-static struct zEncMetadata sailgen_capToMetadataBits(struct zCapability);
-
-struct zEncMetadata zghz3210;
-struct zEncMetadata zghz3211;
-struct zEncMetadata zghz3212;
-struct zEncMetadata zghz3213;
-struct zEncMetadata zghz3214;
-struct zEncMetadata zghz3215;
-struct zEncMetadata zghz3216;
-sail_int zghz3217;
-sail_int zghz3218;
-sail_int zghz3219;
-struct zEncMetadata zghz3220;
-sail_int zghz3221;
-sail_int zghz3222;
-sail_int zghz3223;
-struct zEncMetadata zghz3224;
-struct zEncMetadata zghz3225;
-struct zEncMetadata zghz3226;
-struct zEncMetadata zghz3227;
-struct zEncMetadata zghz3228;
-sail_int zghz3229;
-sail_int zghz3230;
-sail_int zghz3231;
-sail_int zghz3232;
-sail_int zghz3233;
-sail_int zghz3234;
-sail_int zghz3235;
-sail_int zghz3236;
-sail_int zghz3237;
-sail_int zghz3238;
-sail_int zghz3239;
-sail_int zghz3240;
-sail_int zghz3241;
-sail_int zghz3242;
-sail_int zghz3243;
-sail_int zghz3244;
-sail_int zghz3245;
-sail_int zghz3246;
-sail_int zghz3247;
-sail_int zghz3248;
-lbits zghz3249;
-sail_int zghz3250;
-sail_int zghz3251;
-sail_int zghz3252;
-
-static void startup_sailgen_capToMetadataBits(void)
-{
-
-
-
-
-
-
-
-  CREATE(sail_int)(&zghz3217);
-  CREATE(sail_int)(&zghz3218);
-  CREATE(sail_int)(&zghz3219);
-
-  CREATE(sail_int)(&zghz3221);
-  CREATE(sail_int)(&zghz3222);
-  CREATE(sail_int)(&zghz3223);
-
-
-
-
-
-  CREATE(sail_int)(&zghz3229);
-  CREATE(sail_int)(&zghz3230);
-  CREATE(sail_int)(&zghz3231);
-  CREATE(sail_int)(&zghz3232);
-  CREATE(sail_int)(&zghz3233);
-  CREATE(sail_int)(&zghz3234);
-  CREATE(sail_int)(&zghz3235);
-  CREATE(sail_int)(&zghz3236);
-  CREATE(sail_int)(&zghz3237);
-  CREATE(sail_int)(&zghz3238);
-  CREATE(sail_int)(&zghz3239);
-  CREATE(sail_int)(&zghz3240);
-  CREATE(sail_int)(&zghz3241);
-  CREATE(sail_int)(&zghz3242);
-  CREATE(sail_int)(&zghz3243);
-  CREATE(sail_int)(&zghz3244);
-  CREATE(sail_int)(&zghz3245);
-  CREATE(sail_int)(&zghz3246);
-  CREATE(sail_int)(&zghz3247);
-  CREATE(sail_int)(&zghz3248);
-  CREATE(lbits)(&zghz3249);
-  CREATE(sail_int)(&zghz3250);
-  CREATE(sail_int)(&zghz3251);
-  CREATE(sail_int)(&zghz3252);
-}
-
-// struct tuple_(%bit, %bv2, %bv2)
-struct ztuple_z8z5bitzCz0z5bv2zCz0z5bv2z9 {
-  fbits ztup0;
-  uint64_t ztup1;
-  uint64_t ztup2;
-};
-
-static void COPY(ztuple_z8z5bitzCz0z5bv2zCz0z5bv2z9)(struct ztuple_z8z5bitzCz0z5bv2zCz0z5bv2z9 *rop, const struct ztuple_z8z5bitzCz0z5bv2zCz0z5bv2z9 op) {
+static void COPY(ztuple_z8z5bv1zCz0z5bv2zCz0z5bv2z9)(struct ztuple_z8z5bv1zCz0z5bv2zCz0z5bv2z9 *rop, const struct ztuple_z8z5bv1zCz0z5bv2zCz0z5bv2z9 op) {
   rop->ztup0 = op.ztup0;
   rop->ztup1 = op.ztup1;
   rop->ztup2 = op.ztup2;
 }
 
-static bool EQUAL(ztuple_z8z5bitzCz0z5bv2zCz0z5bv2z9)(struct ztuple_z8z5bitzCz0z5bv2zCz0z5bv2z9 op1, struct ztuple_z8z5bitzCz0z5bv2zCz0z5bv2z9 op2) {
+static bool EQUAL(ztuple_z8z5bv1zCz0z5bv2zCz0z5bv2z9)(struct ztuple_z8z5bv1zCz0z5bv2zCz0z5bv2z9 op1, struct ztuple_z8z5bv1zCz0z5bv2zCz0z5bv2z9 op2) {
   return EQUAL(fbits)(op1.ztup0, op2.ztup0) && EQUAL(fbits)(op1.ztup1, op2.ztup1) && EQUAL(fbits)(op1.ztup2, op2.ztup2);
 }
-
-static struct zEncMetadata sailgen_capToMetadataBits(struct zCapability zcap)
-{
-  __label__ case_542, finish_match_541, end_function_543, end_block_exception_544;
-
-  struct zEncMetadata zghz3210;
-  uint64_t zE;
-  {
-    int64_t zgaz3336;
-    {
-      int64_t zgaz3335;
-      zgaz3335 = zcap.zE;
-      {
-        RECREATE(sail_int)(&zghz3250);
-        CONVERT_OF(sail_int, mach_int)(&zghz3250, zcap_max_E);
-        RECREATE(sail_int)(&zghz3251);
-        CONVERT_OF(sail_int, mach_int)(&zghz3251, zgaz3335);
-        RECREATE(sail_int)(&zghz3252);
-        sub_int(&zghz3252, zghz3250, zghz3251);
-        zgaz3336 = CONVERT_OF(mach_int, sail_int)(zghz3252);
-      }
-    }
-    {
-      RECREATE(sail_int)(&zghz3247);
-      CONVERT_OF(sail_int, mach_int)(&zghz3247, zcap_E_width);
-      RECREATE(sail_int)(&zghz3248);
-      CONVERT_OF(sail_int, mach_int)(&zghz3248, zgaz3336);
-      RECREATE(lbits)(&zghz3249);
-      sailgen_to_bits(&zghz3249, zghz3247, zghz3248);
-      zE = CONVERT_OF(fbits, lbits)(zghz3249, true);
-    }
-  }
-  struct ztuple_z8z5bitzCz0z5bv2zCz0z5bv2z9 zgaz3309;
-  {
-    bool zgaz3291;
-    zgaz3291 = zcap.zinternal_exponent;
-    if (zgaz3291) {
-      fbits zgaz3296;
-      {
-        int64_t zgaz3292;
-        {
-          RECREATE(sail_int)(&zghz3244);
-          CONVERT_OF(sail_int, mach_int)(&zghz3244, zcap_E_width);
-          RECREATE(sail_int)(&zghz3245);
-          CONVERT_OF(sail_int, mach_int)(&zghz3245, INT64_C(1));
-          RECREATE(sail_int)(&zghz3246);
-          sub_int(&zghz3246, zghz3244, zghz3245);
-          zgaz3292 = CONVERT_OF(mach_int, sail_int)(zghz3246);
-        }
-        zgaz3296 = (UINT64_C(1) & (zE >> zgaz3292));
-      }
-      uint64_t zgaz3297;
-      {
-        int64_t zgaz3294;
-        {
-          int64_t zgaz3293;
-          {
-            RECREATE(sail_int)(&zghz3241);
-            CONVERT_OF(sail_int, mach_int)(&zghz3241, zcap_xe_width);
-            RECREATE(sail_int)(&zghz3242);
-            CONVERT_OF(sail_int, mach_int)(&zghz3242, INT64_C(2));
-            RECREATE(sail_int)(&zghz3243);
-            mult_int(&zghz3243, zghz3241, zghz3242);
-            zgaz3293 = CONVERT_OF(mach_int, sail_int)(zghz3243);
-          }
-          {
-            RECREATE(sail_int)(&zghz3238);
-            CONVERT_OF(sail_int, mach_int)(&zghz3238, zgaz3293);
-            RECREATE(sail_int)(&zghz3239);
-            CONVERT_OF(sail_int, mach_int)(&zghz3239, INT64_C(1));
-            RECREATE(sail_int)(&zghz3240);
-            sub_int(&zghz3240, zghz3238, zghz3239);
-            zgaz3294 = CONVERT_OF(mach_int, sail_int)(zghz3240);
-          }
-        }
-        zgaz3297 = (safe_rshift(UINT64_MAX, 64 - 2) & (zE >> zcap_xe_width));
-      }
-      uint64_t zgaz3298;
-      {
-        int64_t zgaz3295;
-        {
-          RECREATE(sail_int)(&zghz3235);
-          CONVERT_OF(sail_int, mach_int)(&zghz3235, zcap_xe_width);
-          RECREATE(sail_int)(&zghz3236);
-          CONVERT_OF(sail_int, mach_int)(&zghz3236, INT64_C(1));
-          RECREATE(sail_int)(&zghz3237);
-          sub_int(&zghz3237, zghz3235, zghz3236);
-          zgaz3295 = CONVERT_OF(mach_int, sail_int)(zghz3237);
-        }
-        zgaz3298 = (safe_rshift(UINT64_MAX, 64 - 2) & (zE >> INT64_C(0)));
-      }
-      struct ztuple_z8z5bitzCz0z5bv2zCz0z5bv2z9 zgsz3693;
-      zgsz3693.ztup0 = zgaz3296;
-      zgsz3693.ztup1 = zgaz3297;
-      zgsz3693.ztup2 = zgaz3298;
-      zgaz3309 = zgsz3693;
-    } else {
-      fbits zgaz3306;
-      {
-        uint64_t zgaz3301;
-        {
-          uint64_t zgaz3299;
-          zgaz3299 = zcap.zT;
-          uint64_t zgaz3300;
-          zgaz3300 = zcap.zB;
-          zgaz3301 = ((zgaz3299 - zgaz3300) & UINT64_C(0b1111111111));
-        }
-        zgaz3306 = (UINT64_C(1) & (zgaz3301 >> INT64_C(8)));
-      }
-      uint64_t zgaz3307;
-      {
-        uint64_t zgaz3302;
-        zgaz3302 = zcap.zT;
-        int64_t zgaz3303;
-        {
-          RECREATE(sail_int)(&zghz3232);
-          CONVERT_OF(sail_int, mach_int)(&zghz3232, zcap_xe_width);
-          RECREATE(sail_int)(&zghz3233);
-          CONVERT_OF(sail_int, mach_int)(&zghz3233, INT64_C(1));
-          RECREATE(sail_int)(&zghz3234);
-          sub_int(&zghz3234, zghz3232, zghz3233);
-          zgaz3303 = CONVERT_OF(mach_int, sail_int)(zghz3234);
-        }
-        zgaz3307 = (safe_rshift(UINT64_MAX, 64 - 2) & (zgaz3302 >> INT64_C(0)));
-      }
-      uint64_t zgaz3308;
-      {
-        uint64_t zgaz3304;
-        zgaz3304 = zcap.zB;
-        int64_t zgaz3305;
-        {
-          RECREATE(sail_int)(&zghz3229);
-          CONVERT_OF(sail_int, mach_int)(&zghz3229, zcap_xe_width);
-          RECREATE(sail_int)(&zghz3230);
-          CONVERT_OF(sail_int, mach_int)(&zghz3230, INT64_C(1));
-          RECREATE(sail_int)(&zghz3231);
-          sub_int(&zghz3231, zghz3229, zghz3230);
-          zgaz3305 = CONVERT_OF(mach_int, sail_int)(zghz3231);
-        }
-        zgaz3308 = (safe_rshift(UINT64_MAX, 64 - 2) & (zgaz3304 >> INT64_C(0)));
-      }
-      struct ztuple_z8z5bitzCz0z5bv2zCz0z5bv2z9 zgsz3692;
-      zgsz3692.ztup0 = zgaz3306;
-      zgsz3692.ztup1 = zgaz3307;
-      zgsz3692.ztup2 = zgaz3308;
-      zgaz3309 = zgsz3692;
-    }
-  }
-  {
-    fbits zL8;
-    zL8 = zgaz3309.ztup0;
-    uint64_t zTE;
-    zTE = zgaz3309.ztup1;
-    uint64_t zBE;
-    zBE = zgaz3309.ztup2;
-    int64_t zMW;
-    zMW = zcap_mantissa_width;
-    struct zEncMetadata zghz3211;
-    {
-      struct zEncMetadata zghz3212;
-      {
-        struct zEncMetadata zghz3213;
-        {
-          struct zEncMetadata zghz3214;
-          {
-            struct zEncMetadata zghz3215;
-            {
-              struct zEncMetadata zghz3216;
-              {
-                struct zEncMetadata zghz3220;
-                {
-                  struct zEncMetadata zghz3224;
-                  {
-                    struct zEncMetadata zghz3225;
-                    {
-                      struct zEncMetadata zghz3226;
-                      {
-                        struct zEncMetadata zghz3227;
-                        {
-                          uint64_t zgaz3310;
-                          zgaz3310 = zcap.zsd_perms;
-                          struct zEncMetadata zghz3228;
-                          zghz3228.zbits = UINT64_C(0x00000000);
-                          zghz3227 = sailgen__update_EncMetadata_SDP(zghz3228, zgaz3310);
-                        }
-                        uint64_t zgaz3312;
-                        zgaz3312 = zcap.zap_m;
-                        zghz3226 = sailgen__update_EncMetadata_AP_M(zghz3227, zgaz3312);
-                      }
-                      uint64_t zgaz3314;
-                      zgaz3314 = zcap.zcl;
-                      zghz3225 = sailgen__update_EncMetadata_CL(zghz3226, zgaz3314);
-                    }
-                    uint64_t zgaz3317;
-                    {
-                      bool zgaz3315;
-                      zgaz3315 = zcap.zsealed;
-                      zgaz3317 = sailgen_bool_bits_forwards(zgaz3315);
-                    }
-                    zghz3224 = sailgen__update_EncMetadata_CT(zghz3225, zgaz3317);
-                  }
-                  uint64_t zgaz3320;
-                  {
-                    bool zgaz3318;
-                    zgaz3318 = zcap.zinternal_exponent;
-                    zgaz3320 = sailgen_internal_exponent_encdec_forwards(zgaz3318);
-                  }
-                  zghz3220 = sailgen__update_EncMetadata_EF(zghz3224, zgaz3320);
-                }
-                uint64_t zgaz3324;
-                {
-                  uint64_t zgaz3321;
-                  zgaz3321 = zcap.zT;
-                  int64_t zgaz3322;
-                  {
-                    RECREATE(sail_int)(&zghz3221);
-                    CONVERT_OF(sail_int, mach_int)(&zghz3221, zMW);
-                    RECREATE(sail_int)(&zghz3222);
-                    CONVERT_OF(sail_int, mach_int)(&zghz3222, INT64_C(3));
-                    RECREATE(sail_int)(&zghz3223);
-                    sub_int(&zghz3223, zghz3221, zghz3222);
-                    zgaz3322 = CONVERT_OF(mach_int, sail_int)(zghz3223);
-                  }
-                  zgaz3324 = (safe_rshift(UINT64_MAX, 64 - 6) & (zgaz3321 >> zcap_xe_width));
-                }
-                zghz3216 = sailgen__update_EncMetadata_Tm(zghz3220, zgaz3324);
-              }
-              uint64_t zgaz3328;
-              {
-                uint64_t zgaz3325;
-                zgaz3325 = zcap.zB;
-                int64_t zgaz3326;
-                {
-                  RECREATE(sail_int)(&zghz3217);
-                  CONVERT_OF(sail_int, mach_int)(&zghz3217, zMW);
-                  RECREATE(sail_int)(&zghz3218);
-                  CONVERT_OF(sail_int, mach_int)(&zghz3218, INT64_C(1));
-                  RECREATE(sail_int)(&zghz3219);
-                  sub_int(&zghz3219, zghz3217, zghz3218);
-                  zgaz3326 = CONVERT_OF(mach_int, sail_int)(zghz3219);
-                }
-                zgaz3328 = (safe_rshift(UINT64_MAX, 64 - 8) & (zgaz3325 >> zcap_xe_width));
-              }
-              zghz3215 = sailgen__update_EncMetadata_Bm(zghz3216, zgaz3328);
-            }
-            zghz3214 = sailgen__update_EncMetadata_TE(zghz3215, zTE);
-          }
-          zghz3213 = sailgen__update_EncMetadata_BE(zghz3214, zBE);
-        }
-        uint64_t zgaz3332;
-        zgaz3332 = zcap.zreserved_1;
-        zghz3212 = sailgen__update_EncMetadata_reserved_1(zghz3213, zgaz3332);
-      }
-      uint64_t zgaz3334;
-      zgaz3334 = zcap.zreserved_0;
-      zghz3211 = sailgen__update_EncMetadata_reserved_0(zghz3212, zgaz3334);
-    }
-    uint64_t zgsz3696;
-    zgsz3696 = UINT64_C(0b0);
-    zgsz3696 = update_fbits(zgsz3696, INT64_C(0), zL8);
-    zghz3210 = sailgen_setMetadataL8(zghz3211, zgsz3696);
-    goto finish_match_541;
-  }
-case_542: ;
-  sail_match_failure("capToMetadataBits");
-finish_match_541: ;
-end_function_543: ;
-  return zghz3210;
-end_block_exception_544: ;
-  struct zEncMetadata zcbz3108 = { .zbits = UINT64_C(0xdeadc0de) };
-  return zcbz3108;
-}
-
-
-
-static void finish_sailgen_capToMetadataBits(void)
-{
-  KILL(sail_int)(&zghz3252);
-  KILL(sail_int)(&zghz3251);
-  KILL(sail_int)(&zghz3250);
-  KILL(lbits)(&zghz3249);
-  KILL(sail_int)(&zghz3248);
-  KILL(sail_int)(&zghz3247);
-  KILL(sail_int)(&zghz3246);
-  KILL(sail_int)(&zghz3245);
-  KILL(sail_int)(&zghz3244);
-  KILL(sail_int)(&zghz3243);
-  KILL(sail_int)(&zghz3242);
-  KILL(sail_int)(&zghz3241);
-  KILL(sail_int)(&zghz3240);
-  KILL(sail_int)(&zghz3239);
-  KILL(sail_int)(&zghz3238);
-  KILL(sail_int)(&zghz3237);
-  KILL(sail_int)(&zghz3236);
-  KILL(sail_int)(&zghz3235);
-  KILL(sail_int)(&zghz3234);
-  KILL(sail_int)(&zghz3233);
-  KILL(sail_int)(&zghz3232);
-  KILL(sail_int)(&zghz3231);
-  KILL(sail_int)(&zghz3230);
-  KILL(sail_int)(&zghz3229);
-  KILL(sail_int)(&zghz3223);
-  KILL(sail_int)(&zghz3222);
-  KILL(sail_int)(&zghz3221);
-  KILL(sail_int)(&zghz3219);
-  KILL(sail_int)(&zghz3218);
-  KILL(sail_int)(&zghz3217);
-}
-
-static struct zCapability znull_cap;
-static void create_letbind_24(void) {
-
-
-  struct zCapability zgsz3699;
-  uint64_t zgaz3339;
-  {
-    uint64_t zgaz3338;
-    {
-      int64_t zgaz3337;
-      {
-        sail_int zgsz3977;
-        CREATE(sail_int)(&zgsz3977);
-        CONVERT_OF(sail_int, mach_int)(&zgsz3977, zcap_mantissa_width);
-        sail_int zgsz3978;
-        CREATE(sail_int)(&zgsz3978);
-        CONVERT_OF(sail_int, mach_int)(&zgsz3978, INT64_C(2));
-        sail_int zgsz3979;
-        CREATE(sail_int)(&zgsz3979);
-        sub_int(&zgsz3979, zgsz3977, zgsz3978);
-        zgaz3337 = CONVERT_OF(mach_int, sail_int)(zgsz3979);
-        KILL(sail_int)(&zgsz3979);
-        KILL(sail_int)(&zgsz3978);
-        KILL(sail_int)(&zgsz3977);
-      }
-      {
-        sail_int zgsz3975;
-        CREATE(sail_int)(&zgsz3975);
-        CONVERT_OF(sail_int, mach_int)(&zgsz3975, zgaz3337);
-        lbits zgsz3976;
-        CREATE(lbits)(&zgsz3976);
-        sailgen_zzeros_implicit(&zgsz3976, zgsz3975);
-        zgaz3338 = CONVERT_OF(fbits, lbits)(zgsz3976, true);
-        KILL(lbits)(&zgsz3976);
-        KILL(sail_int)(&zgsz3975);
-      }
-    }
-    zgaz3339 = (UINT64_C(0b01) << 8) | zgaz3338;
-  }
-  struct zCapability zgsz3698;
-  zgsz3698.zB = UINT64_C(0b0000000000);
-  zgsz3698.zE = zcap_max_E;
-  zgsz3698.zT = zgaz3339;
-  zgsz3698.zaddress = UINT64_C(0x00000000);
-  zgsz3698.zap_m = znull_ap_m;
-  zgsz3698.zcl = UINT64_C(0b0);
-  zgsz3698.zinternal_exponent = true;
-  zgsz3698.zreserved_0 = UINT64_C(0b00);
-  zgsz3698.zreserved_1 = UINT64_C(0b0);
-  zgsz3698.zsd_perms = UINT64_C(0b00);
-  zgsz3698.zsealed = false;
-  zgsz3698.ztag = false;
-  zgsz3699 = zgsz3698;
-  znull_cap = zgsz3699;
-let_end_545: ;
-}
-static void kill_letbind_24(void) {
-}
-
-static struct zCapability zinfinite_cap;
-static void create_letbind_25(void) {
-
-
-  struct zCapability zgsz3701;
-  struct zCapability zgsz3700;
-  zgsz3700 = znull_cap;
-  zgsz3700.zap_m = zinfinite_ap_m;
-  zgsz3700.zcl = UINT64_C(0b1);
-  zgsz3700.zsd_perms = UINT64_C(0b11);
-  zgsz3700.ztag = true;
-  zgsz3701 = zgsz3700;
-  zinfinite_cap = zgsz3701;
-let_end_546: ;
-}
-static void kill_letbind_25(void) {
-}
-
-static bool sailgen_boundsMalformed(struct zCapability);
-
-sail_int zghz3253;
-sail_int zghz3254;
-sail_int zghz3255;
-sail_int zghz3256;
-sail_int zghz3257;
-sail_int zghz3258;
-sail_int zghz3259;
-lbits zghz3260;
-
-static void startup_sailgen_boundsMalformed(void)
-{
-  CREATE(sail_int)(&zghz3253);
-  CREATE(sail_int)(&zghz3254);
-  CREATE(sail_int)(&zghz3255);
-  CREATE(sail_int)(&zghz3256);
-  CREATE(sail_int)(&zghz3257);
-  CREATE(sail_int)(&zghz3258);
-  CREATE(sail_int)(&zghz3259);
-  CREATE(lbits)(&zghz3260);
-}
-
-static bool sailgen_boundsMalformed(struct zCapability zcap)
-{
-  __label__ end_function_548, end_block_exception_549;
-
-  bool zcbz363;
-  bool zgaz3354;
-  zgaz3354 = zcap.zinternal_exponent;
-  bool zgsz3708;
-  if (zgaz3354) {
-    int64_t zMW;
-    zMW = zcap_mantissa_width;
-    bool zmalformedMSB;
-    {
-      bool zgaz3353;
-      {
-        bool zgaz3346;
-        {
-          int64_t zgaz3343;
-          zgaz3343 = zcap.zE;
-          zgaz3346 = (zgaz3343 == zcap_max_E);
-        }
-        bool zgsz3702;
-        if (zgaz3346) {
-          uint64_t zgaz3344;
-          zgaz3344 = zcap.zB;
-          uint64_t zgaz3345;
-          {
-            RECREATE(sail_int)(&zghz3259);
-            CONVERT_OF(sail_int, mach_int)(&zghz3259, zMW);
-            RECREATE(lbits)(&zghz3260);
-            sailgen_zzeros_implicit(&zghz3260, zghz3259);
-            zgaz3345 = CONVERT_OF(fbits, lbits)(zghz3260, true);
-          }
-          zgsz3702 = (zgaz3344 != zgaz3345);
-        } else {  zgsz3702 = false;  }
-        zgaz3353 = zgsz3702;
-      }
-      bool zgsz3704;
-      if (zgaz3353) {  zgsz3704 = true;  } else {
-        bool zgaz3352;
-        {
-          int64_t zgaz3347;
-          zgaz3347 = zcap.zE;
-          int64_t zgaz3348;
-          {
-            RECREATE(sail_int)(&zghz3256);
-            CONVERT_OF(sail_int, mach_int)(&zghz3256, zcap_max_E);
-            RECREATE(sail_int)(&zghz3257);
-            CONVERT_OF(sail_int, mach_int)(&zghz3257, INT64_C(1));
-            RECREATE(sail_int)(&zghz3258);
-            sub_int(&zghz3258, zghz3256, zghz3257);
-            zgaz3348 = CONVERT_OF(mach_int, sail_int)(zghz3258);
-          }
-          zgaz3352 = (zgaz3347 == zgaz3348);
-        }
-        bool zgsz3703;
-        if (zgaz3352) {
-          fbits zgaz3351;
-          {
-            uint64_t zgaz3349;
-            zgaz3349 = zcap.zB;
-            int64_t zgaz3350;
-            {
-              RECREATE(sail_int)(&zghz3253);
-              CONVERT_OF(sail_int, mach_int)(&zghz3253, zMW);
-              RECREATE(sail_int)(&zghz3254);
-              CONVERT_OF(sail_int, mach_int)(&zghz3254, INT64_C(1));
-              RECREATE(sail_int)(&zghz3255);
-              sub_int(&zghz3255, zghz3253, zghz3254);
-              zgaz3350 = CONVERT_OF(mach_int, sail_int)(zghz3255);
-            }
-            zgaz3351 = (UINT64_C(1) & (zgaz3349 >> zgaz3350));
-          }
-          zgsz3703 = sailgen_neq_anythingzItzK(zgaz3351, UINT64_C(0));
-        } else {  zgsz3703 = false;  }
-        zgsz3704 = zgsz3703;
-      }
-      zmalformedMSB = zgsz3704;
-    }
-    bool zmalformedLSB;
-    {
-      bool zgaz3342;
-      {
-        int64_t zgaz3340;
-        zgaz3340 = zcap.zE;
-        zgaz3342 = (zgaz3340 < INT64_C(0));
-      }
-      bool zgsz3706;
-      if (zgaz3342) {  zgsz3706 = true;  } else {
-        bool zgsz3705;
-        if (zcap_use_L8) {
-          int64_t zgaz3341;
-          zgaz3341 = zcap.zE;
-          zgsz3705 = (zgaz3341 == INT64_C(0));
-        } else {  zgsz3705 = false;  }
-        zgsz3706 = zgsz3705;
-      }
-      zmalformedLSB = zgsz3706;
-    }
-    bool zgsz3707;
-    if (zmalformedMSB) {  zgsz3707 = true;  } else {  zgsz3707 = zmalformedLSB;  }
-    zgsz3708 = zgsz3707;
-  } else {  zgsz3708 = false;  }
-  zcbz363 = zgsz3708;
-end_function_548: ;
-  return zcbz363;
-end_block_exception_549: ;
-
-  return false;
-}
-
-
-
-static void finish_sailgen_boundsMalformed(void)
-{
-  KILL(lbits)(&zghz3260);
-  KILL(sail_int)(&zghz3259);
-  KILL(sail_int)(&zghz3258);
-  KILL(sail_int)(&zghz3257);
-  KILL(sail_int)(&zghz3256);
-  KILL(sail_int)(&zghz3255);
-  KILL(sail_int)(&zghz3254);
-  KILL(sail_int)(&zghz3253);
-}
-
-static void sailgen_getCapBoundsBits(struct zoptionzIz8bzCbz9zK *rop, struct zCapability);
-
-sail_int zghz3261;
-sail_int zghz3262;
-sail_int zghz3263;
-lbits zghz3264;
-sail_int zghz3265;
-lbits zghz3266;
-lbits zghz3267;
-lbits zghz3268;
-sail_int zghz3269;
-sail_int zghz3270;
-sail_int zghz3271;
-sail_int zghz3272;
-sail_int zghz3273;
-sail_int zghz3274;
-sail_int zghz3275;
-sail_int zghz3276;
-sail_int zghz3277;
-lbits zghz3278;
-sail_int zghz3279;
-lbits zghz3280;
-lbits zghz3281;
-lbits zghz3282;
-sail_int zghz3283;
-lbits zghz3284;
-lbits zghz3285;
-sail_int zghz3286;
-lbits zghz3287;
-lbits zghz3288;
-sail_int zghz3289;
-lbits zghz3290;
-lbits zghz3291;
-lbits zghz3292;
-sail_int zghz3293;
-lbits zghz3294;
-lbits zghz3295;
-sail_int zghz3296;
-lbits zghz3297;
-lbits zghz3298;
-sail_int zghz3299;
-lbits zghz3300;
-sail_int zghz3301;
-sail_int zghz3302;
-sail_int zghz3303;
-sail_int zghz3304;
-sail_int zghz3305;
-sail_int zghz3306;
-lbits zghz3307;
-lbits zghz3308;
-lbits zghz3309;
-lbits zghz3310;
-lbits zghz3311;
-lbits zghz3312;
-sail_int zghz3313;
-lbits zghz3314;
-sail_int zghz3315;
-sail_int zghz3316;
-sail_int zghz3317;
-lbits zghz3318;
-sail_int zghz3319;
-lbits zghz3320;
-lbits zghz3321;
-sail_int zghz3322;
-lbits zghz3323;
-
-static void startup_sailgen_getCapBoundsBits(void)
-{
-  CREATE(sail_int)(&zghz3261);
-  CREATE(sail_int)(&zghz3262);
-  CREATE(sail_int)(&zghz3263);
-  CREATE(lbits)(&zghz3264);
-  CREATE(sail_int)(&zghz3265);
-  CREATE(lbits)(&zghz3266);
-  CREATE(lbits)(&zghz3267);
-  CREATE(lbits)(&zghz3268);
-  CREATE(sail_int)(&zghz3269);
-  CREATE(sail_int)(&zghz3270);
-  CREATE(sail_int)(&zghz3271);
-  CREATE(sail_int)(&zghz3272);
-  CREATE(sail_int)(&zghz3273);
-  CREATE(sail_int)(&zghz3274);
-  CREATE(sail_int)(&zghz3275);
-  CREATE(sail_int)(&zghz3276);
-  CREATE(sail_int)(&zghz3277);
-  CREATE(lbits)(&zghz3278);
-  CREATE(sail_int)(&zghz3279);
-  CREATE(lbits)(&zghz3280);
-  CREATE(lbits)(&zghz3281);
-  CREATE(lbits)(&zghz3282);
-  CREATE(sail_int)(&zghz3283);
-  CREATE(lbits)(&zghz3284);
-  CREATE(lbits)(&zghz3285);
-  CREATE(sail_int)(&zghz3286);
-  CREATE(lbits)(&zghz3287);
-  CREATE(lbits)(&zghz3288);
-  CREATE(sail_int)(&zghz3289);
-  CREATE(lbits)(&zghz3290);
-  CREATE(lbits)(&zghz3291);
-  CREATE(lbits)(&zghz3292);
-  CREATE(sail_int)(&zghz3293);
-  CREATE(lbits)(&zghz3294);
-  CREATE(lbits)(&zghz3295);
-  CREATE(sail_int)(&zghz3296);
-  CREATE(lbits)(&zghz3297);
-  CREATE(lbits)(&zghz3298);
-  CREATE(sail_int)(&zghz3299);
-  CREATE(lbits)(&zghz3300);
-  CREATE(sail_int)(&zghz3301);
-  CREATE(sail_int)(&zghz3302);
-  CREATE(sail_int)(&zghz3303);
-  CREATE(sail_int)(&zghz3304);
-  CREATE(sail_int)(&zghz3305);
-  CREATE(sail_int)(&zghz3306);
-  CREATE(lbits)(&zghz3307);
-  CREATE(lbits)(&zghz3308);
-  CREATE(lbits)(&zghz3309);
-  CREATE(lbits)(&zghz3310);
-  CREATE(lbits)(&zghz3311);
-  CREATE(lbits)(&zghz3312);
-  CREATE(sail_int)(&zghz3313);
-  CREATE(lbits)(&zghz3314);
-  CREATE(sail_int)(&zghz3315);
-  CREATE(sail_int)(&zghz3316);
-  CREATE(sail_int)(&zghz3317);
-  CREATE(lbits)(&zghz3318);
-  CREATE(sail_int)(&zghz3319);
-  CREATE(lbits)(&zghz3320);
-  CREATE(lbits)(&zghz3321);
-  CREATE(sail_int)(&zghz3322);
-  CREATE(lbits)(&zghz3323);
-}
-
-// struct tuple_(%bv32, %bv33)
-struct ztuple_z8z5bv32zCz0z5bv33z9 {
-  uint64_t ztup0;
-  uint64_t ztup1;
-};
 
 static void COPY(ztuple_z8z5bv32zCz0z5bv33z9)(struct ztuple_z8z5bv32zCz0z5bv33z9 *rop, const struct ztuple_z8z5bv32zCz0z5bv33z9 op) {
   rop->ztup0 = op.ztup0;
@@ -9004,471 +553,6 @@ static bool EQUAL(ztuple_z8z5bv32zCz0z5bv33z9)(struct ztuple_z8z5bv32zCz0z5bv33z
   return EQUAL(fbits)(op1.ztup0, op2.ztup0) && EQUAL(fbits)(op1.ztup1, op2.ztup1);
 }
 
-static void sailgen_getCapBoundsBits(struct zoptionzIz8bzCbz9zK *zcbz364, struct zCapability zc)
-{
-  __label__ end_function_551, end_block_exception_554, end_function_671;
-
-  {
-    bool zgaz3355;
-    zgaz3355 = sailgen_boundsMalformed(zc);
-    unit zgsz3709;
-    if (zgaz3355) {
-      __label__ cleanup_552, end_cleanup_553;
-
-      struct zoptionzIz8bzCbz9zK zgaz3356;
-      CREATE(zoptionzIz8bzCbz9zK)(&zgaz3356);
-      sailgen_NonezIz8bzCbz9zK(&zgaz3356, UNIT);
-      COPY(zoptionzIz8bzCbz9zK)((*(&zcbz364)), zgaz3356);
-      goto cleanup_552;
-      /* unreachable after return */
-      KILL(zoptionzIz8bzCbz9zK)(&zgaz3356);
-      goto end_cleanup_553;
-    cleanup_552: ;
-      KILL(zoptionzIz8bzCbz9zK)(&zgaz3356);
-      goto end_function_551;
-    end_cleanup_553: ;
-    } else {  zgsz3709 = UNIT;  }
-  }
-  int64_t zE;
-  zE = zc.zE;
-  {
-    bool zgaz3357;
-    zgaz3357 = (zE >= INT64_C(0));
-    unit zgsz3710;
-    zgsz3710 = sail_assert(zgaz3357, "Cap is malformed if E<0");
-  }
-  uint64_t za;
-  za = zc.zaddress;
-  uint64_t za_mid;
-  {
-    uint64_t zgaz3389;
-    {
-      RECREATE(lbits)(&zghz3321);
-      CONVERT_OF(lbits, fbits)(&zghz3321, za, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz3322);
-      CONVERT_OF(sail_int, mach_int)(&zghz3322, zE);
-      RECREATE(lbits)(&zghz3323);
-      shiftr(&zghz3323, zghz3321, zghz3322);
-      zgaz3389 = CONVERT_OF(fbits, lbits)(zghz3323, true);
-    }
-    {
-      RECREATE(lbits)(&zghz3318);
-      CONVERT_OF(lbits, fbits)(&zghz3318, zgaz3389, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz3319);
-      CONVERT_OF(sail_int, mach_int)(&zghz3319, zcap_mantissa_width);
-      RECREATE(lbits)(&zghz3320);
-      sail_truncate(&zghz3320, zghz3318, zghz3319);
-      za_mid = CONVERT_OF(fbits, lbits)(zghz3320, true);
-    }
-  }
-  uint64_t zR;
-  {
-    uint64_t zgaz3387;
-    zgaz3387 = zc.zB;
-    uint64_t zgaz3388;
-    {
-      uint64_t zgaz3386;
-      {
-        int64_t zgaz3385;
-        {
-          RECREATE(sail_int)(&zghz3315);
-          CONVERT_OF(sail_int, mach_int)(&zghz3315, zcap_mantissa_width);
-          RECREATE(sail_int)(&zghz3316);
-          CONVERT_OF(sail_int, mach_int)(&zghz3316, INT64_C(2));
-          RECREATE(sail_int)(&zghz3317);
-          sub_int(&zghz3317, zghz3315, zghz3316);
-          zgaz3385 = CONVERT_OF(mach_int, sail_int)(zghz3317);
-        }
-        {
-          RECREATE(sail_int)(&zghz3313);
-          CONVERT_OF(sail_int, mach_int)(&zghz3313, zgaz3385);
-          RECREATE(lbits)(&zghz3314);
-          sailgen_zzeros_implicit(&zghz3314, zghz3313);
-          zgaz3386 = CONVERT_OF(fbits, lbits)(zghz3314, true);
-        }
-      }
-      zgaz3388 = (UINT64_C(0b01) << 8) | zgaz3386;
-    }
-    zR = ((zgaz3387 - zgaz3388) & UINT64_C(0b1111111111));
-  }
-  int64_t zaHi;
-  {
-    bool zgaz3384;
-    {
-      RECREATE(lbits)(&zghz3311);
-      CONVERT_OF(lbits, fbits)(&zghz3311, za_mid, UINT64_C(10) , true);
-      RECREATE(lbits)(&zghz3312);
-      CONVERT_OF(lbits, fbits)(&zghz3312, zR, UINT64_C(10) , true);
-      zgaz3384 = sailgen_z8operatorz0zI_uz9(zghz3311, zghz3312);
-    }
-    if (zgaz3384) {  zaHi = INT64_C(1);  } else {  zaHi = INT64_C(0);  }
-  }
-  int64_t zbHi;
-  {
-    bool zgaz3383;
-    {
-      uint64_t zgaz3382;
-      zgaz3382 = zc.zB;
-      {
-        RECREATE(lbits)(&zghz3309);
-        CONVERT_OF(lbits, fbits)(&zghz3309, zgaz3382, UINT64_C(10) , true);
-        RECREATE(lbits)(&zghz3310);
-        CONVERT_OF(lbits, fbits)(&zghz3310, zR, UINT64_C(10) , true);
-        zgaz3383 = sailgen_z8operatorz0zI_uz9(zghz3309, zghz3310);
-      }
-    }
-    if (zgaz3383) {  zbHi = INT64_C(1);  } else {  zbHi = INT64_C(0);  }
-  }
-  int64_t ztHi;
-  {
-    bool zgaz3381;
-    {
-      uint64_t zgaz3380;
-      zgaz3380 = zc.zT;
-      {
-        RECREATE(lbits)(&zghz3307);
-        CONVERT_OF(lbits, fbits)(&zghz3307, zgaz3380, UINT64_C(10) , true);
-        RECREATE(lbits)(&zghz3308);
-        CONVERT_OF(lbits, fbits)(&zghz3308, zR, UINT64_C(10) , true);
-        zgaz3381 = sailgen_z8operatorz0zI_uz9(zghz3307, zghz3308);
-      }
-    }
-    if (zgaz3381) {  ztHi = INT64_C(1);  } else {  ztHi = INT64_C(0);  }
-  }
-  int64_t zcorrection_base;
-  {
-    RECREATE(sail_int)(&zghz3304);
-    CONVERT_OF(sail_int, mach_int)(&zghz3304, zbHi);
-    RECREATE(sail_int)(&zghz3305);
-    CONVERT_OF(sail_int, mach_int)(&zghz3305, zaHi);
-    RECREATE(sail_int)(&zghz3306);
-    sub_int(&zghz3306, zghz3304, zghz3305);
-    zcorrection_base = CONVERT_OF(mach_int, sail_int)(zghz3306);
-  }
-  int64_t zcorrection_top;
-  {
-    RECREATE(sail_int)(&zghz3301);
-    CONVERT_OF(sail_int, mach_int)(&zghz3301, ztHi);
-    RECREATE(sail_int)(&zghz3302);
-    CONVERT_OF(sail_int, mach_int)(&zghz3302, zaHi);
-    RECREATE(sail_int)(&zghz3303);
-    sub_int(&zghz3303, zghz3301, zghz3302);
-    zcorrection_top = CONVERT_OF(mach_int, sail_int)(zghz3303);
-  }
-  uint64_t za_top;
-  {
-    int64_t zgaz3379;
-    zgaz3379 = (zE + zcap_mantissa_width);
-    {
-      RECREATE(lbits)(&zghz3298);
-      CONVERT_OF(lbits, fbits)(&zghz3298, za, UINT64_C(32) , true);
-      RECREATE(sail_int)(&zghz3299);
-      CONVERT_OF(sail_int, mach_int)(&zghz3299, zgaz3379);
-      RECREATE(lbits)(&zghz3300);
-      shiftr(&zghz3300, zghz3298, zghz3299);
-      za_top = CONVERT_OF(fbits, lbits)(zghz3300, true);
-    }
-  }
-  uint64_t zbase;
-  {
-    RECREATE(lbits)(&zghz3288);
-    {
-      uint64_t zgaz3376;
-      {
-        RECREATE(lbits)(&zghz3295);
-        CONVERT_OF(lbits, fbits)(&zghz3295, za_top, UINT64_C(32) , true);
-        RECREATE(sail_int)(&zghz3296);
-        CONVERT_OF(sail_int, mach_int)(&zghz3296, zcorrection_base);
-        RECREATE(lbits)(&zghz3297);
-        add_bits_int(&zghz3297, zghz3295, zghz3296);
-        zgaz3376 = CONVERT_OF(fbits, lbits)(zghz3297, true);
-      }
-      sbits zgaz3377;
-      {
-        uint64_t zgaz3374;
-        zgaz3374 = zc.zB;
-        sbits zgaz3375;
-        {
-          RECREATE(sail_int)(&zghz3293);
-          CONVERT_OF(sail_int, mach_int)(&zghz3293, zE);
-          RECREATE(lbits)(&zghz3294);
-          sailgen_zzeros_implicit(&zghz3294, zghz3293);
-          zgaz3375 = CONVERT_OF(sbits, lbits)(zghz3294, true);
-        }
-        zgaz3377 = append_fs(zgaz3374, 10, zgaz3375);
-      }
-      {
-        RECREATE(lbits)(&zghz3291);
-        CONVERT_OF(lbits, fbits)(&zghz3291, zgaz3376, UINT64_C(32) , true);
-        RECREATE(lbits)(&zghz3292);
-        CONVERT_OF(lbits, sbits)(&zghz3292, zgaz3377, true);
-        append(&zghz3288, zghz3291, zghz3292);
-      }
-    }
-    {
-      RECREATE(sail_int)(&zghz3289);
-      CONVERT_OF(sail_int, mach_int)(&zghz3289, zcap_len_width);
-      RECREATE(lbits)(&zghz3290);
-      sail_truncate(&zghz3290, zghz3288, zghz3289);
-      zbase = CONVERT_OF(fbits, lbits)(zghz3290, true);
-    }
-  }
-  uint64_t ztop;
-  {
-    RECREATE(lbits)(&zghz3278);
-    {
-      uint64_t zgaz3371;
-      {
-        RECREATE(lbits)(&zghz3285);
-        CONVERT_OF(lbits, fbits)(&zghz3285, za_top, UINT64_C(32) , true);
-        RECREATE(sail_int)(&zghz3286);
-        CONVERT_OF(sail_int, mach_int)(&zghz3286, zcorrection_top);
-        RECREATE(lbits)(&zghz3287);
-        add_bits_int(&zghz3287, zghz3285, zghz3286);
-        zgaz3371 = CONVERT_OF(fbits, lbits)(zghz3287, true);
-      }
-      sbits zgaz3372;
-      {
-        uint64_t zgaz3369;
-        zgaz3369 = zc.zT;
-        sbits zgaz3370;
-        {
-          RECREATE(sail_int)(&zghz3283);
-          CONVERT_OF(sail_int, mach_int)(&zghz3283, zE);
-          RECREATE(lbits)(&zghz3284);
-          sailgen_zzeros_implicit(&zghz3284, zghz3283);
-          zgaz3370 = CONVERT_OF(sbits, lbits)(zghz3284, true);
-        }
-        zgaz3372 = append_fs(zgaz3369, 10, zgaz3370);
-      }
-      {
-        RECREATE(lbits)(&zghz3281);
-        CONVERT_OF(lbits, fbits)(&zghz3281, zgaz3371, UINT64_C(32) , true);
-        RECREATE(lbits)(&zghz3282);
-        CONVERT_OF(lbits, sbits)(&zghz3282, zgaz3372, true);
-        append(&zghz3278, zghz3281, zghz3282);
-      }
-    }
-    {
-      RECREATE(sail_int)(&zghz3279);
-      CONVERT_OF(sail_int, mach_int)(&zghz3279, zcap_len_width);
-      RECREATE(lbits)(&zghz3280);
-      sail_truncate(&zghz3280, zghz3278, zghz3279);
-      ztop = CONVERT_OF(fbits, lbits)(zghz3280, true);
-    }
-  }
-  uint64_t zbase2;
-  {
-    uint64_t zgaz3368;
-    {
-      fbits zgaz3367;
-      {
-        int64_t zgaz3366;
-        {
-          RECREATE(sail_int)(&zghz3275);
-          CONVERT_OF(sail_int, mach_int)(&zghz3275, zcap_addr_width);
-          RECREATE(sail_int)(&zghz3276);
-          CONVERT_OF(sail_int, mach_int)(&zghz3276, INT64_C(1));
-          RECREATE(sail_int)(&zghz3277);
-          sub_int(&zghz3277, zghz3275, zghz3276);
-          zgaz3366 = CONVERT_OF(mach_int, sail_int)(zghz3277);
-        }
-        zgaz3367 = (UINT64_C(1) & (zbase >> zgaz3366));
-      }
-      zgaz3368 = UINT64_C(0b0);
-      zgaz3368 = update_fbits(zgaz3368, INT64_C(0), zgaz3367);
-    }
-    zbase2 = (UINT64_C(0b0) << 1) | zgaz3368;
-  }
-  uint64_t ztop2;
-  {
-    int64_t zgaz3365;
-    {
-      RECREATE(sail_int)(&zghz3272);
-      CONVERT_OF(sail_int, mach_int)(&zghz3272, zcap_addr_width);
-      RECREATE(sail_int)(&zghz3273);
-      CONVERT_OF(sail_int, mach_int)(&zghz3273, INT64_C(1));
-      RECREATE(sail_int)(&zghz3274);
-      sub_int(&zghz3274, zghz3272, zghz3273);
-      zgaz3365 = CONVERT_OF(mach_int, sail_int)(zghz3274);
-    }
-    ztop2 = (safe_rshift(UINT64_MAX, 64 - 2) & (ztop >> zgaz3365));
-  }
-  {
-    bool zgaz3361;
-    {
-      bool zgaz3360;
-      {
-        int64_t zgaz3358;
-        {
-          RECREATE(sail_int)(&zghz3269);
-          CONVERT_OF(sail_int, mach_int)(&zghz3269, zcap_max_E);
-          RECREATE(sail_int)(&zghz3270);
-          CONVERT_OF(sail_int, mach_int)(&zghz3270, INT64_C(1));
-          RECREATE(sail_int)(&zghz3271);
-          sub_int(&zghz3271, zghz3269, zghz3270);
-          zgaz3358 = CONVERT_OF(mach_int, sail_int)(zghz3271);
-        }
-        zgaz3360 = (zE < zgaz3358);
-      }
-      bool zgsz3712;
-      if (zgaz3360) {
-        uint64_t zgaz3359;
-        zgaz3359 = ((ztop2 - zbase2) & UINT64_C(0b11));
-        {
-          RECREATE(lbits)(&zghz3267);
-          CONVERT_OF(lbits, fbits)(&zghz3267, zgaz3359, UINT64_C(2) , true);
-          RECREATE(lbits)(&zghz3268);
-          CONVERT_OF(lbits, fbits)(&zghz3268, UINT64_C(0b01), UINT64_C(2) , true);
-          zgsz3712 = sailgen_z8operatorz0zK_uz9(zghz3267, zghz3268);
-        }
-      } else {  zgsz3712 = false;  }
-      zgaz3361 = zgsz3712;
-    }
-    unit zgsz3713;
-    if (zgaz3361) {
-      fbits zgaz3363;
-      {
-        fbits zgaz3362;
-        zgaz3362 = (UINT64_C(1) & (ztop >> zcap_addr_width));
-        zgaz3363 = sailgen_not_bit(zgaz3362);
-      }
-      {
-        RECREATE(lbits)(&zghz3264);
-        CONVERT_OF(lbits, fbits)(&zghz3264, ztop, UINT64_C(33) , true);
-        RECREATE(sail_int)(&zghz3265);
-        CONVERT_OF(sail_int, mach_int)(&zghz3265, zcap_addr_width);
-        RECREATE(lbits)(&zghz3266);
-        update_lbits(&zghz3266, zghz3264, zghz3265, zgaz3363);
-        ztop = CONVERT_OF(fbits, lbits)(zghz3266, true);
-      }
-      zgsz3713 = UNIT;
-    } else {  zgsz3713 = UNIT;  }
-  }
-  uint64_t zbaseshadowz316;
-  {
-    int64_t zgaz3364;
-    {
-      RECREATE(sail_int)(&zghz3261);
-      CONVERT_OF(sail_int, mach_int)(&zghz3261, zcap_addr_width);
-      RECREATE(sail_int)(&zghz3262);
-      CONVERT_OF(sail_int, mach_int)(&zghz3262, INT64_C(1));
-      RECREATE(sail_int)(&zghz3263);
-      sub_int(&zghz3263, zghz3261, zghz3262);
-      zgaz3364 = CONVERT_OF(mach_int, sail_int)(zghz3263);
-    }
-    zbaseshadowz316 = (safe_rshift(UINT64_MAX, 64 - 32) & (zbase >> INT64_C(0)));
-  }
-  struct ztuple_z8z5bv32zCz0z5bv33z9 zgsz3714;
-  zgsz3714.ztup0 = zbaseshadowz316;
-  zgsz3714.ztup1 = ztop;
-  {
-    struct ztuple_z8z5bvzCz0z5bvz9 zgsz31043;
-    CREATE(ztuple_z8z5bvzCz0z5bvz9)(&zgsz31043);
-    /* conversions */
-    CONVERT_OF(lbits, fbits)(&((&zgsz31043)->ztup0), zgsz3714.ztup0, UINT64_C(32) , true);
-    CONVERT_OF(lbits, fbits)(&((&zgsz31043)->ztup1), zgsz3714.ztup1, UINT64_C(33) , true);
-    /* end conversions */
-    sailgen_SomezIz8bzCbz9zK((*(&zcbz364)), zgsz31043);
-    KILL(ztuple_z8z5bvzCz0z5bvz9)(&zgsz31043);
-  }
-end_function_551: ;
-  goto end_function_671;
-end_block_exception_554: ;
-  goto end_function_671;
-end_function_671: ;
-}
-
-
-
-static void finish_sailgen_getCapBoundsBits(void)
-{
-  KILL(lbits)(&zghz3323);
-  KILL(sail_int)(&zghz3322);
-  KILL(lbits)(&zghz3321);
-  KILL(lbits)(&zghz3320);
-  KILL(sail_int)(&zghz3319);
-  KILL(lbits)(&zghz3318);
-  KILL(sail_int)(&zghz3317);
-  KILL(sail_int)(&zghz3316);
-  KILL(sail_int)(&zghz3315);
-  KILL(lbits)(&zghz3314);
-  KILL(sail_int)(&zghz3313);
-  KILL(lbits)(&zghz3312);
-  KILL(lbits)(&zghz3311);
-  KILL(lbits)(&zghz3310);
-  KILL(lbits)(&zghz3309);
-  KILL(lbits)(&zghz3308);
-  KILL(lbits)(&zghz3307);
-  KILL(sail_int)(&zghz3306);
-  KILL(sail_int)(&zghz3305);
-  KILL(sail_int)(&zghz3304);
-  KILL(sail_int)(&zghz3303);
-  KILL(sail_int)(&zghz3302);
-  KILL(sail_int)(&zghz3301);
-  KILL(lbits)(&zghz3300);
-  KILL(sail_int)(&zghz3299);
-  KILL(lbits)(&zghz3298);
-  KILL(lbits)(&zghz3297);
-  KILL(sail_int)(&zghz3296);
-  KILL(lbits)(&zghz3295);
-  KILL(lbits)(&zghz3294);
-  KILL(sail_int)(&zghz3293);
-  KILL(lbits)(&zghz3292);
-  KILL(lbits)(&zghz3291);
-  KILL(lbits)(&zghz3290);
-  KILL(sail_int)(&zghz3289);
-  KILL(lbits)(&zghz3288);
-  KILL(lbits)(&zghz3287);
-  KILL(sail_int)(&zghz3286);
-  KILL(lbits)(&zghz3285);
-  KILL(lbits)(&zghz3284);
-  KILL(sail_int)(&zghz3283);
-  KILL(lbits)(&zghz3282);
-  KILL(lbits)(&zghz3281);
-  KILL(lbits)(&zghz3280);
-  KILL(sail_int)(&zghz3279);
-  KILL(lbits)(&zghz3278);
-  KILL(sail_int)(&zghz3277);
-  KILL(sail_int)(&zghz3276);
-  KILL(sail_int)(&zghz3275);
-  KILL(sail_int)(&zghz3274);
-  KILL(sail_int)(&zghz3273);
-  KILL(sail_int)(&zghz3272);
-  KILL(sail_int)(&zghz3271);
-  KILL(sail_int)(&zghz3270);
-  KILL(sail_int)(&zghz3269);
-  KILL(lbits)(&zghz3268);
-  KILL(lbits)(&zghz3267);
-  KILL(lbits)(&zghz3266);
-  KILL(sail_int)(&zghz3265);
-  KILL(lbits)(&zghz3264);
-  KILL(sail_int)(&zghz3263);
-  KILL(sail_int)(&zghz3262);
-  KILL(sail_int)(&zghz3261);
-}
-
-static void sailgen_getCapBounds(struct zoptionzIz8izCiz9zK *rop, struct zCapability);
-
-lbits zghz3324;
-sail_int zghz3325;
-lbits zghz3326;
-sail_int zghz3327;
-
-static void startup_sailgen_getCapBounds(void)
-{
-  CREATE(lbits)(&zghz3324);
-  CREATE(sail_int)(&zghz3325);
-  CREATE(lbits)(&zghz3326);
-  CREATE(sail_int)(&zghz3327);
-}
-
-// struct tuple_(%i64, %i64)
-struct ztuple_z8z5i64zCz0z5i64z9 {
-  int64_t ztup0;
-  int64_t ztup1;
-};
-
 static void COPY(ztuple_z8z5i64zCz0z5i64z9)(struct ztuple_z8z5i64zCz0z5i64z9 *rop, const struct ztuple_z8z5i64zCz0z5i64z9 op) {
   rop->ztup0 = op.ztup0;
   rop->ztup1 = op.ztup1;
@@ -9478,88 +562,6 @@ static bool EQUAL(ztuple_z8z5i64zCz0z5i64z9)(struct ztuple_z8z5i64zCz0z5i64z9 op
   return EQUAL(mach_int)(op1.ztup0, op2.ztup0) && EQUAL(mach_int)(op1.ztup1, op2.ztup1);
 }
 
-static void sailgen_getCapBounds(struct zoptionzIz8izCiz9zK *zcbz365, struct zCapability zcap)
-{
-  __label__ case_558, case_557, finish_match_556, end_function_559, end_block_exception_560, end_function_670;
-
-  struct zoptionzIz8bzCbz9zK zgaz3390;
-  CREATE(zoptionzIz8bzCbz9zK)(&zgaz3390);
-  sailgen_getCapBoundsBits(&zgaz3390, zcap);
-  struct zoptionzIz8izCiz9zK zgsz3715;
-  CREATE(zoptionzIz8izCiz9zK)(&zgsz3715);
-  {
-    if (zgaz3390.kind != Kind_zNonezIz8bzCbz9zK) goto case_558;
-    sailgen_NonezIz8izCiz9zK(&zgsz3715, UNIT);
-    goto finish_match_556;
-  }
-case_558: ;
-  {
-    /* complete */
-    uint64_t zbase;
-    zbase = CONVERT_OF(fbits, lbits)(zgaz3390.variants.zSomezIz8bzCbz9zK.ztup0, true);
-    uint64_t ztop;
-    ztop = CONVERT_OF(fbits, lbits)(zgaz3390.variants.zSomezIz8bzCbz9zK.ztup1, true);
-    struct ztuple_z8z5i64zCz0z5i64z9 zgaz3393;
-    {
-      int64_t zgaz3391;
-      {
-        RECREATE(lbits)(&zghz3326);
-        CONVERT_OF(lbits, fbits)(&zghz3326, zbase, UINT64_C(32) , true);
-        RECREATE(sail_int)(&zghz3327);
-        sail_unsigned(&zghz3327, zghz3326);
-        zgaz3391 = CONVERT_OF(mach_int, sail_int)(zghz3327);
-      }
-      int64_t zgaz3392;
-      {
-        RECREATE(lbits)(&zghz3324);
-        CONVERT_OF(lbits, fbits)(&zghz3324, ztop, UINT64_C(33) , true);
-        RECREATE(sail_int)(&zghz3325);
-        sail_unsigned(&zghz3325, zghz3324);
-        zgaz3392 = CONVERT_OF(mach_int, sail_int)(zghz3325);
-      }
-      zgaz3393.ztup0 = zgaz3391;
-      zgaz3393.ztup1 = zgaz3392;
-    }
-    {
-      struct ztuple_z8z5izCz0z5iz9 zgsz31054;
-      CREATE(ztuple_z8z5izCz0z5iz9)(&zgsz31054);
-      /* conversions */
-      CONVERT_OF(sail_int, mach_int)(&((&zgsz31054)->ztup0), zgaz3393.ztup0);
-      CONVERT_OF(sail_int, mach_int)(&((&zgsz31054)->ztup1), zgaz3393.ztup1);
-      /* end conversions */
-      sailgen_SomezIz8izCiz9zK(&zgsz3715, zgsz31054);
-      KILL(ztuple_z8z5izCz0z5iz9)(&zgsz31054);
-    }
-    goto finish_match_556;
-  }
-case_557: ;
-finish_match_556: ;
-  COPY(zoptionzIz8izCiz9zK)((*(&zcbz365)), zgsz3715);
-  KILL(zoptionzIz8izCiz9zK)(&zgsz3715);
-  KILL(zoptionzIz8bzCbz9zK)(&zgaz3390);
-end_function_559: ;
-  goto end_function_670;
-end_block_exception_560: ;
-  goto end_function_670;
-end_function_670: ;
-}
-
-
-
-static void finish_sailgen_getCapBounds(void)
-{
-  KILL(sail_int)(&zghz3327);
-  KILL(lbits)(&zghz3326);
-  KILL(sail_int)(&zghz3325);
-  KILL(lbits)(&zghz3324);
-}
-
-// struct tuple_(%bool, %struct zCapability)
-struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 {
-  bool ztup0;
-  struct zCapability ztup1;
-};
-
 static void COPY(ztuple_z8z5boolzCz0z5structz0zzCapabilityz9)(struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 *rop, const struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 op) {
   rop->ztup0 = op.ztup0;
   rop->ztup1 = op.ztup1;
@@ -9568,1188 +570,6 @@ static void COPY(ztuple_z8z5boolzCz0z5structz0zzCapabilityz9)(struct ztuple_z8z5
 static bool EQUAL(ztuple_z8z5boolzCz0z5structz0zzCapabilityz9)(struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 op1, struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 op2) {
   return EQUAL(bool)(op1.ztup0, op2.ztup0) && EQUAL(zCapability)(op1.ztup1, op2.ztup1);
 }
-
-static struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_setCapBounds(struct zCapability, uint64_t, uint64_t);
-
-struct zCapability zghz3328;
-sail_int zghz3329;
-lbits zghz3330;
-sail_int zghz3331;
-lbits zghz3332;
-lbits zghz3333;
-sail_int zghz3334;
-lbits zghz3335;
-lbits zghz3336;
-sail_int zghz3337;
-lbits zghz3338;
-sail_int zghz3339;
-sail_int zghz3340;
-sail_int zghz3341;
-lbits zghz3342;
-sail_int zghz3343;
-lbits zghz3344;
-lbits zghz3345;
-sail_int zghz3346;
-lbits zghz3347;
-sail_int zghz3348;
-sail_int zghz3349;
-sail_int zghz3350;
-lbits zghz3351;
-sail_int zghz3352;
-lbits zghz3353;
-sail_int zghz3354;
-sail_int zghz3355;
-sail_int zghz3356;
-lbits zghz3357;
-sail_int zghz3358;
-lbits zghz3359;
-sail_int zghz3360;
-lbits zghz3361;
-lbits zghz3362;
-sail_int zghz3363;
-lbits zghz3364;
-lbits zghz3365;
-sail_int zghz3366;
-lbits zghz3367;
-sail_int zghz3368;
-sail_int zghz3369;
-sail_int zghz3370;
-lbits zghz3371;
-sail_int zghz3372;
-lbits zghz3373;
-lbits zghz3374;
-sail_int zghz3375;
-lbits zghz3376;
-sail_int zghz3377;
-sail_int zghz3378;
-sail_int zghz3379;
-lbits zghz3380;
-sail_int zghz3381;
-lbits zghz3382;
-lbits zghz3383;
-sail_int zghz3384;
-lbits zghz3385;
-lbits zghz3386;
-sail_int zghz3387;
-lbits zghz3388;
-sail_int zghz3389;
-sail_int zghz3390;
-sail_int zghz3391;
-sail_int zghz3392;
-sail_int zghz3393;
-sail_int zghz3394;
-sail_int zghz3395;
-sail_int zghz3396;
-lbits zghz3397;
-sail_int zghz3398;
-sail_int zghz3399;
-sail_int zghz3400;
-sail_int zghz3401;
-
-static void startup_sailgen_setCapBounds(void)
-{
-
-  CREATE(sail_int)(&zghz3329);
-  CREATE(lbits)(&zghz3330);
-  CREATE(sail_int)(&zghz3331);
-  CREATE(lbits)(&zghz3332);
-  CREATE(lbits)(&zghz3333);
-  CREATE(sail_int)(&zghz3334);
-  CREATE(lbits)(&zghz3335);
-  CREATE(lbits)(&zghz3336);
-  CREATE(sail_int)(&zghz3337);
-  CREATE(lbits)(&zghz3338);
-  CREATE(sail_int)(&zghz3339);
-  CREATE(sail_int)(&zghz3340);
-  CREATE(sail_int)(&zghz3341);
-  CREATE(lbits)(&zghz3342);
-  CREATE(sail_int)(&zghz3343);
-  CREATE(lbits)(&zghz3344);
-  CREATE(lbits)(&zghz3345);
-  CREATE(sail_int)(&zghz3346);
-  CREATE(lbits)(&zghz3347);
-  CREATE(sail_int)(&zghz3348);
-  CREATE(sail_int)(&zghz3349);
-  CREATE(sail_int)(&zghz3350);
-  CREATE(lbits)(&zghz3351);
-  CREATE(sail_int)(&zghz3352);
-  CREATE(lbits)(&zghz3353);
-  CREATE(sail_int)(&zghz3354);
-  CREATE(sail_int)(&zghz3355);
-  CREATE(sail_int)(&zghz3356);
-  CREATE(lbits)(&zghz3357);
-  CREATE(sail_int)(&zghz3358);
-  CREATE(lbits)(&zghz3359);
-  CREATE(sail_int)(&zghz3360);
-  CREATE(lbits)(&zghz3361);
-  CREATE(lbits)(&zghz3362);
-  CREATE(sail_int)(&zghz3363);
-  CREATE(lbits)(&zghz3364);
-  CREATE(lbits)(&zghz3365);
-  CREATE(sail_int)(&zghz3366);
-  CREATE(lbits)(&zghz3367);
-  CREATE(sail_int)(&zghz3368);
-  CREATE(sail_int)(&zghz3369);
-  CREATE(sail_int)(&zghz3370);
-  CREATE(lbits)(&zghz3371);
-  CREATE(sail_int)(&zghz3372);
-  CREATE(lbits)(&zghz3373);
-  CREATE(lbits)(&zghz3374);
-  CREATE(sail_int)(&zghz3375);
-  CREATE(lbits)(&zghz3376);
-  CREATE(sail_int)(&zghz3377);
-  CREATE(sail_int)(&zghz3378);
-  CREATE(sail_int)(&zghz3379);
-  CREATE(lbits)(&zghz3380);
-  CREATE(sail_int)(&zghz3381);
-  CREATE(lbits)(&zghz3382);
-  CREATE(lbits)(&zghz3383);
-  CREATE(sail_int)(&zghz3384);
-  CREATE(lbits)(&zghz3385);
-  CREATE(lbits)(&zghz3386);
-  CREATE(sail_int)(&zghz3387);
-  CREATE(lbits)(&zghz3388);
-  CREATE(sail_int)(&zghz3389);
-  CREATE(sail_int)(&zghz3390);
-  CREATE(sail_int)(&zghz3391);
-  CREATE(sail_int)(&zghz3392);
-  CREATE(sail_int)(&zghz3393);
-  CREATE(sail_int)(&zghz3394);
-  CREATE(sail_int)(&zghz3395);
-  CREATE(sail_int)(&zghz3396);
-  CREATE(lbits)(&zghz3397);
-  CREATE(sail_int)(&zghz3398);
-  CREATE(sail_int)(&zghz3399);
-  CREATE(sail_int)(&zghz3400);
-  CREATE(sail_int)(&zghz3401);
-}
-
-static struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_setCapBounds(struct zCapability zcap, uint64_t zbase, uint64_t ztop)
-{
-  __label__ end_function_562, end_block_exception_563;
-
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zcbz366;
-  uint64_t zext_base;
-  zext_base = (UINT64_C(0b0) << 32) | zbase;
-  uint64_t zlength;
-  zlength = ((ztop - zext_base) & UINT64_C(0b111111111111111111111111111111111));
-  int64_t ze;
-  {
-    int64_t zgaz3431;
-    {
-      uint64_t zgaz3430;
-      {
-        int64_t zgaz3429;
-        {
-          RECREATE(sail_int)(&zghz3399);
-          CONVERT_OF(sail_int, mach_int)(&zghz3399, zcap_mantissa_width);
-          RECREATE(sail_int)(&zghz3400);
-          CONVERT_OF(sail_int, mach_int)(&zghz3400, INT64_C(1));
-          RECREATE(sail_int)(&zghz3401);
-          sub_int(&zghz3401, zghz3399, zghz3400);
-          zgaz3429 = CONVERT_OF(mach_int, sail_int)(zghz3401);
-        }
-        zgaz3430 = (safe_rshift(UINT64_MAX, 64 - 24) & (zlength >> zgaz3429));
-      }
-      {
-        RECREATE(lbits)(&zghz3397);
-        CONVERT_OF(lbits, fbits)(&zghz3397, zgaz3430, UINT64_C(24) , true);
-        RECREATE(sail_int)(&zghz3398);
-        count_leading_zeros(&zghz3398, zghz3397);
-        zgaz3431 = CONVERT_OF(mach_int, sail_int)(zghz3398);
-      }
-    }
-    {
-      RECREATE(sail_int)(&zghz3394);
-      CONVERT_OF(sail_int, mach_int)(&zghz3394, zcap_max_E);
-      RECREATE(sail_int)(&zghz3395);
-      CONVERT_OF(sail_int, mach_int)(&zghz3395, zgaz3431);
-      RECREATE(sail_int)(&zghz3396);
-      sub_int(&zghz3396, zghz3394, zghz3395);
-      ze = CONVERT_OF(mach_int, sail_int)(zghz3396);
-    }
-  }
-  bool zie;
-  {
-    bool zgaz3428;
-    {
-      RECREATE(sail_int)(&zghz3392);
-      CONVERT_OF(sail_int, mach_int)(&zghz3392, ze);
-      RECREATE(sail_int)(&zghz3393);
-      CONVERT_OF(sail_int, mach_int)(&zghz3393, INT64_C(0));
-      zgaz3428 = sailgen_neq_int(zghz3392, zghz3393);
-    }
-    bool zgsz3720;
-    if (zgaz3428) {  zgsz3720 = true;  } else {
-      bool zgaz3427;
-      zgaz3427 = sailgen_not(zcap_use_L8);
-      bool zgsz3719;
-      if (zgaz3427) {
-        fbits zgaz3426;
-        {
-          int64_t zgaz3425;
-          {
-            RECREATE(sail_int)(&zghz3389);
-            CONVERT_OF(sail_int, mach_int)(&zghz3389, zcap_mantissa_width);
-            RECREATE(sail_int)(&zghz3390);
-            CONVERT_OF(sail_int, mach_int)(&zghz3390, INT64_C(2));
-            RECREATE(sail_int)(&zghz3391);
-            sub_int(&zghz3391, zghz3389, zghz3390);
-            zgaz3425 = CONVERT_OF(mach_int, sail_int)(zghz3391);
-          }
-          zgaz3426 = (UINT64_C(1) & (zlength >> zgaz3425));
-        }
-        zgsz3719 = eq_bit(zgaz3426, UINT64_C(1));
-      } else {  zgsz3719 = false;  }
-      zgsz3720 = zgsz3719;
-    }
-    zie = zgsz3720;
-  }
-  uint64_t zBbits;
-  {
-    RECREATE(lbits)(&zghz3386);
-    CONVERT_OF(lbits, fbits)(&zghz3386, zbase, UINT64_C(32) , true);
-    RECREATE(sail_int)(&zghz3387);
-    CONVERT_OF(sail_int, mach_int)(&zghz3387, zcap_mantissa_width);
-    RECREATE(lbits)(&zghz3388);
-    sail_truncate(&zghz3388, zghz3386, zghz3387);
-    zBbits = CONVERT_OF(fbits, lbits)(zghz3388, true);
-  }
-  uint64_t zTbits;
-  {
-    RECREATE(lbits)(&zghz3383);
-    CONVERT_OF(lbits, fbits)(&zghz3383, ztop, UINT64_C(33) , true);
-    RECREATE(sail_int)(&zghz3384);
-    CONVERT_OF(sail_int, mach_int)(&zghz3384, zcap_mantissa_width);
-    RECREATE(lbits)(&zghz3385);
-    sail_truncate(&zghz3385, zghz3383, zghz3384);
-    zTbits = CONVERT_OF(fbits, lbits)(zghz3385, true);
-  }
-  bool zlostSignificantTop;
-  zlostSignificantTop = false;
-  bool zlostSignificantBase;
-  zlostSignificantBase = false;
-  bool zincE;
-  zincE = false;
-  {
-    unit zgsz3721;
-    if (zie) {
-      uint64_t zB_ie;
-      {
-        uint64_t zgaz3419;
-        {
-          int64_t zgaz3418;
-          zgaz3418 = (ze + zcap_xe_width);
-          {
-            RECREATE(lbits)(&zghz3380);
-            CONVERT_OF(lbits, fbits)(&zghz3380, zbase, UINT64_C(32) , true);
-            RECREATE(sail_int)(&zghz3381);
-            CONVERT_OF(sail_int, mach_int)(&zghz3381, zgaz3418);
-            RECREATE(lbits)(&zghz3382);
-            shiftr(&zghz3382, zghz3380, zghz3381);
-            zgaz3419 = CONVERT_OF(fbits, lbits)(zghz3382, true);
-          }
-        }
-        int64_t zgaz3420;
-        {
-          RECREATE(sail_int)(&zghz3377);
-          CONVERT_OF(sail_int, mach_int)(&zghz3377, zcap_mantissa_width);
-          RECREATE(sail_int)(&zghz3378);
-          CONVERT_OF(sail_int, mach_int)(&zghz3378, zcap_xe_width);
-          RECREATE(sail_int)(&zghz3379);
-          sub_int(&zghz3379, zghz3377, zghz3378);
-          zgaz3420 = CONVERT_OF(mach_int, sail_int)(zghz3379);
-        }
-        {
-          RECREATE(lbits)(&zghz3374);
-          CONVERT_OF(lbits, fbits)(&zghz3374, zgaz3419, UINT64_C(32) , true);
-          RECREATE(sail_int)(&zghz3375);
-          CONVERT_OF(sail_int, mach_int)(&zghz3375, zgaz3420);
-          RECREATE(lbits)(&zghz3376);
-          sail_truncate(&zghz3376, zghz3374, zghz3375);
-          zB_ie = CONVERT_OF(fbits, lbits)(zghz3376, true);
-        }
-      }
-      uint64_t zT_ie;
-      {
-        uint64_t zgaz3416;
-        {
-          int64_t zgaz3415;
-          zgaz3415 = (ze + zcap_xe_width);
-          {
-            RECREATE(lbits)(&zghz3371);
-            CONVERT_OF(lbits, fbits)(&zghz3371, ztop, UINT64_C(33) , true);
-            RECREATE(sail_int)(&zghz3372);
-            CONVERT_OF(sail_int, mach_int)(&zghz3372, zgaz3415);
-            RECREATE(lbits)(&zghz3373);
-            shiftr(&zghz3373, zghz3371, zghz3372);
-            zgaz3416 = CONVERT_OF(fbits, lbits)(zghz3373, true);
-          }
-        }
-        int64_t zgaz3417;
-        {
-          RECREATE(sail_int)(&zghz3368);
-          CONVERT_OF(sail_int, mach_int)(&zghz3368, zcap_mantissa_width);
-          RECREATE(sail_int)(&zghz3369);
-          CONVERT_OF(sail_int, mach_int)(&zghz3369, zcap_xe_width);
-          RECREATE(sail_int)(&zghz3370);
-          sub_int(&zghz3370, zghz3368, zghz3369);
-          zgaz3417 = CONVERT_OF(mach_int, sail_int)(zghz3370);
-        }
-        {
-          RECREATE(lbits)(&zghz3365);
-          CONVERT_OF(lbits, fbits)(&zghz3365, zgaz3416, UINT64_C(33) , true);
-          RECREATE(sail_int)(&zghz3366);
-          CONVERT_OF(sail_int, mach_int)(&zghz3366, zgaz3417);
-          RECREATE(lbits)(&zghz3367);
-          sail_truncate(&zghz3367, zghz3365, zghz3366);
-          zT_ie = CONVERT_OF(fbits, lbits)(zghz3367, true);
-        }
-      }
-      uint64_t zmaskLo;
-      {
-        sbits zgaz3414;
-        {
-          int64_t zgaz3413;
-          zgaz3413 = (ze + zcap_xe_width);
-          {
-            RECREATE(sail_int)(&zghz3363);
-            CONVERT_OF(sail_int, mach_int)(&zghz3363, zgaz3413);
-            RECREATE(lbits)(&zghz3364);
-            sailgen_ones(&zghz3364, zghz3363);
-            zgaz3414 = CONVERT_OF(sbits, lbits)(zghz3364, true);
-          }
-        }
-        {
-          RECREATE(sail_int)(&zghz3360);
-          CONVERT_OF(sail_int, mach_int)(&zghz3360, INT64_C(33));
-          RECREATE(lbits)(&zghz3361);
-          CONVERT_OF(lbits, sbits)(&zghz3361, zgaz3414, true);
-          RECREATE(lbits)(&zghz3362);
-          sailgen_zzero_extend(&zghz3362, zghz3360, zghz3361);
-          zmaskLo = CONVERT_OF(fbits, lbits)(zghz3362, true);
-        }
-      }
-      {
-        uint64_t zgaz3394;
-        zgaz3394 = (zext_base & zmaskLo);
-        zlostSignificantBase = (zgaz3394 != UINT64_C(0b000000000000000000000000000000000));
-        unit zgsz3724;
-        zgsz3724 = UNIT;
-      }
-      {
-        uint64_t zgaz3395;
-        zgaz3395 = (ztop & zmaskLo);
-        zlostSignificantTop = (zgaz3395 != UINT64_C(0b000000000000000000000000000000000));
-        unit zgsz3723;
-        zgsz3723 = UNIT;
-      }
-      {
-        unit zgsz3722;
-        if (zlostSignificantTop) {
-          {
-            RECREATE(lbits)(&zghz3357);
-            CONVERT_OF(lbits, fbits)(&zghz3357, zT_ie, UINT64_C(8) , true);
-            RECREATE(sail_int)(&zghz3358);
-            CONVERT_OF(sail_int, mach_int)(&zghz3358, INT64_C(1));
-            RECREATE(lbits)(&zghz3359);
-            add_bits_int(&zghz3359, zghz3357, zghz3358);
-            zT_ie = CONVERT_OF(fbits, lbits)(zghz3359, true);
-          }
-          zgsz3722 = UNIT;
-        } else {  zgsz3722 = UNIT;  }
-      }
-      uint64_t zlen_ie;
-      zlen_ie = ((zT_ie - zB_ie) & UINT64_C(0xFF));
-      {
-        bool zgaz3399;
-        {
-          fbits zgaz3398;
-          {
-            int64_t zgaz3397;
-            {
-              int64_t zgaz3396;
-              zgaz3396 = (zcap_xe_width + INT64_C(1));
-              {
-                RECREATE(sail_int)(&zghz3354);
-                CONVERT_OF(sail_int, mach_int)(&zghz3354, zcap_mantissa_width);
-                RECREATE(sail_int)(&zghz3355);
-                CONVERT_OF(sail_int, mach_int)(&zghz3355, zgaz3396);
-                RECREATE(sail_int)(&zghz3356);
-                sub_int(&zghz3356, zghz3354, zghz3355);
-                zgaz3397 = CONVERT_OF(mach_int, sail_int)(zghz3356);
-              }
-            }
-            zgaz3398 = (UINT64_C(1) & (zlen_ie >> zgaz3397));
-          }
-          zgaz3399 = eq_bit(zgaz3398, UINT64_C(1));
-        }
-        unit zgsz3726;
-        if (zgaz3399) {
-          {
-            zincE = true;
-            unit zgsz3732;
-            zgsz3732 = UNIT;
-          }
-          {
-            bool zgsz3727;
-            if (zlostSignificantBase) {  zgsz3727 = true;  } else {
-              fbits zgaz3400;
-              zgaz3400 = (UINT64_C(1) & (zB_ie >> INT64_C(0)));
-              zgsz3727 = eq_bit(zgaz3400, UINT64_C(1));
-            }
-            zlostSignificantBase = zgsz3727;
-            unit zgsz3731;
-            zgsz3731 = UNIT;
-          }
-          {
-            bool zgsz3728;
-            if (zlostSignificantTop) {  zgsz3728 = true;  } else {
-              fbits zgaz3401;
-              zgaz3401 = (UINT64_C(1) & (zT_ie >> INT64_C(0)));
-              zgsz3728 = eq_bit(zgaz3401, UINT64_C(1));
-            }
-            zlostSignificantTop = zgsz3728;
-            unit zgsz3730;
-            zgsz3730 = UNIT;
-          }
-          {
-            uint64_t zgaz3404;
-            {
-              int64_t zgaz3403;
-              {
-                int64_t zgaz3402;
-                zgaz3402 = (ze + zcap_xe_width);
-                zgaz3403 = (zgaz3402 + INT64_C(1));
-              }
-              {
-                RECREATE(lbits)(&zghz3351);
-                CONVERT_OF(lbits, fbits)(&zghz3351, zbase, UINT64_C(32) , true);
-                RECREATE(sail_int)(&zghz3352);
-                CONVERT_OF(sail_int, mach_int)(&zghz3352, zgaz3403);
-                RECREATE(lbits)(&zghz3353);
-                shiftr(&zghz3353, zghz3351, zghz3352);
-                zgaz3404 = CONVERT_OF(fbits, lbits)(zghz3353, true);
-              }
-            }
-            int64_t zgaz3405;
-            {
-              RECREATE(sail_int)(&zghz3348);
-              CONVERT_OF(sail_int, mach_int)(&zghz3348, zcap_mantissa_width);
-              RECREATE(sail_int)(&zghz3349);
-              CONVERT_OF(sail_int, mach_int)(&zghz3349, zcap_xe_width);
-              RECREATE(sail_int)(&zghz3350);
-              sub_int(&zghz3350, zghz3348, zghz3349);
-              zgaz3405 = CONVERT_OF(mach_int, sail_int)(zghz3350);
-            }
-            {
-              RECREATE(lbits)(&zghz3345);
-              CONVERT_OF(lbits, fbits)(&zghz3345, zgaz3404, UINT64_C(32) , true);
-              RECREATE(sail_int)(&zghz3346);
-              CONVERT_OF(sail_int, mach_int)(&zghz3346, zgaz3405);
-              RECREATE(lbits)(&zghz3347);
-              sail_truncate(&zghz3347, zghz3345, zghz3346);
-              zB_ie = CONVERT_OF(fbits, lbits)(zghz3347, true);
-            }
-            unit zgsz3729;
-            zgsz3729 = UNIT;
-          }
-          int64_t zincT;
-          if (zlostSignificantTop) {  zincT = INT64_C(1);  } else {  zincT = INT64_C(0);  }
-          uint64_t zgaz3410;
-          {
-            uint64_t zgaz3408;
-            {
-              int64_t zgaz3407;
-              {
-                int64_t zgaz3406;
-                zgaz3406 = (ze + zcap_xe_width);
-                zgaz3407 = (zgaz3406 + INT64_C(1));
-              }
-              {
-                RECREATE(lbits)(&zghz3342);
-                CONVERT_OF(lbits, fbits)(&zghz3342, ztop, UINT64_C(33) , true);
-                RECREATE(sail_int)(&zghz3343);
-                CONVERT_OF(sail_int, mach_int)(&zghz3343, zgaz3407);
-                RECREATE(lbits)(&zghz3344);
-                shiftr(&zghz3344, zghz3342, zghz3343);
-                zgaz3408 = CONVERT_OF(fbits, lbits)(zghz3344, true);
-              }
-            }
-            int64_t zgaz3409;
-            {
-              RECREATE(sail_int)(&zghz3339);
-              CONVERT_OF(sail_int, mach_int)(&zghz3339, zcap_mantissa_width);
-              RECREATE(sail_int)(&zghz3340);
-              CONVERT_OF(sail_int, mach_int)(&zghz3340, zcap_xe_width);
-              RECREATE(sail_int)(&zghz3341);
-              sub_int(&zghz3341, zghz3339, zghz3340);
-              zgaz3409 = CONVERT_OF(mach_int, sail_int)(zghz3341);
-            }
-            {
-              RECREATE(lbits)(&zghz3336);
-              CONVERT_OF(lbits, fbits)(&zghz3336, zgaz3408, UINT64_C(33) , true);
-              RECREATE(sail_int)(&zghz3337);
-              CONVERT_OF(sail_int, mach_int)(&zghz3337, zgaz3409);
-              RECREATE(lbits)(&zghz3338);
-              sail_truncate(&zghz3338, zghz3336, zghz3337);
-              zgaz3410 = CONVERT_OF(fbits, lbits)(zghz3338, true);
-            }
-          }
-          {
-            RECREATE(lbits)(&zghz3333);
-            CONVERT_OF(lbits, fbits)(&zghz3333, zgaz3410, UINT64_C(8) , true);
-            RECREATE(sail_int)(&zghz3334);
-            CONVERT_OF(sail_int, mach_int)(&zghz3334, zincT);
-            RECREATE(lbits)(&zghz3335);
-            add_bits_int(&zghz3335, zghz3333, zghz3334);
-            zT_ie = CONVERT_OF(fbits, lbits)(zghz3335, true);
-          }
-          zgsz3726 = UNIT;
-        } else {  zgsz3726 = UNIT;  }
-      }
-      {
-        uint64_t zgaz3411;
-        {
-          RECREATE(sail_int)(&zghz3331);
-          CONVERT_OF(sail_int, mach_int)(&zghz3331, zcap_xe_width);
-          RECREATE(lbits)(&zghz3332);
-          sailgen_zzeros_implicit(&zghz3332, zghz3331);
-          zgaz3411 = CONVERT_OF(fbits, lbits)(zghz3332, true);
-        }
-        zBbits = (zB_ie << 2) | zgaz3411;
-        unit zgsz3725;
-        zgsz3725 = UNIT;
-      }
-      uint64_t zgaz3412;
-      {
-        RECREATE(sail_int)(&zghz3329);
-        CONVERT_OF(sail_int, mach_int)(&zghz3329, zcap_xe_width);
-        RECREATE(lbits)(&zghz3330);
-        sailgen_zzeros_implicit(&zghz3330, zghz3329);
-        zgaz3412 = CONVERT_OF(fbits, lbits)(zghz3330, true);
-      }
-      zTbits = (zT_ie << 2) | zgaz3412;
-      zgsz3721 = UNIT;
-    } else {  zgsz3721 = UNIT;  }
-  }
-  struct zCapability zghz3328;
-  {
-    int64_t zgaz3424;
-    if (zincE) {
-      bool zgaz3423;
-      {
-        int64_t zgaz3422;
-        zgaz3422 = (ze + INT64_C(1));
-        zgaz3423 = (zgaz3422 <= zcap_max_E);
-      }
-      if (zgaz3423) {  zgaz3424 = (ze + INT64_C(1));  } else {  zgaz3424 = zcap_min_E;  }
-    } else {  zgaz3424 = ze;  }
-    zghz3328 = zcap;
-    zghz3328.zB = zBbits;
-    zghz3328.zE = zgaz3424;
-    zghz3328.zT = zTbits;
-    zghz3328.zaddress = zbase;
-    zghz3328.zinternal_exponent = zie;
-  }
-  bool zexact;
-  {
-    bool zgaz3421;
-    {    if (zlostSignificantBase) {  zgaz3421 = true;  } else {  zgaz3421 = zlostSignificantTop;  }
-    }
-    zexact = sailgen_not(zgaz3421);
-  }
-  zcbz366.ztup0 = zexact;
-  zcbz366.ztup1 = zghz3328;
-end_function_562: ;
-  return zcbz366;
-end_block_exception_563: ;
-  struct zCapability zcbz3110 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zcbz3109 = { .ztup0 = false, .ztup1 = zcbz3110 };
-  return zcbz3109;
-}
-
-
-
-static void finish_sailgen_setCapBounds(void)
-{
-  KILL(sail_int)(&zghz3401);
-  KILL(sail_int)(&zghz3400);
-  KILL(sail_int)(&zghz3399);
-  KILL(sail_int)(&zghz3398);
-  KILL(lbits)(&zghz3397);
-  KILL(sail_int)(&zghz3396);
-  KILL(sail_int)(&zghz3395);
-  KILL(sail_int)(&zghz3394);
-  KILL(sail_int)(&zghz3393);
-  KILL(sail_int)(&zghz3392);
-  KILL(sail_int)(&zghz3391);
-  KILL(sail_int)(&zghz3390);
-  KILL(sail_int)(&zghz3389);
-  KILL(lbits)(&zghz3388);
-  KILL(sail_int)(&zghz3387);
-  KILL(lbits)(&zghz3386);
-  KILL(lbits)(&zghz3385);
-  KILL(sail_int)(&zghz3384);
-  KILL(lbits)(&zghz3383);
-  KILL(lbits)(&zghz3382);
-  KILL(sail_int)(&zghz3381);
-  KILL(lbits)(&zghz3380);
-  KILL(sail_int)(&zghz3379);
-  KILL(sail_int)(&zghz3378);
-  KILL(sail_int)(&zghz3377);
-  KILL(lbits)(&zghz3376);
-  KILL(sail_int)(&zghz3375);
-  KILL(lbits)(&zghz3374);
-  KILL(lbits)(&zghz3373);
-  KILL(sail_int)(&zghz3372);
-  KILL(lbits)(&zghz3371);
-  KILL(sail_int)(&zghz3370);
-  KILL(sail_int)(&zghz3369);
-  KILL(sail_int)(&zghz3368);
-  KILL(lbits)(&zghz3367);
-  KILL(sail_int)(&zghz3366);
-  KILL(lbits)(&zghz3365);
-  KILL(lbits)(&zghz3364);
-  KILL(sail_int)(&zghz3363);
-  KILL(lbits)(&zghz3362);
-  KILL(lbits)(&zghz3361);
-  KILL(sail_int)(&zghz3360);
-  KILL(lbits)(&zghz3359);
-  KILL(sail_int)(&zghz3358);
-  KILL(lbits)(&zghz3357);
-  KILL(sail_int)(&zghz3356);
-  KILL(sail_int)(&zghz3355);
-  KILL(sail_int)(&zghz3354);
-  KILL(lbits)(&zghz3353);
-  KILL(sail_int)(&zghz3352);
-  KILL(lbits)(&zghz3351);
-  KILL(sail_int)(&zghz3350);
-  KILL(sail_int)(&zghz3349);
-  KILL(sail_int)(&zghz3348);
-  KILL(lbits)(&zghz3347);
-  KILL(sail_int)(&zghz3346);
-  KILL(lbits)(&zghz3345);
-  KILL(lbits)(&zghz3344);
-  KILL(sail_int)(&zghz3343);
-  KILL(lbits)(&zghz3342);
-  KILL(sail_int)(&zghz3341);
-  KILL(sail_int)(&zghz3340);
-  KILL(sail_int)(&zghz3339);
-  KILL(lbits)(&zghz3338);
-  KILL(sail_int)(&zghz3337);
-  KILL(lbits)(&zghz3336);
-  KILL(lbits)(&zghz3335);
-  KILL(sail_int)(&zghz3334);
-  KILL(lbits)(&zghz3333);
-  KILL(lbits)(&zghz3332);
-  KILL(sail_int)(&zghz3331);
-  KILL(lbits)(&zghz3330);
-  KILL(sail_int)(&zghz3329);
-}
-
-static bool sailgen_capIsSealed(struct zCapability);
-
-static bool sailgen_capIsSealed(struct zCapability zcap)
-{
-  __label__ end_function_565, end_block_exception_566;
-
-  bool zcbz367;
-  zcbz367 = zcap.zsealed;
-end_function_565: ;
-  return zcbz367;
-end_block_exception_566: ;
-
-  return false;
-}
-
-static bool sailgen_permsMalformed(struct zCapability);
-
-static bool sailgen_permsMalformed(struct zCapability zcap)
-{
-  __label__ end_function_568, end_block_exception_569;
-
-  bool zcbz368;
-  bool zgaz3433;
-  {
-    uint64_t zgaz3432;
-    zgaz3432 = zcap.zap_m;
-    zgaz3433 = sailgen_ap_m_encdec_forwards_matches(zgaz3432);
-  }
-  zcbz368 = sailgen_not(zgaz3433);
-end_function_568: ;
-  return zcbz368;
-end_block_exception_569: ;
-
-  return false;
-}
-
-static void sailgen_getCapPermsAndMode(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *rop, struct zCapability);
-
-static void sailgen_getCapPermsAndMode(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *zcbz369, struct zCapability zcap)
-{
-  __label__ end_function_571, end_block_exception_572, end_function_669;
-
-  bool zgaz3434;
-  zgaz3434 = sailgen_permsMalformed(zcap);
-  if (zgaz3434) {  sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK((*(&zcbz369)), UNIT);  } else {
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgaz3436;
-    {
-      uint64_t zgaz3435;
-      zgaz3435 = zcap.zap_m;
-      zgaz3436 = sailgen_ap_m_encdec_forwards(zgaz3435);
-    }
-    sailgen_SomezIz8RArchPermszCEExecutionModez5z9zK((*(&zcbz369)), zgaz3436);
-  }
-end_function_571: ;
-  goto end_function_669;
-end_block_exception_572: ;
-  goto end_function_669;
-end_function_669: ;
-}
-
-static struct zCapability sailgen_setCapPermsAndMode(struct zCapability, struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9);
-
-struct zCapability zghz3402;
-struct zArchPerms zghz3403;
-
-static void startup_sailgen_setCapPermsAndMode(void)
-{
-
-
-}
-
-static struct zCapability sailgen_setCapPermsAndMode(struct zCapability zcap, struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgsz3736)
-{
-  __label__ fundef_fail_573, fundef_body_574, end_function_575, end_block_exception_576;
-
-  struct zCapability zghz3402;
-  struct zArchPerms zghz3403;
-  zghz3403 = zgsz3736.ztup0;
-  enum zExecutionMode zmode;
-  zmode = zgsz3736.ztup1;
-  goto fundef_body_574;
-fundef_fail_573: ;
-  sail_match_failure("setCapPermsAndMode");
-fundef_body_574: ;
-  uint64_t zgaz3438;
-  {
-    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgaz3437;
-    zgaz3437 = sailgen_legalizzePermsAndMode(zghz3403, zmode);
-    zgaz3438 = sailgen_ap_m_encdec_backwards(zgaz3437);
-  }
-  zghz3402 = zcap;
-  zghz3402.zap_m = zgaz3438;
-end_function_575: ;
-  return zghz3402;
-end_block_exception_576: ;
-  struct zCapability zcbz3111 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  return zcbz3111;
-}
-
-
-
-static void finish_sailgen_setCapPermsAndMode(void)
-{
-}
-
-static void sailgen_getArchPerms(struct zoptionzIRArchPermszK *rop, struct zCapability);
-
-struct zArchPerms zghz3404;
-
-static void startup_sailgen_getArchPerms(void)
-{
-}
-
-static void sailgen_getArchPerms(struct zoptionzIRArchPermszK *zcbz371, struct zCapability zcap)
-{
-  __label__ case_580, case_579, finish_match_578, end_function_581, end_block_exception_582, end_function_668;
-
-  struct zoptionzIz8RArchPermszCEExecutionModez5z9zK zgaz3439;
-  CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz3439);
-  sailgen_getCapPermsAndMode(&zgaz3439, zcap);
-  struct zoptionzIRArchPermszK zgsz3738;
-  CREATE(zoptionzIRArchPermszK)(&zgsz3738);
-  {
-    if (zgaz3439.kind != Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK) goto case_580;
-    sailgen_NonezIRArchPermszK(&zgsz3738, UNIT);
-    goto finish_match_578;
-  }
-case_580: ;
-  {
-    /* complete */
-    struct zArchPerms zghz3404;
-    zghz3404 = zgaz3439.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK.ztup0;
-    sailgen_SomezIRArchPermszK(&zgsz3738, zghz3404);
-    goto finish_match_578;
-  }
-case_579: ;
-finish_match_578: ;
-  COPY(zoptionzIRArchPermszK)((*(&zcbz371)), zgsz3738);
-  KILL(zoptionzIRArchPermszK)(&zgsz3738);
-  KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz3439);
-end_function_581: ;
-  goto end_function_668;
-end_block_exception_582: ;
-  goto end_function_668;
-end_function_668: ;
-}
-
-
-
-static void finish_sailgen_getArchPerms(void)
-{
-}
-
-static struct zArchPerms sailgen_getArchPermsLegalizzed(struct zCapability);
-
-struct zArchPerms zghz3405;
-struct zArchPerms zghz3406;
-
-static void startup_sailgen_getArchPermsLegalizzed(void)
-{
-
-
-}
-
-static struct zArchPerms sailgen_getArchPermsLegalizzed(struct zCapability zcap)
-{
-  __label__ case_586, case_585, finish_match_584, end_function_587, end_block_exception_588;
-
-  struct zArchPerms zghz3405;
-  struct zoptionzIRArchPermszK zgaz3440;
-  CREATE(zoptionzIRArchPermszK)(&zgaz3440);
-  sailgen_getArchPerms(&zgaz3440, zcap);
-  {
-    if (zgaz3440.kind != Kind_zNonezIRArchPermszK) goto case_586;
-    zghz3405 = znull_perms;
-    goto finish_match_584;
-  }
-case_586: ;
-  {
-    /* complete */
-    struct zArchPerms zghz3406;
-    zghz3406 = zgaz3440.variants.zSomezIRArchPermszK;
-    zghz3405 = zghz3406;
-    goto finish_match_584;
-  }
-case_585: ;
-finish_match_584: ;
-  KILL(zoptionzIRArchPermszK)(&zgaz3440);
-end_function_587: ;
-  return zghz3405;
-end_block_exception_588: ;
-  struct zArchPerms zcbz3112 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
-  return zcbz3112;
-}
-
-
-
-static void finish_sailgen_getArchPermsLegalizzed(void)
-{
-}
-
-static enum zExecutionMode sailgen_getCapMode(struct zCapability);
-
-static enum zExecutionMode sailgen_getCapMode(struct zCapability zcap)
-{
-  __label__ case_592, case_591, finish_match_590, end_function_593, end_block_exception_594;
-
-  enum zExecutionMode zcbz373;
-  struct zoptionzIz8RArchPermszCEExecutionModez5z9zK zgaz3441;
-  CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz3441);
-  sailgen_getCapPermsAndMode(&zgaz3441, zcap);
-  {
-    if (zgaz3441.kind != Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK) goto case_592;
-    zcbz373 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
-    goto finish_match_590;
-  }
-case_592: ;
-  {
-    /* complete */
-    enum zExecutionMode zmode;
-    zmode = zgaz3441.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK.ztup1;
-    zcbz373 = zmode;
-    goto finish_match_590;
-  }
-case_591: ;
-finish_match_590: ;
-  KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zgaz3441);
-end_function_593: ;
-  return zcbz373;
-end_block_exception_594: ;
-
-  return zCapPtrMode;
-}
-
-static int64_t sailgen_getCapLength(struct zCapability);
-
-sail_int zghz3407;
-sail_int zghz3408;
-sail_int zghz3409;
-sail_int zghz3410;
-sail_int zghz3411;
-
-static void startup_sailgen_getCapLength(void)
-{
-  CREATE(sail_int)(&zghz3407);
-  CREATE(sail_int)(&zghz3408);
-  CREATE(sail_int)(&zghz3409);
-  CREATE(sail_int)(&zghz3410);
-  CREATE(sail_int)(&zghz3411);
-}
-
-static int64_t sailgen_getCapLength(struct zCapability zc)
-{
-  __label__ case_598, case_597, finish_match_596, end_function_599, end_block_exception_600;
-
-  int64_t zcbz374;
-  struct zoptionzIz8izCiz9zK zgaz3442;
-  CREATE(zoptionzIz8izCiz9zK)(&zgaz3442);
-  sailgen_getCapBounds(&zgaz3442, zc);
-  {
-    if (zgaz3442.kind != Kind_zNonezIz8izCiz9zK) goto case_598;
-    zcbz374 = INT64_C(0);
-    goto finish_match_596;
-  }
-case_598: ;
-  {
-    /* complete */
-    int64_t zbase;
-    zbase = CONVERT_OF(mach_int, sail_int)(zgaz3442.variants.zSomezIz8izCiz9zK.ztup0);
-    int64_t ztop;
-    ztop = CONVERT_OF(mach_int, sail_int)(zgaz3442.variants.zSomezIz8izCiz9zK.ztup1);
-    {
-      bool zgaz3443;
-      {
-        RECREATE(sail_int)(&zghz3410);
-        CONVERT_OF(sail_int, mach_int)(&zghz3410, ztop);
-        RECREATE(sail_int)(&zghz3411);
-        CONVERT_OF(sail_int, mach_int)(&zghz3411, zbase);
-        zgaz3443 = gteq(zghz3410, zghz3411);
-      }
-      unit zgsz3748;
-      zgsz3748 = sail_assert(zgaz3443, "src/cheri_cap_common.sail:448.42-448.43");
-    }
-    {
-      RECREATE(sail_int)(&zghz3407);
-      CONVERT_OF(sail_int, mach_int)(&zghz3407, ztop);
-      RECREATE(sail_int)(&zghz3408);
-      CONVERT_OF(sail_int, mach_int)(&zghz3408, zbase);
-      RECREATE(sail_int)(&zghz3409);
-      sub_int(&zghz3409, zghz3407, zghz3408);
-      zcbz374 = CONVERT_OF(mach_int, sail_int)(zghz3409);
-    }
-    goto finish_match_596;
-  }
-case_597: ;
-finish_match_596: ;
-  KILL(zoptionzIz8izCiz9zK)(&zgaz3442);
-end_function_599: ;
-  return zcbz374;
-end_block_exception_600: ;
-
-  return INT64_C(0xdeadc0de);
-}
-
-
-
-static void finish_sailgen_getCapLength(void)
-{
-  KILL(sail_int)(&zghz3411);
-  KILL(sail_int)(&zghz3410);
-  KILL(sail_int)(&zghz3409);
-  KILL(sail_int)(&zghz3408);
-  KILL(sail_int)(&zghz3407);
-}
-
-static bool sailgen_inCapBoundsNoWrap(struct zCapability, uint64_t, int64_t);
-
-sail_int zghz3412;
-sail_int zghz3413;
-sail_int zghz3414;
-sail_int zghz3415;
-lbits zghz3416;
-sail_int zghz3417;
-
-static void startup_sailgen_inCapBoundsNoWrap(void)
-{
-  CREATE(sail_int)(&zghz3412);
-  CREATE(sail_int)(&zghz3413);
-  CREATE(sail_int)(&zghz3414);
-  CREATE(sail_int)(&zghz3415);
-  CREATE(lbits)(&zghz3416);
-  CREATE(sail_int)(&zghz3417);
-}
-
-static bool sailgen_inCapBoundsNoWrap(struct zCapability zcap, uint64_t zaddr, int64_t zsizze)
-{
-  __label__ case_604, case_603, finish_match_602, end_function_605, end_block_exception_606;
-
-  bool zcbz375;
-  int64_t za;
-  {
-    RECREATE(lbits)(&zghz3416);
-    CONVERT_OF(lbits, fbits)(&zghz3416, zaddr, UINT64_C(32) , true);
-    RECREATE(sail_int)(&zghz3417);
-    sail_unsigned(&zghz3417, zghz3416);
-    za = CONVERT_OF(mach_int, sail_int)(zghz3417);
-  }
-  struct zoptionzIz8izCiz9zK zgaz3444;
-  CREATE(zoptionzIz8izCiz9zK)(&zgaz3444);
-  sailgen_getCapBounds(&zgaz3444, zcap);
-  {
-    if (zgaz3444.kind != Kind_zNonezIz8izCiz9zK) goto case_604;
-    zcbz375 = false;
-    goto finish_match_602;
-  }
-case_604: ;
-  {
-    /* complete */
-    int64_t zbase;
-    zbase = CONVERT_OF(mach_int, sail_int)(zgaz3444.variants.zSomezIz8izCiz9zK.ztup0);
-    int64_t ztop;
-    ztop = CONVERT_OF(mach_int, sail_int)(zgaz3444.variants.zSomezIz8izCiz9zK.ztup1);
-    bool zgaz3446;
-    {
-      RECREATE(sail_int)(&zghz3414);
-      CONVERT_OF(sail_int, mach_int)(&zghz3414, za);
-      RECREATE(sail_int)(&zghz3415);
-      CONVERT_OF(sail_int, mach_int)(&zghz3415, zbase);
-      zgaz3446 = gteq(zghz3414, zghz3415);
-    }
-    bool zgsz3752;
-    if (zgaz3446) {
-      int64_t zgaz3445;
-      zgaz3445 = (za + zsizze);
-      {
-        RECREATE(sail_int)(&zghz3412);
-        CONVERT_OF(sail_int, mach_int)(&zghz3412, zgaz3445);
-        RECREATE(sail_int)(&zghz3413);
-        CONVERT_OF(sail_int, mach_int)(&zghz3413, ztop);
-        zgsz3752 = lteq(zghz3412, zghz3413);
-      }
-    } else {  zgsz3752 = false;  }
-    zcbz375 = zgsz3752;
-    goto finish_match_602;
-  }
-case_603: ;
-finish_match_602: ;
-  KILL(zoptionzIz8izCiz9zK)(&zgaz3444);
-end_function_605: ;
-  return zcbz375;
-end_block_exception_606: ;
-
-  return false;
-}
-
-
-
-static void finish_sailgen_inCapBoundsNoWrap(void)
-{
-  KILL(sail_int)(&zghz3417);
-  KILL(lbits)(&zghz3416);
-  KILL(sail_int)(&zghz3415);
-  KILL(sail_int)(&zghz3414);
-  KILL(sail_int)(&zghz3413);
-  KILL(sail_int)(&zghz3412);
-}
-
-static bool sailgen_capReservedValid(struct zCapability);
-
-static bool sailgen_capReservedValid(struct zCapability zcap)
-{
-  __label__ end_function_608, end_block_exception_609;
-
-  bool zcbz376;
-  bool zgaz3449;
-  {
-    uint64_t zgaz3447;
-    zgaz3447 = zcap.zreserved_0;
-    zgaz3449 = (zgaz3447 == UINT64_C(0b00));
-  }
-  bool zgsz3755;
-  if (zgaz3449) {
-    uint64_t zgaz3448;
-    zgaz3448 = zcap.zreserved_1;
-    zgsz3755 = (zgaz3448 == UINT64_C(0b0));
-  } else {  zgsz3755 = false;  }
-  zcbz376 = zgsz3755;
-end_function_608: ;
-  return zcbz376;
-end_block_exception_609: ;
-
-  return false;
-}
-
-static struct zCapability sailgen_clearTagIf(struct zCapability, bool);
-
-struct zCapability zghz3418;
-
-static void startup_sailgen_clearTagIf(void)
-{
-}
-
-static struct zCapability sailgen_clearTagIf(struct zCapability zcap, bool zcond)
-{
-  __label__ end_function_611, end_block_exception_612;
-
-  struct zCapability zghz3418;
-  bool zgaz3451;
-  {
-    bool zgaz3450;
-    zgaz3450 = zcap.ztag;
-    bool zgsz3756;
-    if (zgaz3450) {  zgsz3756 = sailgen_not(zcond);  } else {  zgsz3756 = false;  }
-    zgaz3451 = zgsz3756;
-  }
-  zghz3418 = zcap;
-  zghz3418.ztag = zgaz3451;
-end_function_611: ;
-  return zghz3418;
-end_block_exception_612: ;
-  struct zCapability zcbz3113 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  return zcbz3113;
-}
-
-
-
-static void finish_sailgen_clearTagIf(void)
-{
-}
-
-static bool zsys_legalizze_malformed_permission_on_load;
-static void create_letbind_26(void) {
-
-
-  bool zgsz3758;
-  zgsz3758 = false;
-  zsys_legalizze_malformed_permission_on_load = zgsz3758;
-let_end_613: ;
-}
-static void kill_letbind_26(void) {
-}
-
-static bool sailgen_capBoundsEqual(struct zCapability, struct zCapability);
-
-sail_int zghz3419;
-sail_int zghz3420;
-sail_int zghz3421;
-sail_int zghz3422;
-
-static void startup_sailgen_capBoundsEqual(void)
-{
-  CREATE(sail_int)(&zghz3419);
-  CREATE(sail_int)(&zghz3420);
-  CREATE(sail_int)(&zghz3421);
-  CREATE(sail_int)(&zghz3422);
-}
-
-// struct tuple_(%union zoptionzIz8izCiz9zK, %union zoptionzIz8izCiz9zK)
-struct ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9 {
-  struct zoptionzIz8izCiz9zK ztup0;
-  struct zoptionzIz8izCiz9zK ztup1;
-};
 
 static void COPY(ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9)(struct ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9 *rop, const struct ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9 op) {
   COPY(zoptionzIz8izCiz9zK)(&rop->ztup0, op.ztup0);
@@ -10775,168 +595,6 @@ static bool EQUAL(ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzopti
   return EQUAL(zoptionzIz8izCiz9zK)(op1.ztup0, op2.ztup0) && EQUAL(zoptionzIz8izCiz9zK)(op1.ztup1, op2.ztup1);
 }
 
-static bool sailgen_capBoundsEqual(struct zCapability zc1, struct zCapability zc2)
-{
-  __label__ case_618, case_617, case_616, finish_match_615, end_function_619, end_block_exception_620;
-
-  bool zcbz378;
-  struct ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9 zgaz3454;
-  CREATE(ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9)(&zgaz3454);
-  {
-    struct zoptionzIz8izCiz9zK zgaz3452;
-    CREATE(zoptionzIz8izCiz9zK)(&zgaz3452);
-    sailgen_getCapBounds(&zgaz3452, zc1);
-    struct zoptionzIz8izCiz9zK zgaz3453;
-    CREATE(zoptionzIz8izCiz9zK)(&zgaz3453);
-    sailgen_getCapBounds(&zgaz3453, zc2);
-    COPY(zoptionzIz8izCiz9zK)(&((&zgaz3454)->ztup0), zgaz3452);
-    COPY(zoptionzIz8izCiz9zK)(&((&zgaz3454)->ztup1), zgaz3453);
-    KILL(zoptionzIz8izCiz9zK)(&zgaz3453);
-    KILL(zoptionzIz8izCiz9zK)(&zgaz3452);
-  }
-  {
-    if (zgaz3454.ztup0.kind != Kind_zNonezIz8izCiz9zK) goto case_618;
-    zcbz378 = false;
-    goto finish_match_615;
-  }
-case_618: ;
-  {
-    if (zgaz3454.ztup1.kind != Kind_zNonezIz8izCiz9zK) goto case_617;
-    zcbz378 = false;
-    goto finish_match_615;
-  }
-case_617: ;
-  {
-    /* complete */
-    /* complete */
-    int64_t zbase1;
-    zbase1 = CONVERT_OF(mach_int, sail_int)(zgaz3454.ztup0.variants.zSomezIz8izCiz9zK.ztup0);
-    int64_t ztop1;
-    ztop1 = CONVERT_OF(mach_int, sail_int)(zgaz3454.ztup0.variants.zSomezIz8izCiz9zK.ztup1);
-    int64_t zbase2;
-    zbase2 = CONVERT_OF(mach_int, sail_int)(zgaz3454.ztup1.variants.zSomezIz8izCiz9zK.ztup0);
-    int64_t ztop2;
-    ztop2 = CONVERT_OF(mach_int, sail_int)(zgaz3454.ztup1.variants.zSomezIz8izCiz9zK.ztup1);
-    bool zgaz3455;
-    {
-      RECREATE(sail_int)(&zghz3421);
-      CONVERT_OF(sail_int, mach_int)(&zghz3421, zbase1);
-      RECREATE(sail_int)(&zghz3422);
-      CONVERT_OF(sail_int, mach_int)(&zghz3422, zbase2);
-      zgaz3455 = eq_int(zghz3421, zghz3422);
-    }
-    bool zgsz3761;
-    if (zgaz3455) {
-      {
-        RECREATE(sail_int)(&zghz3419);
-        CONVERT_OF(sail_int, mach_int)(&zghz3419, ztop1);
-        RECREATE(sail_int)(&zghz3420);
-        CONVERT_OF(sail_int, mach_int)(&zghz3420, ztop2);
-        zgsz3761 = eq_int(zghz3419, zghz3420);
-      }
-    } else {  zgsz3761 = false;  }
-    zcbz378 = zgsz3761;
-    goto finish_match_615;
-  }
-case_616: ;
-finish_match_615: ;
-  KILL(ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9)(&zgaz3454);
-end_function_619: ;
-  return zcbz378;
-end_block_exception_620: ;
-
-  return false;
-}
-
-
-
-static void finish_sailgen_capBoundsEqual(void)
-{
-  KILL(sail_int)(&zghz3422);
-  KILL(sail_int)(&zghz3421);
-  KILL(sail_int)(&zghz3420);
-  KILL(sail_int)(&zghz3419);
-}
-
-static struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_setCapAddr(struct zCapability, uint64_t);
-
-struct zCapability zghz3423;
-
-static void startup_sailgen_setCapAddr(void)
-{
-}
-
-static struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_setCapAddr(struct zCapability zc, uint64_t zaddr)
-{
-  __label__ end_function_622, end_block_exception_623;
-
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zcbz379;
-  struct zCapability zghz3423;
-  {
-    zghz3423 = zc;
-    zghz3423.zaddress = zaddr;
-  }
-  bool zrepresentable;
-  zrepresentable = sailgen_capBoundsEqual(zc, zghz3423);
-  zcbz379.ztup0 = zrepresentable;
-  zcbz379.ztup1 = zghz3423;
-end_function_622: ;
-  return zcbz379;
-end_block_exception_623: ;
-  struct zCapability zcbz3115 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zcbz3114 = { .ztup0 = false, .ztup1 = zcbz3115 };
-  return zcbz3114;
-}
-
-
-
-static void finish_sailgen_setCapAddr(void)
-{
-}
-
-static void sailgen_capToString(sail_string *rop, struct zCapability);
-
-lbits zghz3424;
-lbits zghz3425;
-lbits zghz3426;
-lbits zghz3427;
-struct zEncMetadata zghz3428;
-struct zArchPerms zghz3429;
-lbits zghz3430;
-sail_int zghz3431;
-sail_int zghz3432;
-lbits zghz3433;
-lbits zghz3434;
-sail_int zghz3435;
-lbits zghz3436;
-lbits zghz3437;
-lbits zghz3438;
-
-static void startup_sailgen_capToString(void)
-{
-  CREATE(lbits)(&zghz3424);
-  CREATE(lbits)(&zghz3425);
-  CREATE(lbits)(&zghz3426);
-  CREATE(lbits)(&zghz3427);
-
-
-  CREATE(lbits)(&zghz3430);
-  CREATE(sail_int)(&zghz3431);
-  CREATE(sail_int)(&zghz3432);
-  CREATE(lbits)(&zghz3433);
-  CREATE(lbits)(&zghz3434);
-  CREATE(sail_int)(&zghz3435);
-  CREATE(lbits)(&zghz3436);
-  CREATE(lbits)(&zghz3437);
-  CREATE(lbits)(&zghz3438);
-}
-
-// struct tuple_(%string, %bool)
-struct ztuple_z8z5stringzCz0z5boolz9 {
-  sail_string ztup0;
-  bool ztup1;
-};
-
 static void COPY(ztuple_z8z5stringzCz0z5boolz9)(struct ztuple_z8z5stringzCz0z5boolz9 *rop, const struct ztuple_z8z5stringzCz0z5boolz9 op) {
   COPY(sail_string)(&rop->ztup0, op.ztup0);
   rop->ztup1 = op.ztup1;
@@ -10957,13 +615,6 @@ static void KILL(ztuple_z8z5stringzCz0z5boolz9)(struct ztuple_z8z5stringzCz0z5bo
 static bool EQUAL(ztuple_z8z5stringzCz0z5boolz9)(struct ztuple_z8z5stringzCz0z5boolz9 op1, struct ztuple_z8z5stringzCz0z5boolz9 op2) {
   return EQUAL(sail_string)(op1.ztup0, op2.ztup0) && EQUAL(bool)(op1.ztup1, op2.ztup1);
 }
-
-// struct tuple_(%string, %string, %bool)
-struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 {
-  sail_string ztup0;
-  sail_string ztup1;
-  bool ztup2;
-};
 
 static void COPY(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 *rop, const struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 op) {
   COPY(sail_string)(&rop->ztup0, op.ztup0);
@@ -10990,866 +641,10394 @@ static bool EQUAL(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(struct ztuple_z8z5s
   return EQUAL(sail_string)(op1.ztup0, op2.ztup0) && EQUAL(sail_string)(op1.ztup1, op2.ztup1) && EQUAL(bool)(op1.ztup2, op2.ztup2);
 }
 
-static void sailgen_capToString(sail_string *zcbz380, struct zCapability zcap)
+struct zexception *current_exception = NULL;
+
+bool have_exception = false;
+
+sail_string *throw_location = NULL;
+
+int64_t zlog2_xlen;
+
+
+int64_t zlog2_xlen_bytes;
+
+
+int64_t zxlen_bytes;
+
+
+int64_t zxlen;
+
+
+int64_t zasidlen;
+
+
+struct zArchPerms znull_perms;
+
+
+int64_t zlog2_cap_sizze;
+
+
+int64_t zcap_sd_perms_width;
+
+
+int64_t zcap_reserved_1_width;
+
+
+int64_t zcap_reserved_0_width;
+
+
+int64_t zcap_mantissa_width;
+
+
+int64_t zcap_E_width;
+
+
+int64_t zcap_AP_M_width;
+
+
+bool zcap_use_L8;
+
+
+uint64_t znull_ap_m;
+
+
+uint64_t zinfinite_ap_m;
+
+
+int64_t zcap_sizze;
+
+
+int64_t zcap_addr_width;
+
+
+int64_t zcap_len_width;
+
+
+int64_t zcap_max_addr;
+
+
+int64_t zcap_xe_width;
+
+
+int64_t zcap_max_E;
+
+
+int64_t zcap_min_E;
+
+
+int64_t zlvlbits;
+
+
+struct zCapability znull_cap;
+
+
+struct zCapability zinfinite_cap;
+
+
+bool zsys_legalizze_malformed_permission_on_load;
+
+
+// register zTestCap
+struct zCapability zTestCap;
+
+// register zTestAddr
+uint64_t zTestAddr;
+
+// register zTestLen
+uint64_t zTestLen;
+
+static const size_t SAIL_TEST_COUNT = 0;
+static unit (*const SAIL_TESTS[1])(unit) = {
+  NULL
+};
+static const char* const SAIL_TEST_NAMES[1] = {
+  NULL
+};
+
+bool sailgen_neq_int(sail_int zx, sail_int zy)
 {
-  __label__ case_629, finish_match_628, end_function_640, end_block_exception_641, end_function_667;
+  bool z8zE0;
+  bool z2zE572;
+  z2zE572 = eq_int(zx, zy);
+  z8zE0 = not(z2zE572);
+end_function_659: ;
+  return z8zE0;
+end_block_exception_660: ;
 
-  struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 zgaz3461;
-  CREATE(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgaz3461);
+  return false;
+}
+
+lbits zghz30;
+
+void startup_sailgen_sail_ones(void)
+{    CREATE(lbits)(&zghz30);
+}
+
+void sailgen_sail_ones(lbits *z8zE2, sail_int zn)
+{
+  RECREATE(lbits)(&zghz30);
+  zeros(&zghz30, zn);
+  not_bits((*(&z8zE2)), zghz30);
+end_function_655: ;
+  goto end_function_671;
+end_block_exception_656: ;
+  goto end_function_671;
+end_function_671: ;
+}
+
+
+
+void finish_sailgen_sail_ones(void)
+{    KILL(lbits)(&zghz30);
+}
+
+bool sailgen_not(bool zb)
+{
+  bool z8zE3;
+  z8zE3 = not(zb);
+end_function_653: ;
+  return z8zE3;
+end_block_exception_654: ;
+
+  return false;
+}
+
+void sailgen_zzero_extend(lbits *z8zE4, sail_int zm, lbits zv)
+{
+  zero_extend((*(&z8zE4)), zv, zm);
+end_function_651: ;
+  goto end_function_670;
+end_block_exception_652: ;
+  goto end_function_670;
+end_function_670: ;
+}
+
+void sailgen_zzeros_implicit(lbits *z8zE5, sail_int zn)
+{
+  zeros((*(&z8zE5)), zn);
+end_function_649: ;
+  goto end_function_669;
+end_block_exception_650: ;
+  goto end_function_669;
+end_function_669: ;
+}
+
+void sailgen_ones(lbits *z8zE6, sail_int zn)
+{
+  sailgen_sail_ones((*(&z8zE6)), zn);
+end_function_647: ;
+  goto end_function_668;
+end_block_exception_648: ;
+  goto end_function_668;
+end_function_668: ;
+}
+
+uint64_t sailgen_bool_bits_forwards(bool zargz3)
+{
+  uint64_t z8zE7;
+  uint64_t z3zE850;
   {
-    __label__ case_627, case_626, finish_match_625;
-
-    struct zoptionzIz8bzCbz9zK zgaz3456;
-    CREATE(zoptionzIz8bzCbz9zK)(&zgaz3456);
-    sailgen_getCapBoundsBits(&zgaz3456, zcap);
-    {
-      if (zgaz3456.kind != Kind_zNonezIz8bzCbz9zK) goto case_627;
-      struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 zgsz3770;
-      CREATE(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgsz3770);
-      COPY(sail_string)(&((&zgsz3770)->ztup0), "0 (malformed)");
-      COPY(sail_string)(&((&zgsz3770)->ztup1), "0 (malformed)");
-      zgsz3770.ztup2 = true;
-      COPY(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgaz3461, zgsz3770);
-      KILL(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgsz3770);
-      goto finish_match_625;
-    }
-  case_627: ;
-    {
-      /* complete */
-      uint64_t zbase;
-      zbase = CONVERT_OF(fbits, lbits)(zgaz3456.variants.zSomezIz8bzCbz9zK.ztup0, true);
-      uint64_t ztop;
-      ztop = CONVERT_OF(fbits, lbits)(zgaz3456.variants.zSomezIz8bzCbz9zK.ztup1, true);
-      sail_string zgaz3459;
-      CREATE(sail_string)(&zgaz3459);
-      {
-        RECREATE(lbits)(&zghz3438);
-        CONVERT_OF(lbits, fbits)(&zghz3438, zbase, UINT64_C(32) , true);
-        string_of_lbits(&zgaz3459, zghz3438);
-      }
-      sail_string zgaz3460;
-      CREATE(sail_string)(&zgaz3460);
-      {
-        uint64_t zgaz3458;
-        {
-          int64_t zgaz3457;
-          zgaz3457 = (zcap_len_width + INT64_C(3));
-          {
-            RECREATE(sail_int)(&zghz3435);
-            CONVERT_OF(sail_int, mach_int)(&zghz3435, zgaz3457);
-            RECREATE(lbits)(&zghz3436);
-            CONVERT_OF(lbits, fbits)(&zghz3436, ztop, UINT64_C(33) , true);
-            RECREATE(lbits)(&zghz3437);
-            sailgen_zzero_extend(&zghz3437, zghz3435, zghz3436);
-            zgaz3458 = CONVERT_OF(fbits, lbits)(zghz3437, true);
-          }
-        }
-        {
-          RECREATE(lbits)(&zghz3434);
-          CONVERT_OF(lbits, fbits)(&zghz3434, zgaz3458, UINT64_C(36) , true);
-          string_of_lbits(&zgaz3460, zghz3434);
-        }
-      }
-      struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 zgsz3768;
-      CREATE(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgsz3768);
-      COPY(sail_string)(&((&zgsz3768)->ztup0), zgaz3459);
-      COPY(sail_string)(&((&zgsz3768)->ztup1), zgaz3460);
-      zgsz3768.ztup2 = false;
-      COPY(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgaz3461, zgsz3768);
-      KILL(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgsz3768);
-      KILL(sail_string)(&zgaz3460);
-      KILL(sail_string)(&zgaz3459);
-      goto finish_match_625;
-    }
-  case_626: ;
-  finish_match_625: ;
-    KILL(zoptionzIz8bzCbz9zK)(&zgaz3456);
+    bool zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE852;
+    z3zE852 = eq_bool(zp0z3, true);
+    if (!(z3zE852)) {  goto case_639;  }
+    z3zE850 = UINT64_C(0b1);
+    goto finish_match_637;
   }
-  sail_string zgsz3772;
-  CREATE(sail_string)(&zgsz3772);
+case_639: ;
   {
-    __label__ case_634, finish_match_633;
+    bool zuz3329;
+    zuz3329 = zargz3;
+    bool z3zE851;
+    z3zE851 = eq_bool(zuz3329, false);
+    if (!(z3zE851)) {  goto case_638;  }
+    z3zE850 = UINT64_C(0b0);
+    goto finish_match_637;
+  }
+case_638: ;
+finish_match_637: ;
+  z8zE7 = z3zE850;
+end_function_640: ;
+  return z8zE7;
+end_block_exception_641: ;
 
-    sail_string zbase_str;
-    CREATE(sail_string)(&zbase_str);
-    COPY(sail_string)(&zbase_str, zgaz3461.ztup0);
-    sail_string ztop_str;
-    CREATE(sail_string)(&ztop_str);
-    COPY(sail_string)(&ztop_str, zgaz3461.ztup1);
-    bool zbounds_malformed;
-    zbounds_malformed = zgaz3461.ztup2;
-    sail_string zlen_str;
-    CREATE(sail_string)(&zlen_str);
-    {
-      uint64_t zgaz3527;
-      {
-        int64_t zgaz3525;
-        zgaz3525 = (zcap_len_width + INT64_C(3));
-        int64_t zgaz3526;
-        zgaz3526 = sailgen_getCapLength(zcap);
-        {
-          RECREATE(sail_int)(&zghz3431);
-          CONVERT_OF(sail_int, mach_int)(&zghz3431, zgaz3525);
-          RECREATE(sail_int)(&zghz3432);
-          CONVERT_OF(sail_int, mach_int)(&zghz3432, zgaz3526);
-          RECREATE(lbits)(&zghz3433);
-          sailgen_to_bits(&zghz3433, zghz3431, zghz3432);
-          zgaz3527 = CONVERT_OF(fbits, lbits)(zghz3433, true);
-        }
-      }
-      {
-        RECREATE(lbits)(&zghz3430);
-        CONVERT_OF(lbits, fbits)(&zghz3430, zgaz3527, UINT64_C(36) , true);
-        string_of_lbits(&zlen_str, zghz3430);
-      }
-    }
-    struct ztuple_z8z5stringzCz0z5boolz9 zgaz3486;
-    CREATE(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3486);
-    {
-      __label__ case_632, case_631, finish_match_630;
+  return UINT64_C(0);
+}
 
-      struct zoptionzIRArchPermszK zgaz3462;
-      CREATE(zoptionzIRArchPermszK)(&zgaz3462);
-      sailgen_getArchPerms(&zgaz3462, zcap);
-      {
-        if (zgaz3462.kind != Kind_zNonezIRArchPermszK) goto case_632;
-        struct ztuple_z8z5stringzCz0z5boolz9 zgsz3776;
-        CREATE(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3776);
-        COPY(sail_string)(&((&zgsz3776)->ztup0), "(malformed)");
-        zgsz3776.ztup1 = true;
-        COPY(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3486, zgsz3776);
-        KILL(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3776);
-        goto finish_match_630;
-      }
-    case_632: ;
-      {
-        /* complete */
-        struct zArchPerms zghz3429;
-        zghz3429 = zgaz3462.variants.zSomezIRArchPermszK;
-        sail_string zgaz3485;
-        CREATE(sail_string)(&zgaz3485);
-        {
-          sail_string zgaz3483;
-          CREATE(sail_string)(&zgaz3483);
-          {
-            bool zgaz3463;
-            zgaz3463 = zghz3429.zR;
-            if (zgaz3463) {  COPY(sail_string)(&zgaz3483, "R");  } else {  COPY(sail_string)(&zgaz3483, "");  }
-          }
-          sail_string zgaz3484;
-          CREATE(sail_string)(&zgaz3484);
-          {
-            sail_string zgaz3481;
-            CREATE(sail_string)(&zgaz3481);
-            {
-              bool zgaz3464;
-              zgaz3464 = zghz3429.zW;
-              if (zgaz3464) {  COPY(sail_string)(&zgaz3481, "W");  } else {  COPY(sail_string)(&zgaz3481, "");  }
-            }
-            sail_string zgaz3482;
-            CREATE(sail_string)(&zgaz3482);
-            {
-              sail_string zgaz3479;
-              CREATE(sail_string)(&zgaz3479);
-              {
-                bool zgaz3465;
-                zgaz3465 = zghz3429.zC;
-                if (zgaz3465) {  COPY(sail_string)(&zgaz3479, "C");  } else {  COPY(sail_string)(&zgaz3479, "");  }
-              }
-              sail_string zgaz3480;
-              CREATE(sail_string)(&zgaz3480);
-              {
-                sail_string zgaz3477;
-                CREATE(sail_string)(&zgaz3477);
-                {
-                  bool zgaz3466;
-                  zgaz3466 = zghz3429.zX;
-                  if (zgaz3466) {  COPY(sail_string)(&zgaz3477, "X");  } else {  COPY(sail_string)(&zgaz3477, "");  }
-                }
-                sail_string zgaz3478;
-                CREATE(sail_string)(&zgaz3478);
-                {
-                  sail_string zgaz3475;
-                  CREATE(sail_string)(&zgaz3475);
-                  {
-                    bool zgaz3467;
-                    zgaz3467 = zghz3429.zLM;
-                    if (zgaz3467) {  COPY(sail_string)(&zgaz3475, "Lm");  } else {  COPY(sail_string)(&zgaz3475, "");  }
-                  }
-                  sail_string zgaz3476;
-                  CREATE(sail_string)(&zgaz3476);
-                  {
-                    sail_string zgaz3473;
-                    CREATE(sail_string)(&zgaz3473);
-                    {
-                      bool zgaz3468;
-                      zgaz3468 = zghz3429.zASR;
-                      if (zgaz3468) {  COPY(sail_string)(&zgaz3473, "Asr");  } else {
-                        COPY(sail_string)(&zgaz3473, "");
-                      }
-                    }
-                    sail_string zgaz3474;
-                    CREATE(sail_string)(&zgaz3474);
-                    {
-                      sail_string zgaz3471;
-                      CREATE(sail_string)(&zgaz3471);
-                      {
-                        bool zgaz3469;
-                        zgaz3469 = zghz3429.zSL;
-                        if (zgaz3469) {  COPY(sail_string)(&zgaz3471, "Sl");  } else {
-                          COPY(sail_string)(&zgaz3471, "");
-                        }
-                      }
-                      sail_string zgaz3472;
-                      CREATE(sail_string)(&zgaz3472);
-                      {
-                        bool zgaz3470;
-                        zgaz3470 = zghz3429.zEL;
-                        if (zgaz3470) {  COPY(sail_string)(&zgaz3472, "El");  } else {
-                          COPY(sail_string)(&zgaz3472, "");
-                        }
-                      }
-                      concat_str(&zgaz3474, zgaz3471, zgaz3472);
-                      KILL(sail_string)(&zgaz3472);
-                      KILL(sail_string)(&zgaz3471);
-                    }
-                    concat_str(&zgaz3476, zgaz3473, zgaz3474);
-                    KILL(sail_string)(&zgaz3474);
-                    KILL(sail_string)(&zgaz3473);
-                  }
-                  concat_str(&zgaz3478, zgaz3475, zgaz3476);
-                  KILL(sail_string)(&zgaz3476);
-                  KILL(sail_string)(&zgaz3475);
-                }
-                concat_str(&zgaz3480, zgaz3477, zgaz3478);
-                KILL(sail_string)(&zgaz3478);
-                KILL(sail_string)(&zgaz3477);
-              }
-              concat_str(&zgaz3482, zgaz3479, zgaz3480);
-              KILL(sail_string)(&zgaz3480);
-              KILL(sail_string)(&zgaz3479);
-            }
-            concat_str(&zgaz3484, zgaz3481, zgaz3482);
-            KILL(sail_string)(&zgaz3482);
-            KILL(sail_string)(&zgaz3481);
-          }
-          concat_str(&zgaz3485, zgaz3483, zgaz3484);
-          KILL(sail_string)(&zgaz3484);
-          KILL(sail_string)(&zgaz3483);
-        }
-        struct ztuple_z8z5stringzCz0z5boolz9 zgsz3774;
-        CREATE(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3774);
-        COPY(sail_string)(&((&zgsz3774)->ztup0), zgaz3485);
-        zgsz3774.ztup1 = false;
-        COPY(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3486, zgsz3774);
-        KILL(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3774);
-        KILL(sail_string)(&zgaz3485);
-        goto finish_match_630;
-      }
-    case_631: ;
-    finish_match_630: ;
-      KILL(zoptionzIRArchPermszK)(&zgaz3462);
-    }
-    sail_string zgsz3778;
-    CREATE(sail_string)(&zgsz3778);
-    {
-      __label__ case_636, finish_match_635;
+uint64_t sailgen_bool_bits_forwards_infallible(bool zargz3)
+{
+  uint64_t z8zE8;
+  uint64_t z3zE853;
+  {
+    bool zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE855;
+    z3zE855 = eq_bool(zp0z3, true);
+    if (!(z3zE855)) {  goto case_644;  }
+    z3zE853 = UINT64_C(0b1);
+    goto finish_match_642;
+  }
+case_644: ;
+  {
+    bool zuz3330;
+    zuz3330 = zargz3;
+    bool z3zE854;
+    z3zE854 = eq_bool(zuz3330, false);
+    if (!(z3zE854)) {  goto case_643;  }
+    z3zE853 = UINT64_C(0b0);
+    goto finish_match_642;
+  }
+case_643: ;
+finish_match_642: ;
+  z8zE8 = z3zE853;
+end_function_645: ;
+  return z8zE8;
+end_block_exception_646: ;
 
-      sail_string zarch_perms_str;
-      CREATE(sail_string)(&zarch_perms_str);
-      COPY(sail_string)(&zarch_perms_str, zgaz3486.ztup0);
-      bool zperms_malformed;
-      zperms_malformed = zgaz3486.ztup1;
-      struct ztuple_z8z5stringzCz0z5boolz9 zgaz3489;
-      CREATE(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3489);
-      {
-        bool zgaz3488;
-        {
-          bool zgaz3487;
-          zgaz3487 = sailgen_capReservedValid(zcap);
-          zgaz3488 = sailgen_not(zgaz3487);
-        }
-        if (zgaz3488) {
-          struct ztuple_z8z5stringzCz0z5boolz9 zgsz3780;
-          CREATE(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3780);
-          COPY(sail_string)(&((&zgsz3780)->ztup0), " (has non-zero reserved bits)");
-          zgsz3780.ztup1 = true;
-          COPY(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3489, zgsz3780);
-          KILL(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3780);
-        } else {
-          struct ztuple_z8z5stringzCz0z5boolz9 zgsz3779;
-          CREATE(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3779);
-          COPY(sail_string)(&((&zgsz3779)->ztup0), "");
-          zgsz3779.ztup1 = false;
-          COPY(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3489, zgsz3779);
-          KILL(ztuple_z8z5stringzCz0z5boolz9)(&zgsz3779);
-        }
-      }
-      sail_string zgsz3781;
-      CREATE(sail_string)(&zgsz3781);
-      {
-        sail_string zres_str;
-        CREATE(sail_string)(&zres_str);
-        COPY(sail_string)(&zres_str, zgaz3489.ztup0);
-        bool zreserved_malformed;
-        zreserved_malformed = zgaz3489.ztup1;
-        sail_string zraw_str;
-        CREATE(sail_string)(&zraw_str);
-        {
-          bool zgaz3521;
-          {
-            if (zbounds_malformed) {  zgaz3521 = true;  } else {
-              bool zgsz3782;
-              if (zperms_malformed) {  zgsz3782 = true;  } else {  zgsz3782 = zreserved_malformed;  }
-              zgaz3521 = zgsz3782;
-            }
-          }
-          if (zgaz3521) {
-            sail_string zgaz3524;
-            CREATE(sail_string)(&zgaz3524);
-            {
-              uint64_t zgaz3523;
-              {
-                struct zEncMetadata zghz3428;
-                zghz3428 = sailgen_capToMetadataBits(zcap);
-                zgaz3523 = zghz3428.zbits;
-              }
-              {
-                RECREATE(lbits)(&zghz3427);
-                CONVERT_OF(lbits, fbits)(&zghz3427, zgaz3523, UINT64_C(32) , true);
-                string_of_lbits(&zgaz3524, zghz3427);
-              }
-            }
-            concat_str(&zraw_str, " raw:", zgaz3524);
-            KILL(sail_string)(&zgaz3524);
-          } else {  COPY(sail_string)(&zraw_str, "");  }
-        }
-        sail_string zcheri_mode;
-        CREATE(sail_string)(&zcheri_mode);
-        {
-          __label__ case_639, case_638, finish_match_637;
+  return UINT64_C(0);
+}
 
-          enum zExecutionMode zgaz3520;
-          zgaz3520 = sailgen_getCapMode(zcap);
-          {
-            if ((zCapPtrMode != zgaz3520)) goto case_639;
-            COPY(sail_string)(&zcheri_mode, "CapPtrMode");
-            goto finish_match_637;
-          }
-        case_639: ;
-          {
-            /* complete */
-            COPY(sail_string)(&zcheri_mode, "Integer");
-            goto finish_match_637;
-          }
-        case_638: ;
-        finish_match_637: ;
-        }
-        sail_string zgaz3519;
-        CREATE(sail_string)(&zgaz3519);
-        {
-          sail_string zgaz3517;
-          CREATE(sail_string)(&zgaz3517);
-          {
-            bool zgaz3490;
-            zgaz3490 = zcap.ztag;
-            if (zgaz3490) {  COPY(sail_string)(&zgaz3517, "1");  } else {  COPY(sail_string)(&zgaz3517, "0");  }
-          }
-          sail_string zgaz3518;
-          CREATE(sail_string)(&zgaz3518);
-          {
-            sail_string zgaz3516;
-            CREATE(sail_string)(&zgaz3516);
-            {
-              sail_string zgaz3514;
-              CREATE(sail_string)(&zgaz3514);
-              {
-                uint64_t zgaz3491;
-                zgaz3491 = zcap.zaddress;
-                {
-                  RECREATE(lbits)(&zghz3426);
-                  CONVERT_OF(lbits, fbits)(&zghz3426, zgaz3491, UINT64_C(32) , true);
-                  string_of_lbits(&zgaz3514, zghz3426);
-                }
-              }
-              sail_string zgaz3515;
-              CREATE(sail_string)(&zgaz3515);
-              {
-                sail_string zgaz3513;
-                CREATE(sail_string)(&zgaz3513);
-                {
-                  sail_string zgaz3512;
-                  CREATE(sail_string)(&zgaz3512);
-                  {
-                    sail_string zgaz3511;
-                    CREATE(sail_string)(&zgaz3511);
-                    {
-                      sail_string zgaz3510;
-                      CREATE(sail_string)(&zgaz3510);
-                      {
-                        sail_string zgaz3509;
-                        CREATE(sail_string)(&zgaz3509);
-                        {
-                          sail_string zgaz3508;
-                          CREATE(sail_string)(&zgaz3508);
-                          {
-                            sail_string zgaz3507;
-                            CREATE(sail_string)(&zgaz3507);
-                            {
-                              sail_string zgaz3505;
-                              CREATE(sail_string)(&zgaz3505);
-                              {
-                                bool zgaz3492;
-                                zgaz3492 = zcap.zsealed;
-                                if (zgaz3492) {  COPY(sail_string)(&zgaz3505, "1");  } else {
-                                  COPY(sail_string)(&zgaz3505, "0");
-                                }
-                              }
-                              sail_string zgaz3506;
-                              CREATE(sail_string)(&zgaz3506);
-                              {
-                                sail_string zgaz3504;
-                                CREATE(sail_string)(&zgaz3504);
-                                {
-                                  sail_string zgaz3503;
-                                  CREATE(sail_string)(&zgaz3503);
-                                  {
-                                    sail_string zgaz3502;
-                                    CREATE(sail_string)(&zgaz3502);
-                                    {
-                                      sail_string zgaz3500;
-                                      CREATE(sail_string)(&zgaz3500);
-                                      {
-                                        uint64_t zgaz3493;
-                                        zgaz3493 = zcap.zsd_perms;
-                                        {
-                                          RECREATE(lbits)(&zghz3425);
-                                          CONVERT_OF(lbits, fbits)(&zghz3425, zgaz3493, UINT64_C(2) , true);
-                                          string_of_lbits(&zgaz3500, zghz3425);
-                                        }
-                                      }
-                                      sail_string zgaz3501;
-                                      CREATE(sail_string)(&zgaz3501);
-                                      {
-                                        sail_string zgaz3499;
-                                        CREATE(sail_string)(&zgaz3499);
-                                        {
-                                          sail_string zgaz3497;
-                                          CREATE(sail_string)(&zgaz3497);
-                                          {
-                                            uint64_t zgaz3494;
-                                            zgaz3494 = zcap.zcl;
-                                            {
-                                              RECREATE(lbits)(&zghz3424);
-                                              CONVERT_OF(lbits, fbits)(&zghz3424, zgaz3494, UINT64_C(1) , true);
-                                              string_of_lbits(&zgaz3497, zghz3424);
-                                            }
-                                          }
-                                          sail_string zgaz3498;
-                                          CREATE(sail_string)(&zgaz3498);
-                                          {
-                                            sail_string zgaz3496;
-                                            CREATE(sail_string)(&zgaz3496);
-                                            {
-                                              sail_string zgaz3495;
-                                              CREATE(sail_string)(&zgaz3495);
-                                              concat_str(&zgaz3495, zraw_str, zres_str);
-                                              concat_str(&zgaz3496, zcheri_mode, zgaz3495);
-                                              KILL(sail_string)(&zgaz3495);
-                                            }
-                                            concat_str(&zgaz3498, " mode:", zgaz3496);
-                                            KILL(sail_string)(&zgaz3496);
-                                          }
-                                          concat_str(&zgaz3499, zgaz3497, zgaz3498);
-                                          KILL(sail_string)(&zgaz3498);
-                                          KILL(sail_string)(&zgaz3497);
-                                        }
-                                        concat_str(&zgaz3501, " level:", zgaz3499);
-                                        KILL(sail_string)(&zgaz3499);
-                                      }
-                                      concat_str(&zgaz3502, zgaz3500, zgaz3501);
-                                      KILL(sail_string)(&zgaz3501);
-                                      KILL(sail_string)(&zgaz3500);
-                                    }
-                                    concat_str(&zgaz3503, " sdperms:", zgaz3502);
-                                    KILL(sail_string)(&zgaz3502);
-                                  }
-                                  concat_str(&zgaz3504, zarch_perms_str, zgaz3503);
-                                  KILL(sail_string)(&zgaz3503);
-                                }
-                                concat_str(&zgaz3506, " perms:", zgaz3504);
-                                KILL(sail_string)(&zgaz3504);
-                              }
-                              concat_str(&zgaz3507, zgaz3505, zgaz3506);
-                              KILL(sail_string)(&zgaz3506);
-                              KILL(sail_string)(&zgaz3505);
-                            }
-                            concat_str(&zgaz3508, " sealed:", zgaz3507);
-                            KILL(sail_string)(&zgaz3507);
-                          }
-                          concat_str(&zgaz3509, zlen_str, zgaz3508);
-                          KILL(sail_string)(&zgaz3508);
-                        }
-                        concat_str(&zgaz3510, " length:", zgaz3509);
-                        KILL(sail_string)(&zgaz3509);
-                      }
-                      concat_str(&zgaz3511, ztop_str, zgaz3510);
-                      KILL(sail_string)(&zgaz3510);
-                    }
-                    concat_str(&zgaz3512, " top:", zgaz3511);
-                    KILL(sail_string)(&zgaz3511);
-                  }
-                  concat_str(&zgaz3513, zbase_str, zgaz3512);
-                  KILL(sail_string)(&zgaz3512);
-                }
-                concat_str(&zgaz3515, " base:", zgaz3513);
-                KILL(sail_string)(&zgaz3513);
-              }
-              concat_str(&zgaz3516, zgaz3514, zgaz3515);
-              KILL(sail_string)(&zgaz3515);
-              KILL(sail_string)(&zgaz3514);
-            }
-            concat_str(&zgaz3518, " address:", zgaz3516);
-            KILL(sail_string)(&zgaz3516);
-          }
-          concat_str(&zgaz3519, zgaz3517, zgaz3518);
-          KILL(sail_string)(&zgaz3518);
-          KILL(sail_string)(&zgaz3517);
-        }
-        concat_str(&zgsz3781, "t:", zgaz3519);
-        KILL(sail_string)(&zgaz3519);
-        KILL(sail_string)(&zcheri_mode);
-        KILL(sail_string)(&zraw_str);
-        KILL(sail_string)(&zres_str);
-        goto finish_match_635;
-      }
-    case_636: ;
-      sail_match_failure("capToString");
-    finish_match_635: ;
-      COPY(sail_string)(&zgsz3778, zgsz3781);
-      KILL(sail_string)(&zgsz3781);
-      KILL(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3489);
-      KILL(sail_string)(&zarch_perms_str);
-      goto finish_match_633;
-    }
-  case_634: ;
-    sail_match_failure("capToString");
-  finish_match_633: ;
-    COPY(sail_string)(&zgsz3772, zgsz3778);
-    KILL(sail_string)(&zgsz3778);
-    KILL(ztuple_z8z5stringzCz0z5boolz9)(&zgaz3486);
-    KILL(sail_string)(&zlen_str);
-    KILL(sail_string)(&ztop_str);
-    KILL(sail_string)(&zbase_str);
-    goto finish_match_628;
+bool sailgen_bool_bits_backwards(uint64_t zargz3)
+{
+  bool z8zE9;
+  bool z3zE844;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE846;
+    z3zE846 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE846)) {  goto case_629;  }
+    z3zE844 = true;
+    goto finish_match_627;
   }
 case_629: ;
-  sail_match_failure("capToString");
-finish_match_628: ;
-  COPY(sail_string)((*(&zcbz380)), zgsz3772);
-  KILL(sail_string)(&zgsz3772);
-  KILL(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&zgaz3461);
-end_function_640: ;
+  {
+    z3zE844 = false;
+    goto finish_match_627;
+  }
+case_628: ;
+finish_match_627: ;
+  z8zE9 = z3zE844;
+end_function_630: ;
+  return z8zE9;
+end_block_exception_631: ;
+
+  return false;
+}
+
+bool sailgen_bool_bits_backwards_infallible(uint64_t zargz3)
+{
+  bool z8zE10;
+  bool z3zE847;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE849;
+    z3zE849 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE849)) {  goto case_634;  }
+    z3zE847 = true;
+    goto finish_match_632;
+  }
+case_634: ;
+  {
+    z3zE847 = false;
+    goto finish_match_632;
+  }
+case_633: ;
+finish_match_632: ;
+  z8zE10 = z3zE847;
+end_function_635: ;
+  return z8zE10;
+end_block_exception_636: ;
+
+  return false;
+}
+
+sail_int zghz31;
+
+void startup_sailgen_to_bits(void)
+{    CREATE(sail_int)(&zghz31);
+}
+
+void sailgen_to_bits(lbits *z8zE11, sail_int zl, sail_int zn)
+{
+  {
+    RECREATE(sail_int)(&zghz31);
+    CONVERT_OF(sail_int, mach_int)(&zghz31, INT64_C(0));
+    get_slice_int((*(&z8zE11)), zl, zn, zghz31);
+  }
+end_function_625: ;
   goto end_function_667;
-end_block_exception_641: ;
+end_block_exception_626: ;
   goto end_function_667;
 end_function_667: ;
 }
 
 
 
-static void finish_sailgen_capToString(void)
-{
-  KILL(lbits)(&zghz3438);
-  KILL(lbits)(&zghz3437);
-  KILL(lbits)(&zghz3436);
-  KILL(sail_int)(&zghz3435);
-  KILL(lbits)(&zghz3434);
-  KILL(lbits)(&zghz3433);
-  KILL(sail_int)(&zghz3432);
-  KILL(sail_int)(&zghz3431);
-  KILL(lbits)(&zghz3430);
-  KILL(lbits)(&zghz3427);
-  KILL(lbits)(&zghz3426);
-  KILL(lbits)(&zghz3425);
-  KILL(lbits)(&zghz3424);
+void finish_sailgen_to_bits(void)
+{    KILL(sail_int)(&zghz31);
 }
 
-static uint64_t sailgen_getRepresentableAlignmentMask(uint64_t);
+sail_int zghz32;
+sail_int zghz33;
 
-struct zCapability zghz3439;
-sail_int zghz3440;
-lbits zghz3441;
-lbits zghz3442;
-sail_int zghz3443;
-lbits zghz3444;
-
-static void startup_sailgen_getRepresentableAlignmentMask(void)
+void startup_sailgen_z8operatorz0zI_uz9(void)
 {
-
-  CREATE(sail_int)(&zghz3440);
-  CREATE(lbits)(&zghz3441);
-  CREATE(lbits)(&zghz3442);
-  CREATE(sail_int)(&zghz3443);
-  CREATE(lbits)(&zghz3444);
+  CREATE(sail_int)(&zghz32);
+  CREATE(sail_int)(&zghz33);
 }
 
-static uint64_t sailgen_getRepresentableAlignmentMask(uint64_t zlen)
+bool sailgen_z8operatorz0zI_uz9(lbits zx, lbits zy)
 {
-  __label__ case_644, finish_match_643, end_function_645, end_block_exception_646;
+  bool z8zE12;
+  RECREATE(sail_int)(&zghz32);
+  sail_unsigned(&zghz32, zx);
+  RECREATE(sail_int)(&zghz33);
+  sail_unsigned(&zghz33, zy);
+  z8zE12 = lt(zghz32, zghz33);
+end_function_623: ;
+  return z8zE12;
+end_block_exception_624: ;
 
-  uint64_t zcbz381;
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgaz3529;
+  return false;
+}
+
+
+
+void finish_sailgen_z8operatorz0zI_uz9(void)
+{
+  KILL(sail_int)(&zghz33);
+  KILL(sail_int)(&zghz32);
+}
+
+sail_int zghz34;
+sail_int zghz35;
+
+void startup_sailgen_z8operatorz0zK_uz9(void)
+{
+  CREATE(sail_int)(&zghz34);
+  CREATE(sail_int)(&zghz35);
+}
+
+bool sailgen_z8operatorz0zK_uz9(lbits zx, lbits zy)
+{
+  bool z8zE13;
+  RECREATE(sail_int)(&zghz34);
+  sail_unsigned(&zghz34, zx);
+  RECREATE(sail_int)(&zghz35);
+  sail_unsigned(&zghz35, zy);
+  z8zE13 = gt(zghz34, zghz35);
+end_function_621: ;
+  return z8zE13;
+end_block_exception_622: ;
+
+  return false;
+}
+
+
+
+void finish_sailgen_z8operatorz0zK_uz9(void)
+{
+  KILL(sail_int)(&zghz35);
+  KILL(sail_int)(&zghz34);
+}
+
+void create_letbind_0(void) {
+
+  int64_t z3zE0;
+  z3zE0 = INT64_C(5);
+  zlog2_xlen = z3zE0;
+let_end_12: ;
+}
+void kill_letbind_0(void) {
+}
+
+void create_letbind_1(void) {
+
+  int64_t z3zE1;
+  z3zE1 = INT64_C(2);
+  zlog2_xlen_bytes = z3zE1;
+let_end_13: ;
+}
+void kill_letbind_1(void) {
+}
+
+void create_letbind_2(void) {
+
+  int64_t z3zE2;
+  z3zE2 = INT64_C(4);
+  zxlen_bytes = z3zE2;
+let_end_14: ;
+}
+void kill_letbind_2(void) {
+}
+
+void create_letbind_3(void) {
+
+  int64_t z3zE3;
+  z3zE3 = INT64_C(32);
+  zxlen = z3zE3;
+let_end_15: ;
+}
+void kill_letbind_3(void) {
+}
+
+void create_letbind_4(void) {
+
+  int64_t z3zE4;
+  z3zE4 = INT64_C(9);
+  zasidlen = z3zE4;
+let_end_16: ;
+}
+void kill_letbind_4(void) {
+}
+
+sail_int zghz36;
+sail_int zghz37;
+
+void startup_sailgen_MAX(void)
+{
+  CREATE(sail_int)(&zghz36);
+  CREATE(sail_int)(&zghz37);
+}
+
+void sailgen_MAX(sail_int *z8zE14, sail_int zn)
+{
+  RECREATE(sail_int)(&zghz36);
+  pow2(&zghz36, zn);
   {
-    uint64_t zgaz3528;
-    zgaz3528 = (UINT64_C(0b0) << 32) | zlen;
-    zgaz3529 = sailgen_setCapBounds(zinfinite_cap, UINT64_C(0x00000000), zgaz3528);
+    RECREATE(sail_int)(&zghz37);
+    CONVERT_OF(sail_int, mach_int)(&zghz37, INT64_C(1));
+    sub_int((*(&z8zE14)), zghz36, zghz37);
   }
+end_function_619: ;
+  goto end_function_666;
+end_block_exception_620: ;
+  goto end_function_666;
+end_function_666: ;
+}
+
+
+
+void finish_sailgen_MAX(void)
+{
+  KILL(sail_int)(&zghz37);
+  KILL(sail_int)(&zghz36);
+}
+
+uint64_t sailgen_execution_mode_encdec_forwards(enum zExecutionMode zargz3)
+{
+  uint64_t z8zE15;
+  uint64_t z3zE838;
   {
-    bool z_exact;
-    z_exact = zgaz3529.ztup0;
-    struct zCapability zghz3439;
-    zghz3439 = zgaz3529.ztup1;
-    bool zgaz3530;
-    zgaz3530 = zghz3439.zinternal_exponent;
-    if (zgaz3530) {
-      int64_t ze;
-      ze = zghz3439.zE;
+    if ((zIntPtrMode != zargz3)) goto case_611;
+    z3zE838 = UINT64_C(0b1);
+    goto finish_match_609;
+  }
+case_611: ;
+  {
+    /* complete */
+    z3zE838 = UINT64_C(0b0);
+    goto finish_match_609;
+  }
+case_610: ;
+finish_match_609: ;
+  z8zE15 = z3zE838;
+end_function_612: ;
+  return z8zE15;
+end_block_exception_613: ;
+
+  return UINT64_C(0);
+}
+
+uint64_t sailgen_execution_mode_encdec_forwards_infallible(enum zExecutionMode zargz3)
+{
+  uint64_t z8zE16;
+  uint64_t z3zE841;
+  {
+    if ((zIntPtrMode != zargz3)) goto case_616;
+    z3zE841 = UINT64_C(0b1);
+    goto finish_match_614;
+  }
+case_616: ;
+  {
+    /* complete */
+    z3zE841 = UINT64_C(0b0);
+    goto finish_match_614;
+  }
+case_615: ;
+finish_match_614: ;
+  z8zE16 = z3zE841;
+end_function_617: ;
+  return z8zE16;
+end_block_exception_618: ;
+
+  return UINT64_C(0);
+}
+
+enum zExecutionMode sailgen_execution_mode_encdec_backwards(uint64_t zargz3)
+{
+  enum zExecutionMode z8zE17;
+  enum zExecutionMode z3zE832;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE834;
+    z3zE834 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE834)) {  goto case_601;  }
+    z3zE832 = zIntPtrMode;
+    goto finish_match_599;
+  }
+case_601: ;
+  {
+    z3zE832 = zCapPtrMode;
+    goto finish_match_599;
+  }
+case_600: ;
+finish_match_599: ;
+  z8zE17 = z3zE832;
+end_function_602: ;
+  return z8zE17;
+end_block_exception_603: ;
+
+  return ((enum zExecutionMode)0);
+}
+
+enum zExecutionMode sailgen_execution_mode_encdec_backwards_infallible(uint64_t zargz3)
+{
+  enum zExecutionMode z8zE18;
+  enum zExecutionMode z3zE835;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE837;
+    z3zE837 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE837)) {  goto case_606;  }
+    z3zE835 = zIntPtrMode;
+    goto finish_match_604;
+  }
+case_606: ;
+  {
+    z3zE835 = zCapPtrMode;
+    goto finish_match_604;
+  }
+case_605: ;
+finish_match_604: ;
+  z8zE18 = z3zE835;
+end_function_607: ;
+  return z8zE18;
+end_block_exception_608: ;
+
+  return ((enum zExecutionMode)0);
+}
+
+bool sailgen_execution_mode_encdec_forwards_matches(enum zExecutionMode zargz3)
+{
+  bool z8zE19;
+  bool z3zE828;
+  {
+    if ((zIntPtrMode != zargz3)) goto case_596;
+    z3zE828 = true;
+    goto finish_match_593;
+  }
+case_596: ;
+  {
+    if ((zCapPtrMode != zargz3)) goto case_595;
+    z3zE828 = true;
+    goto finish_match_593;
+  }
+case_595: ;
+  {
+    z3zE828 = false;
+    goto finish_match_593;
+  }
+case_594: ;
+finish_match_593: ;
+  z8zE19 = z3zE828;
+end_function_597: ;
+  return z8zE19;
+end_block_exception_598: ;
+
+  return false;
+}
+
+void create_letbind_5(void) {
+
+  struct zArchPerms z3zE6;
+  struct zArchPerms z3zE5;
+  z3zE5.zASR = false;
+  z3zE5.zC = false;
+  z3zE5.zEL = false;
+  z3zE5.zLM = false;
+  z3zE5.zR = false;
+  z3zE5.zSL = false;
+  z3zE5.zW = false;
+  z3zE5.zX = false;
+  z3zE6 = z3zE5;
+  znull_perms = z3zE6;
+let_end_21: ;
+}
+void kill_letbind_5(void) {
+}
+
+void create_letbind_6(void) {
+
+  int64_t z3zE7;
+  z3zE7 = INT64_C(3);
+  zlog2_cap_sizze = z3zE7;
+let_end_22: ;
+}
+void kill_letbind_6(void) {
+}
+
+void create_letbind_7(void) {
+
+  int64_t z3zE8;
+  z3zE8 = INT64_C(2);
+  zcap_sd_perms_width = z3zE8;
+let_end_23: ;
+}
+void kill_letbind_7(void) {
+}
+
+void create_letbind_8(void) {
+
+  int64_t z3zE9;
+  z3zE9 = INT64_C(1);
+  zcap_reserved_1_width = z3zE9;
+let_end_24: ;
+}
+void kill_letbind_8(void) {
+}
+
+void create_letbind_9(void) {
+
+  int64_t z3zE10;
+  z3zE10 = INT64_C(2);
+  zcap_reserved_0_width = z3zE10;
+let_end_25: ;
+}
+void kill_letbind_9(void) {
+}
+
+void create_letbind_10(void) {
+
+  int64_t z3zE11;
+  z3zE11 = INT64_C(10);
+  zcap_mantissa_width = z3zE11;
+let_end_26: ;
+}
+void kill_letbind_10(void) {
+}
+
+void create_letbind_11(void) {
+
+  int64_t z3zE12;
+  z3zE12 = INT64_C(5);
+  zcap_E_width = z3zE12;
+let_end_27: ;
+}
+void kill_letbind_11(void) {
+}
+
+void create_letbind_12(void) {
+
+  int64_t z3zE13;
+  z3zE13 = INT64_C(5);
+  zcap_AP_M_width = z3zE13;
+let_end_28: ;
+}
+void kill_letbind_12(void) {
+}
+
+void create_letbind_13(void) {
+
+  bool z3zE14;
+  z3zE14 = true;
+  zcap_use_L8 = z3zE14;
+let_end_29: ;
+}
+void kill_letbind_13(void) {
+}
+
+struct zEncMetadata zghz38;
+struct zEncMetadata zghz39;
+
+void startup_sailgen_Mk_EncMetadata(void)
+{
+
+
+}
+
+struct zEncMetadata sailgen_Mk_EncMetadata(uint64_t zv)
+{
+  struct zEncMetadata zghz38;
+  struct zEncMetadata zghz39;
+  zghz39.zbits = zv;
+  zghz38 = zghz39;
+end_function_591: ;
+  return zghz38;
+end_block_exception_592: ;
+  struct zEncMetadata z8zE84 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE84;
+}
+
+
+
+void finish_sailgen_Mk_EncMetadata(void)
+{
+}
+
+uint64_t sailgen__get_EncMetadata_AP_M(struct zEncMetadata zv)
+{
+  uint64_t z8zE21;
+  uint64_t z2zE564;
+  z2zE564 = zv.zbits;
+  z8zE21 = (safe_rshift(UINT64_MAX, 64 - 5) & (z2zE564 >> INT64_C(25)));
+end_function_589: ;
+  return z8zE21;
+end_block_exception_590: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz310;
+struct zEncMetadata zghz311;
+lbits zghz312;
+sail_int zghz313;
+sail_int zghz314;
+lbits zghz315;
+lbits zghz316;
+
+void startup_sailgen__update_EncMetadata_AP_M(void)
+{
+
+
+  CREATE(lbits)(&zghz312);
+  CREATE(sail_int)(&zghz313);
+  CREATE(sail_int)(&zghz314);
+  CREATE(lbits)(&zghz315);
+  CREATE(lbits)(&zghz316);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_AP_M(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz310;
+  uint64_t z2zE563;
+  {
+    uint64_t z2zE562;
+    z2zE562 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz312);
+      CONVERT_OF(lbits, fbits)(&zghz312, z2zE562, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz313);
+      CONVERT_OF(sail_int, mach_int)(&zghz313, INT64_C(29));
+      RECREATE(sail_int)(&zghz314);
+      CONVERT_OF(sail_int, mach_int)(&zghz314, INT64_C(25));
+      RECREATE(lbits)(&zghz315);
+      CONVERT_OF(lbits, fbits)(&zghz315, zx, UINT64_C(5) , true);
+      RECREATE(lbits)(&zghz316);
+      vector_update_subrange_lbits(&zghz316, zghz312, zghz313, zghz314, zghz315);
+      z2zE563 = CONVERT_OF(fbits, lbits)(zghz316, true);
+    }
+  }
+  struct zEncMetadata zghz311;
+  zghz311 = zv;
+  zghz311.zbits = z2zE563;
+  zghz310 = zghz311;
+end_function_587: ;
+  return zghz310;
+end_block_exception_588: ;
+  struct zEncMetadata z8zE85 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE85;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_AP_M(void)
+{
+  KILL(lbits)(&zghz316);
+  KILL(lbits)(&zghz315);
+  KILL(sail_int)(&zghz314);
+  KILL(sail_int)(&zghz313);
+  KILL(lbits)(&zghz312);
+}
+
+uint64_t sailgen__get_EncMetadata_BE(struct zEncMetadata zv)
+{
+  uint64_t z8zE23;
+  uint64_t z2zE561;
+  z2zE561 = zv.zbits;
+  z8zE23 = (safe_rshift(UINT64_MAX, 64 - 2) & (z2zE561 >> INT64_C(0)));
+end_function_585: ;
+  return z8zE23;
+end_block_exception_586: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz317;
+struct zEncMetadata zghz318;
+lbits zghz319;
+sail_int zghz320;
+sail_int zghz321;
+lbits zghz322;
+lbits zghz323;
+
+void startup_sailgen__update_EncMetadata_BE(void)
+{
+
+
+  CREATE(lbits)(&zghz319);
+  CREATE(sail_int)(&zghz320);
+  CREATE(sail_int)(&zghz321);
+  CREATE(lbits)(&zghz322);
+  CREATE(lbits)(&zghz323);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_BE(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz317;
+  uint64_t z2zE560;
+  {
+    uint64_t z2zE559;
+    z2zE559 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz319);
+      CONVERT_OF(lbits, fbits)(&zghz319, z2zE559, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz320);
+      CONVERT_OF(sail_int, mach_int)(&zghz320, INT64_C(1));
+      RECREATE(sail_int)(&zghz321);
+      CONVERT_OF(sail_int, mach_int)(&zghz321, INT64_C(0));
+      RECREATE(lbits)(&zghz322);
+      CONVERT_OF(lbits, fbits)(&zghz322, zx, UINT64_C(2) , true);
+      RECREATE(lbits)(&zghz323);
+      vector_update_subrange_lbits(&zghz323, zghz319, zghz320, zghz321, zghz322);
+      z2zE560 = CONVERT_OF(fbits, lbits)(zghz323, true);
+    }
+  }
+  struct zEncMetadata zghz318;
+  zghz318 = zv;
+  zghz318.zbits = z2zE560;
+  zghz317 = zghz318;
+end_function_583: ;
+  return zghz317;
+end_block_exception_584: ;
+  struct zEncMetadata z8zE86 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE86;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_BE(void)
+{
+  KILL(lbits)(&zghz323);
+  KILL(lbits)(&zghz322);
+  KILL(sail_int)(&zghz321);
+  KILL(sail_int)(&zghz320);
+  KILL(lbits)(&zghz319);
+}
+
+uint64_t sailgen__get_EncMetadata_Bm(struct zEncMetadata zv)
+{
+  uint64_t z8zE25;
+  uint64_t z2zE558;
+  z2zE558 = zv.zbits;
+  z8zE25 = (safe_rshift(UINT64_MAX, 64 - 8) & (z2zE558 >> INT64_C(2)));
+end_function_581: ;
+  return z8zE25;
+end_block_exception_582: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz324;
+struct zEncMetadata zghz325;
+lbits zghz326;
+sail_int zghz327;
+sail_int zghz328;
+lbits zghz329;
+lbits zghz330;
+
+void startup_sailgen__update_EncMetadata_Bm(void)
+{
+
+
+  CREATE(lbits)(&zghz326);
+  CREATE(sail_int)(&zghz327);
+  CREATE(sail_int)(&zghz328);
+  CREATE(lbits)(&zghz329);
+  CREATE(lbits)(&zghz330);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_Bm(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz324;
+  uint64_t z2zE557;
+  {
+    uint64_t z2zE556;
+    z2zE556 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz326);
+      CONVERT_OF(lbits, fbits)(&zghz326, z2zE556, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz327);
+      CONVERT_OF(sail_int, mach_int)(&zghz327, INT64_C(9));
+      RECREATE(sail_int)(&zghz328);
+      CONVERT_OF(sail_int, mach_int)(&zghz328, INT64_C(2));
+      RECREATE(lbits)(&zghz329);
+      CONVERT_OF(lbits, fbits)(&zghz329, zx, UINT64_C(8) , true);
+      RECREATE(lbits)(&zghz330);
+      vector_update_subrange_lbits(&zghz330, zghz326, zghz327, zghz328, zghz329);
+      z2zE557 = CONVERT_OF(fbits, lbits)(zghz330, true);
+    }
+  }
+  struct zEncMetadata zghz325;
+  zghz325 = zv;
+  zghz325.zbits = z2zE557;
+  zghz324 = zghz325;
+end_function_579: ;
+  return zghz324;
+end_block_exception_580: ;
+  struct zEncMetadata z8zE87 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE87;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_Bm(void)
+{
+  KILL(lbits)(&zghz330);
+  KILL(lbits)(&zghz329);
+  KILL(sail_int)(&zghz328);
+  KILL(sail_int)(&zghz327);
+  KILL(lbits)(&zghz326);
+}
+
+uint64_t sailgen__get_EncMetadata_CL(struct zEncMetadata zv)
+{
+  uint64_t z8zE27;
+  uint64_t z2zE555;
+  z2zE555 = zv.zbits;
+  z8zE27 = (safe_rshift(UINT64_MAX, 64 - 1) & (z2zE555 >> INT64_C(24)));
+end_function_577: ;
+  return z8zE27;
+end_block_exception_578: ;
+
+  return UINT64_C(0);
+}
+
+struct zEncMetadata zghz331;
+struct zEncMetadata zghz332;
+lbits zghz333;
+sail_int zghz334;
+sail_int zghz335;
+lbits zghz336;
+lbits zghz337;
+
+void startup_sailgen__update_EncMetadata_CL(void)
+{
+
+
+  CREATE(lbits)(&zghz333);
+  CREATE(sail_int)(&zghz334);
+  CREATE(sail_int)(&zghz335);
+  CREATE(lbits)(&zghz336);
+  CREATE(lbits)(&zghz337);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_CL(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz331;
+  uint64_t z2zE554;
+  {
+    uint64_t z2zE553;
+    z2zE553 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz333);
+      CONVERT_OF(lbits, fbits)(&zghz333, z2zE553, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz334);
+      CONVERT_OF(sail_int, mach_int)(&zghz334, INT64_C(24));
+      RECREATE(sail_int)(&zghz335);
+      CONVERT_OF(sail_int, mach_int)(&zghz335, INT64_C(24));
+      RECREATE(lbits)(&zghz336);
+      CONVERT_OF(lbits, fbits)(&zghz336, zx, UINT64_C(1) , true);
+      RECREATE(lbits)(&zghz337);
+      vector_update_subrange_lbits(&zghz337, zghz333, zghz334, zghz335, zghz336);
+      z2zE554 = CONVERT_OF(fbits, lbits)(zghz337, true);
+    }
+  }
+  struct zEncMetadata zghz332;
+  zghz332 = zv;
+  zghz332.zbits = z2zE554;
+  zghz331 = zghz332;
+end_function_575: ;
+  return zghz331;
+end_block_exception_576: ;
+  struct zEncMetadata z8zE88 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE88;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_CL(void)
+{
+  KILL(lbits)(&zghz337);
+  KILL(lbits)(&zghz336);
+  KILL(sail_int)(&zghz335);
+  KILL(sail_int)(&zghz334);
+  KILL(lbits)(&zghz333);
+}
+
+uint64_t sailgen__get_EncMetadata_CT(struct zEncMetadata zv)
+{
+  uint64_t z8zE29;
+  uint64_t z2zE552;
+  z2zE552 = zv.zbits;
+  z8zE29 = (safe_rshift(UINT64_MAX, 64 - 1) & (z2zE552 >> INT64_C(20)));
+end_function_573: ;
+  return z8zE29;
+end_block_exception_574: ;
+
+  return UINT64_C(0);
+}
+
+struct zEncMetadata zghz338;
+struct zEncMetadata zghz339;
+lbits zghz340;
+sail_int zghz341;
+sail_int zghz342;
+lbits zghz343;
+lbits zghz344;
+
+void startup_sailgen__update_EncMetadata_CT(void)
+{
+
+
+  CREATE(lbits)(&zghz340);
+  CREATE(sail_int)(&zghz341);
+  CREATE(sail_int)(&zghz342);
+  CREATE(lbits)(&zghz343);
+  CREATE(lbits)(&zghz344);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_CT(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz338;
+  uint64_t z2zE551;
+  {
+    uint64_t z2zE550;
+    z2zE550 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz340);
+      CONVERT_OF(lbits, fbits)(&zghz340, z2zE550, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz341);
+      CONVERT_OF(sail_int, mach_int)(&zghz341, INT64_C(20));
+      RECREATE(sail_int)(&zghz342);
+      CONVERT_OF(sail_int, mach_int)(&zghz342, INT64_C(20));
+      RECREATE(lbits)(&zghz343);
+      CONVERT_OF(lbits, fbits)(&zghz343, zx, UINT64_C(1) , true);
+      RECREATE(lbits)(&zghz344);
+      vector_update_subrange_lbits(&zghz344, zghz340, zghz341, zghz342, zghz343);
+      z2zE551 = CONVERT_OF(fbits, lbits)(zghz344, true);
+    }
+  }
+  struct zEncMetadata zghz339;
+  zghz339 = zv;
+  zghz339.zbits = z2zE551;
+  zghz338 = zghz339;
+end_function_571: ;
+  return zghz338;
+end_block_exception_572: ;
+  struct zEncMetadata z8zE89 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE89;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_CT(void)
+{
+  KILL(lbits)(&zghz344);
+  KILL(lbits)(&zghz343);
+  KILL(sail_int)(&zghz342);
+  KILL(sail_int)(&zghz341);
+  KILL(lbits)(&zghz340);
+}
+
+uint64_t sailgen__get_EncMetadata_EF(struct zEncMetadata zv)
+{
+  uint64_t z8zE31;
+  uint64_t z2zE549;
+  z2zE549 = zv.zbits;
+  z8zE31 = (safe_rshift(UINT64_MAX, 64 - 1) & (z2zE549 >> INT64_C(19)));
+end_function_569: ;
+  return z8zE31;
+end_block_exception_570: ;
+
+  return UINT64_C(0);
+}
+
+struct zEncMetadata zghz345;
+struct zEncMetadata zghz346;
+lbits zghz347;
+sail_int zghz348;
+sail_int zghz349;
+lbits zghz350;
+lbits zghz351;
+
+void startup_sailgen__update_EncMetadata_EF(void)
+{
+
+
+  CREATE(lbits)(&zghz347);
+  CREATE(sail_int)(&zghz348);
+  CREATE(sail_int)(&zghz349);
+  CREATE(lbits)(&zghz350);
+  CREATE(lbits)(&zghz351);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_EF(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz345;
+  uint64_t z2zE548;
+  {
+    uint64_t z2zE547;
+    z2zE547 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz347);
+      CONVERT_OF(lbits, fbits)(&zghz347, z2zE547, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz348);
+      CONVERT_OF(sail_int, mach_int)(&zghz348, INT64_C(19));
+      RECREATE(sail_int)(&zghz349);
+      CONVERT_OF(sail_int, mach_int)(&zghz349, INT64_C(19));
+      RECREATE(lbits)(&zghz350);
+      CONVERT_OF(lbits, fbits)(&zghz350, zx, UINT64_C(1) , true);
+      RECREATE(lbits)(&zghz351);
+      vector_update_subrange_lbits(&zghz351, zghz347, zghz348, zghz349, zghz350);
+      z2zE548 = CONVERT_OF(fbits, lbits)(zghz351, true);
+    }
+  }
+  struct zEncMetadata zghz346;
+  zghz346 = zv;
+  zghz346.zbits = z2zE548;
+  zghz345 = zghz346;
+end_function_567: ;
+  return zghz345;
+end_block_exception_568: ;
+  struct zEncMetadata z8zE90 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE90;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_EF(void)
+{
+  KILL(lbits)(&zghz351);
+  KILL(lbits)(&zghz350);
+  KILL(sail_int)(&zghz349);
+  KILL(sail_int)(&zghz348);
+  KILL(lbits)(&zghz347);
+}
+
+uint64_t sailgen__get_EncMetadata_L8(struct zEncMetadata zv)
+{
+  uint64_t z8zE33;
+  uint64_t z2zE546;
+  z2zE546 = zv.zbits;
+  z8zE33 = (safe_rshift(UINT64_MAX, 64 - 1) & (z2zE546 >> INT64_C(18)));
+end_function_565: ;
+  return z8zE33;
+end_block_exception_566: ;
+
+  return UINT64_C(0);
+}
+
+struct zEncMetadata zghz352;
+struct zEncMetadata zghz353;
+lbits zghz354;
+sail_int zghz355;
+sail_int zghz356;
+lbits zghz357;
+lbits zghz358;
+
+void startup_sailgen__update_EncMetadata_L8(void)
+{
+
+
+  CREATE(lbits)(&zghz354);
+  CREATE(sail_int)(&zghz355);
+  CREATE(sail_int)(&zghz356);
+  CREATE(lbits)(&zghz357);
+  CREATE(lbits)(&zghz358);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_L8(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz352;
+  uint64_t z2zE545;
+  {
+    uint64_t z2zE544;
+    z2zE544 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz354);
+      CONVERT_OF(lbits, fbits)(&zghz354, z2zE544, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz355);
+      CONVERT_OF(sail_int, mach_int)(&zghz355, INT64_C(18));
+      RECREATE(sail_int)(&zghz356);
+      CONVERT_OF(sail_int, mach_int)(&zghz356, INT64_C(18));
+      RECREATE(lbits)(&zghz357);
+      CONVERT_OF(lbits, fbits)(&zghz357, zx, UINT64_C(1) , true);
+      RECREATE(lbits)(&zghz358);
+      vector_update_subrange_lbits(&zghz358, zghz354, zghz355, zghz356, zghz357);
+      z2zE545 = CONVERT_OF(fbits, lbits)(zghz358, true);
+    }
+  }
+  struct zEncMetadata zghz353;
+  zghz353 = zv;
+  zghz353.zbits = z2zE545;
+  zghz352 = zghz353;
+end_function_563: ;
+  return zghz352;
+end_block_exception_564: ;
+  struct zEncMetadata z8zE91 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE91;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_L8(void)
+{
+  KILL(lbits)(&zghz358);
+  KILL(lbits)(&zghz357);
+  KILL(sail_int)(&zghz356);
+  KILL(sail_int)(&zghz355);
+  KILL(lbits)(&zghz354);
+}
+
+uint64_t sailgen__get_EncMetadata_SDP(struct zEncMetadata zv)
+{
+  uint64_t z8zE35;
+  uint64_t z2zE543;
+  z2zE543 = zv.zbits;
+  z8zE35 = (safe_rshift(UINT64_MAX, 64 - 2) & (z2zE543 >> INT64_C(30)));
+end_function_561: ;
+  return z8zE35;
+end_block_exception_562: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz359;
+struct zEncMetadata zghz360;
+lbits zghz361;
+sail_int zghz362;
+sail_int zghz363;
+lbits zghz364;
+lbits zghz365;
+
+void startup_sailgen__update_EncMetadata_SDP(void)
+{
+
+
+  CREATE(lbits)(&zghz361);
+  CREATE(sail_int)(&zghz362);
+  CREATE(sail_int)(&zghz363);
+  CREATE(lbits)(&zghz364);
+  CREATE(lbits)(&zghz365);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_SDP(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz359;
+  uint64_t z2zE542;
+  {
+    uint64_t z2zE541;
+    z2zE541 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz361);
+      CONVERT_OF(lbits, fbits)(&zghz361, z2zE541, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz362);
+      CONVERT_OF(sail_int, mach_int)(&zghz362, INT64_C(31));
+      RECREATE(sail_int)(&zghz363);
+      CONVERT_OF(sail_int, mach_int)(&zghz363, INT64_C(30));
+      RECREATE(lbits)(&zghz364);
+      CONVERT_OF(lbits, fbits)(&zghz364, zx, UINT64_C(2) , true);
+      RECREATE(lbits)(&zghz365);
+      vector_update_subrange_lbits(&zghz365, zghz361, zghz362, zghz363, zghz364);
+      z2zE542 = CONVERT_OF(fbits, lbits)(zghz365, true);
+    }
+  }
+  struct zEncMetadata zghz360;
+  zghz360 = zv;
+  zghz360.zbits = z2zE542;
+  zghz359 = zghz360;
+end_function_559: ;
+  return zghz359;
+end_block_exception_560: ;
+  struct zEncMetadata z8zE92 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE92;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_SDP(void)
+{
+  KILL(lbits)(&zghz365);
+  KILL(lbits)(&zghz364);
+  KILL(sail_int)(&zghz363);
+  KILL(sail_int)(&zghz362);
+  KILL(lbits)(&zghz361);
+}
+
+uint64_t sailgen__get_EncMetadata_TE(struct zEncMetadata zv)
+{
+  uint64_t z8zE37;
+  uint64_t z2zE540;
+  z2zE540 = zv.zbits;
+  z8zE37 = (safe_rshift(UINT64_MAX, 64 - 2) & (z2zE540 >> INT64_C(10)));
+end_function_557: ;
+  return z8zE37;
+end_block_exception_558: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz366;
+struct zEncMetadata zghz367;
+lbits zghz368;
+sail_int zghz369;
+sail_int zghz370;
+lbits zghz371;
+lbits zghz372;
+
+void startup_sailgen__update_EncMetadata_TE(void)
+{
+
+
+  CREATE(lbits)(&zghz368);
+  CREATE(sail_int)(&zghz369);
+  CREATE(sail_int)(&zghz370);
+  CREATE(lbits)(&zghz371);
+  CREATE(lbits)(&zghz372);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_TE(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz366;
+  uint64_t z2zE539;
+  {
+    uint64_t z2zE538;
+    z2zE538 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz368);
+      CONVERT_OF(lbits, fbits)(&zghz368, z2zE538, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz369);
+      CONVERT_OF(sail_int, mach_int)(&zghz369, INT64_C(11));
+      RECREATE(sail_int)(&zghz370);
+      CONVERT_OF(sail_int, mach_int)(&zghz370, INT64_C(10));
+      RECREATE(lbits)(&zghz371);
+      CONVERT_OF(lbits, fbits)(&zghz371, zx, UINT64_C(2) , true);
+      RECREATE(lbits)(&zghz372);
+      vector_update_subrange_lbits(&zghz372, zghz368, zghz369, zghz370, zghz371);
+      z2zE539 = CONVERT_OF(fbits, lbits)(zghz372, true);
+    }
+  }
+  struct zEncMetadata zghz367;
+  zghz367 = zv;
+  zghz367.zbits = z2zE539;
+  zghz366 = zghz367;
+end_function_555: ;
+  return zghz366;
+end_block_exception_556: ;
+  struct zEncMetadata z8zE93 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE93;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_TE(void)
+{
+  KILL(lbits)(&zghz372);
+  KILL(lbits)(&zghz371);
+  KILL(sail_int)(&zghz370);
+  KILL(sail_int)(&zghz369);
+  KILL(lbits)(&zghz368);
+}
+
+uint64_t sailgen__get_EncMetadata_Tm(struct zEncMetadata zv)
+{
+  uint64_t z8zE39;
+  uint64_t z2zE537;
+  z2zE537 = zv.zbits;
+  z8zE39 = (safe_rshift(UINT64_MAX, 64 - 6) & (z2zE537 >> INT64_C(12)));
+end_function_553: ;
+  return z8zE39;
+end_block_exception_554: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz373;
+struct zEncMetadata zghz374;
+lbits zghz375;
+sail_int zghz376;
+sail_int zghz377;
+lbits zghz378;
+lbits zghz379;
+
+void startup_sailgen__update_EncMetadata_Tm(void)
+{
+
+
+  CREATE(lbits)(&zghz375);
+  CREATE(sail_int)(&zghz376);
+  CREATE(sail_int)(&zghz377);
+  CREATE(lbits)(&zghz378);
+  CREATE(lbits)(&zghz379);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_Tm(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz373;
+  uint64_t z2zE536;
+  {
+    uint64_t z2zE535;
+    z2zE535 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz375);
+      CONVERT_OF(lbits, fbits)(&zghz375, z2zE535, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz376);
+      CONVERT_OF(sail_int, mach_int)(&zghz376, INT64_C(17));
+      RECREATE(sail_int)(&zghz377);
+      CONVERT_OF(sail_int, mach_int)(&zghz377, INT64_C(12));
+      RECREATE(lbits)(&zghz378);
+      CONVERT_OF(lbits, fbits)(&zghz378, zx, UINT64_C(6) , true);
+      RECREATE(lbits)(&zghz379);
+      vector_update_subrange_lbits(&zghz379, zghz375, zghz376, zghz377, zghz378);
+      z2zE536 = CONVERT_OF(fbits, lbits)(zghz379, true);
+    }
+  }
+  struct zEncMetadata zghz374;
+  zghz374 = zv;
+  zghz374.zbits = z2zE536;
+  zghz373 = zghz374;
+end_function_551: ;
+  return zghz373;
+end_block_exception_552: ;
+  struct zEncMetadata z8zE94 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE94;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_Tm(void)
+{
+  KILL(lbits)(&zghz379);
+  KILL(lbits)(&zghz378);
+  KILL(sail_int)(&zghz377);
+  KILL(sail_int)(&zghz376);
+  KILL(lbits)(&zghz375);
+}
+
+uint64_t sailgen__get_EncMetadata_reserved_0(struct zEncMetadata zv)
+{
+  uint64_t z8zE41;
+  uint64_t z2zE534;
+  z2zE534 = zv.zbits;
+  z8zE41 = (safe_rshift(UINT64_MAX, 64 - 2) & (z2zE534 >> INT64_C(21)));
+end_function_549: ;
+  return z8zE41;
+end_block_exception_550: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+struct zEncMetadata zghz380;
+struct zEncMetadata zghz381;
+lbits zghz382;
+sail_int zghz383;
+sail_int zghz384;
+lbits zghz385;
+lbits zghz386;
+
+void startup_sailgen__update_EncMetadata_reserved_0(void)
+{
+
+
+  CREATE(lbits)(&zghz382);
+  CREATE(sail_int)(&zghz383);
+  CREATE(sail_int)(&zghz384);
+  CREATE(lbits)(&zghz385);
+  CREATE(lbits)(&zghz386);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_reserved_0(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz380;
+  uint64_t z2zE533;
+  {
+    uint64_t z2zE532;
+    z2zE532 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz382);
+      CONVERT_OF(lbits, fbits)(&zghz382, z2zE532, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz383);
+      CONVERT_OF(sail_int, mach_int)(&zghz383, INT64_C(22));
+      RECREATE(sail_int)(&zghz384);
+      CONVERT_OF(sail_int, mach_int)(&zghz384, INT64_C(21));
+      RECREATE(lbits)(&zghz385);
+      CONVERT_OF(lbits, fbits)(&zghz385, zx, UINT64_C(2) , true);
+      RECREATE(lbits)(&zghz386);
+      vector_update_subrange_lbits(&zghz386, zghz382, zghz383, zghz384, zghz385);
+      z2zE533 = CONVERT_OF(fbits, lbits)(zghz386, true);
+    }
+  }
+  struct zEncMetadata zghz381;
+  zghz381 = zv;
+  zghz381.zbits = z2zE533;
+  zghz380 = zghz381;
+end_function_547: ;
+  return zghz380;
+end_block_exception_548: ;
+  struct zEncMetadata z8zE95 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE95;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_reserved_0(void)
+{
+  KILL(lbits)(&zghz386);
+  KILL(lbits)(&zghz385);
+  KILL(sail_int)(&zghz384);
+  KILL(sail_int)(&zghz383);
+  KILL(lbits)(&zghz382);
+}
+
+uint64_t sailgen__get_EncMetadata_reserved_1(struct zEncMetadata zv)
+{
+  uint64_t z8zE43;
+  uint64_t z2zE531;
+  z2zE531 = zv.zbits;
+  z8zE43 = (safe_rshift(UINT64_MAX, 64 - 1) & (z2zE531 >> INT64_C(23)));
+end_function_545: ;
+  return z8zE43;
+end_block_exception_546: ;
+
+  return UINT64_C(0);
+}
+
+struct zEncMetadata zghz387;
+struct zEncMetadata zghz388;
+lbits zghz389;
+sail_int zghz390;
+sail_int zghz391;
+lbits zghz392;
+lbits zghz393;
+
+void startup_sailgen__update_EncMetadata_reserved_1(void)
+{
+
+
+  CREATE(lbits)(&zghz389);
+  CREATE(sail_int)(&zghz390);
+  CREATE(sail_int)(&zghz391);
+  CREATE(lbits)(&zghz392);
+  CREATE(lbits)(&zghz393);
+}
+
+struct zEncMetadata sailgen__update_EncMetadata_reserved_1(struct zEncMetadata zv, uint64_t zx)
+{
+  struct zEncMetadata zghz387;
+  uint64_t z2zE530;
+  {
+    uint64_t z2zE529;
+    z2zE529 = zv.zbits;
+    {
+      RECREATE(lbits)(&zghz389);
+      CONVERT_OF(lbits, fbits)(&zghz389, z2zE529, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz390);
+      CONVERT_OF(sail_int, mach_int)(&zghz390, INT64_C(23));
+      RECREATE(sail_int)(&zghz391);
+      CONVERT_OF(sail_int, mach_int)(&zghz391, INT64_C(23));
+      RECREATE(lbits)(&zghz392);
+      CONVERT_OF(lbits, fbits)(&zghz392, zx, UINT64_C(1) , true);
+      RECREATE(lbits)(&zghz393);
+      vector_update_subrange_lbits(&zghz393, zghz389, zghz390, zghz391, zghz392);
+      z2zE530 = CONVERT_OF(fbits, lbits)(zghz393, true);
+    }
+  }
+  struct zEncMetadata zghz388;
+  zghz388 = zv;
+  zghz388.zbits = z2zE530;
+  zghz387 = zghz388;
+end_function_543: ;
+  return zghz387;
+end_block_exception_544: ;
+  struct zEncMetadata z8zE96 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE96;
+}
+
+
+
+void finish_sailgen__update_EncMetadata_reserved_1(void)
+{
+  KILL(lbits)(&zghz393);
+  KILL(lbits)(&zghz392);
+  KILL(sail_int)(&zghz391);
+  KILL(sail_int)(&zghz390);
+  KILL(lbits)(&zghz389);
+}
+
+struct zArchPerms zghz394;
+struct zArchPerms zghz395;
+struct zArchPerms zghz396;
+struct zArchPerms zghz397;
+struct zArchPerms zghz398;
+struct zArchPerms zghz399;
+struct zArchPerms zghz3100;
+struct zArchPerms zghz3101;
+struct zArchPerms zghz3102;
+struct zArchPerms zghz3103;
+struct zArchPerms zghz3104;
+struct zArchPerms zghz3105;
+struct zArchPerms zghz3106;
+struct zArchPerms zghz3107;
+
+void startup_sailgen_ap_m_encdec_forwards(void)
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_ap_m_encdec_forwards(uint64_t zargz3)
+{
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z8zE45;
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE701;
+  {
+    uint64_t zp0z3;
+    zp0z3 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zp1z3;
+    zp1z3 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE502;
+    z2zE502 = (zp1z3 == UINT64_C(0b000));
+    bool z3zE754;
+    if (z2zE502) {  z3zE754 = (zp0z3 == UINT64_C(0b00));  } else {  z3zE754 = false;  }
+    bool z3zE757;
+    z3zE757 = z3zE754;
+    if (!(z3zE757)) {  goto case_523;  }
+    enum zExecutionMode z2zE501;
+    z2zE501 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3107;
+    zghz3107.zASR = false;
+    zghz3107.zC = false;
+    zghz3107.zEL = false;
+    zghz3107.zLM = false;
+    zghz3107.zR = false;
+    zghz3107.zSL = false;
+    zghz3107.zW = false;
+    zghz3107.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE756;
+    z3zE756.ztup0 = zghz3107;
+    z3zE756.ztup1 = z2zE501;
+    z3zE701 = z3zE756;
+    goto finish_match_509;
+  }
+case_523: ;
+  {
+    uint64_t zuz3271;
+    zuz3271 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3272;
+    zuz3272 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE504;
+    z2zE504 = (zuz3272 == UINT64_C(0b001));
+    bool z3zE750;
+    if (z2zE504) {  z3zE750 = (zuz3271 == UINT64_C(0b00));  } else {  z3zE750 = false;  }
+    bool z3zE753;
+    z3zE753 = z3zE750;
+    if (!(z3zE753)) {  goto case_522;  }
+    enum zExecutionMode z2zE503;
+    z2zE503 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3106;
+    zghz3106.zASR = false;
+    zghz3106.zC = false;
+    zghz3106.zEL = false;
+    zghz3106.zLM = false;
+    zghz3106.zR = true;
+    zghz3106.zSL = false;
+    zghz3106.zW = false;
+    zghz3106.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE752;
+    z3zE752.ztup0 = zghz3106;
+    z3zE752.ztup1 = z2zE503;
+    z3zE701 = z3zE752;
+    goto finish_match_509;
+  }
+case_522: ;
+  {
+    uint64_t zuz3273;
+    zuz3273 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3274;
+    zuz3274 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE506;
+    z2zE506 = (zuz3274 == UINT64_C(0b100));
+    bool z3zE746;
+    if (z2zE506) {  z3zE746 = (zuz3273 == UINT64_C(0b00));  } else {  z3zE746 = false;  }
+    bool z3zE749;
+    z3zE749 = z3zE746;
+    if (!(z3zE749)) {  goto case_521;  }
+    enum zExecutionMode z2zE505;
+    z2zE505 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3105;
+    zghz3105.zASR = false;
+    zghz3105.zC = false;
+    zghz3105.zEL = false;
+    zghz3105.zLM = false;
+    zghz3105.zR = false;
+    zghz3105.zSL = false;
+    zghz3105.zW = true;
+    zghz3105.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE748;
+    z3zE748.ztup0 = zghz3105;
+    z3zE748.ztup1 = z2zE505;
+    z3zE701 = z3zE748;
+    goto finish_match_509;
+  }
+case_521: ;
+  {
+    uint64_t zuz3275;
+    zuz3275 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3276;
+    zuz3276 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE508;
+    z2zE508 = (zuz3276 == UINT64_C(0b101));
+    bool z3zE742;
+    if (z2zE508) {  z3zE742 = (zuz3275 == UINT64_C(0b00));  } else {  z3zE742 = false;  }
+    bool z3zE745;
+    z3zE745 = z3zE742;
+    if (!(z3zE745)) {  goto case_520;  }
+    enum zExecutionMode z2zE507;
+    z2zE507 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3104;
+    zghz3104.zASR = false;
+    zghz3104.zC = false;
+    zghz3104.zEL = false;
+    zghz3104.zLM = false;
+    zghz3104.zR = true;
+    zghz3104.zSL = false;
+    zghz3104.zW = true;
+    zghz3104.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE744;
+    z3zE744.ztup0 = zghz3104;
+    z3zE744.ztup1 = z2zE507;
+    z3zE701 = z3zE744;
+    goto finish_match_509;
+  }
+case_520: ;
+  {
+    uint64_t zuz3277;
+    zuz3277 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3278;
+    zuz3278 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(1)));
+    uint64_t zm;
+    zm = (safe_rshift(UINT64_MAX, 64 - 1) & (zargz3 >> INT64_C(0)));
+    bool z2zE510;
+    z2zE510 = (zuz3278 == UINT64_C(0b00));
+    bool z3zE738;
+    if (z2zE510) {  z3zE738 = (zuz3277 == UINT64_C(0b01));  } else {  z3zE738 = false;  }
+    bool z3zE741;
+    z3zE741 = z3zE738;
+    if (!(z3zE741)) {  goto case_519;  }
+    enum zExecutionMode z2zE509;
+    z2zE509 = sailgen_execution_mode_encdec_backwards(zm);
+    struct zArchPerms zghz3103;
+    zghz3103.zASR = true;
+    zghz3103.zC = true;
+    zghz3103.zEL = true;
+    zghz3103.zLM = true;
+    zghz3103.zR = true;
+    zghz3103.zSL = true;
+    zghz3103.zW = true;
+    zghz3103.zX = true;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE740;
+    z3zE740.ztup0 = zghz3103;
+    z3zE740.ztup1 = z2zE509;
+    z3zE701 = z3zE740;
+    goto finish_match_509;
+  }
+case_519: ;
+  {
+    uint64_t zuz3279;
+    zuz3279 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3280;
+    zuz3280 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(1)));
+    uint64_t zuz3281;
+    zuz3281 = (safe_rshift(UINT64_MAX, 64 - 1) & (zargz3 >> INT64_C(0)));
+    bool z2zE512;
+    z2zE512 = (zuz3280 == UINT64_C(0b01));
+    bool z3zE734;
+    if (z2zE512) {  z3zE734 = (zuz3279 == UINT64_C(0b01));  } else {  z3zE734 = false;  }
+    bool z3zE737;
+    z3zE737 = z3zE734;
+    if (!(z3zE737)) {  goto case_518;  }
+    enum zExecutionMode z2zE511;
+    z2zE511 = sailgen_execution_mode_encdec_backwards(zuz3281);
+    struct zArchPerms zghz3102;
+    zghz3102.zASR = false;
+    zghz3102.zC = true;
+    zghz3102.zEL = true;
+    zghz3102.zLM = true;
+    zghz3102.zR = true;
+    zghz3102.zSL = true;
+    zghz3102.zW = false;
+    zghz3102.zX = true;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE736;
+    z3zE736.ztup0 = zghz3102;
+    z3zE736.ztup1 = z2zE511;
+    z3zE701 = z3zE736;
+    goto finish_match_509;
+  }
+case_518: ;
+  {
+    uint64_t zuz3282;
+    zuz3282 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3283;
+    zuz3283 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(1)));
+    uint64_t zuz3284;
+    zuz3284 = (safe_rshift(UINT64_MAX, 64 - 1) & (zargz3 >> INT64_C(0)));
+    bool z2zE514;
+    z2zE514 = (zuz3283 == UINT64_C(0b10));
+    bool z3zE730;
+    if (z2zE514) {  z3zE730 = (zuz3282 == UINT64_C(0b01));  } else {  z3zE730 = false;  }
+    bool z3zE733;
+    z3zE733 = z3zE730;
+    if (!(z3zE733)) {  goto case_517;  }
+    enum zExecutionMode z2zE513;
+    z2zE513 = sailgen_execution_mode_encdec_backwards(zuz3284);
+    struct zArchPerms zghz3101;
+    zghz3101.zASR = false;
+    zghz3101.zC = true;
+    zghz3101.zEL = true;
+    zghz3101.zLM = true;
+    zghz3101.zR = true;
+    zghz3101.zSL = true;
+    zghz3101.zW = true;
+    zghz3101.zX = true;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE732;
+    z3zE732.ztup0 = zghz3101;
+    z3zE732.ztup1 = z2zE513;
+    z3zE701 = z3zE732;
+    goto finish_match_509;
+  }
+case_517: ;
+  {
+    uint64_t zuz3285;
+    zuz3285 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3286;
+    zuz3286 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(1)));
+    uint64_t zuz3287;
+    zuz3287 = (safe_rshift(UINT64_MAX, 64 - 1) & (zargz3 >> INT64_C(0)));
+    bool z2zE516;
+    z2zE516 = (zuz3286 == UINT64_C(0b11));
+    bool z3zE726;
+    if (z2zE516) {  z3zE726 = (zuz3285 == UINT64_C(0b01));  } else {  z3zE726 = false;  }
+    bool z3zE729;
+    z3zE729 = z3zE726;
+    if (!(z3zE729)) {  goto case_516;  }
+    enum zExecutionMode z2zE515;
+    z2zE515 = sailgen_execution_mode_encdec_backwards(zuz3287);
+    struct zArchPerms zghz3100;
+    zghz3100.zASR = false;
+    zghz3100.zC = false;
+    zghz3100.zEL = false;
+    zghz3100.zLM = false;
+    zghz3100.zR = true;
+    zghz3100.zSL = false;
+    zghz3100.zW = true;
+    zghz3100.zX = true;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE728;
+    z3zE728.ztup0 = zghz3100;
+    z3zE728.ztup1 = z2zE515;
+    z3zE701 = z3zE728;
+    goto finish_match_509;
+  }
+case_516: ;
+  {
+    uint64_t zuz3288;
+    zuz3288 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3289;
+    zuz3289 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE518;
+    z2zE518 = (zuz3289 == UINT64_C(0b011));
+    bool z3zE722;
+    if (z2zE518) {  z3zE722 = (zuz3288 == UINT64_C(0b10));  } else {  z3zE722 = false;  }
+    bool z3zE725;
+    z3zE725 = z3zE722;
+    if (!(z3zE725)) {  goto case_515;  }
+    enum zExecutionMode z2zE517;
+    z2zE517 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz399;
+    zghz399.zASR = false;
+    zghz399.zC = true;
+    zghz399.zEL = false;
+    zghz399.zLM = false;
+    zghz399.zR = true;
+    zghz399.zSL = false;
+    zghz399.zW = false;
+    zghz399.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE724;
+    z3zE724.ztup0 = zghz399;
+    z3zE724.ztup1 = z2zE517;
+    z3zE701 = z3zE724;
+    goto finish_match_509;
+  }
+case_515: ;
+  {
+    uint64_t zuz3290;
+    zuz3290 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3291;
+    zuz3291 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE520;
+    z2zE520 = (zuz3291 == UINT64_C(0b110));
+    bool z3zE718;
+    if (z2zE520) {  z3zE718 = (zuz3290 == UINT64_C(0b10));  } else {  z3zE718 = false;  }
+    bool z3zE721;
+    z3zE721 = z3zE718;
+    if (!(z3zE721)) {  goto case_514;  }
+    enum zExecutionMode z2zE519;
+    z2zE519 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz398;
+    zghz398.zASR = false;
+    zghz398.zC = true;
+    zghz398.zEL = false;
+    zghz398.zLM = true;
+    zghz398.zR = true;
+    zghz398.zSL = true;
+    zghz398.zW = true;
+    zghz398.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE720;
+    z3zE720.ztup0 = zghz398;
+    z3zE720.ztup1 = z2zE519;
+    z3zE701 = z3zE720;
+    goto finish_match_509;
+  }
+case_514: ;
+  {
+    uint64_t zuz3292;
+    zuz3292 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3293;
+    zuz3293 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE522;
+    z2zE522 = (zuz3293 == UINT64_C(0b111));
+    bool z3zE714;
+    if (z2zE522) {  z3zE714 = (zuz3292 == UINT64_C(0b10));  } else {  z3zE714 = false;  }
+    bool z3zE717;
+    z3zE717 = z3zE714;
+    if (!(z3zE717)) {  goto case_513;  }
+    enum zExecutionMode z2zE521;
+    z2zE521 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz397;
+    zghz397.zASR = false;
+    zghz397.zC = true;
+    zghz397.zEL = false;
+    zghz397.zLM = true;
+    zghz397.zR = true;
+    zghz397.zSL = false;
+    zghz397.zW = true;
+    zghz397.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE716;
+    z3zE716.ztup0 = zghz397;
+    z3zE716.ztup1 = z2zE521;
+    z3zE701 = z3zE716;
+    goto finish_match_509;
+  }
+case_513: ;
+  {
+    uint64_t zuz3294;
+    zuz3294 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3295;
+    zuz3295 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE524;
+    z2zE524 = (zuz3295 == UINT64_C(0b011));
+    bool z3zE710;
+    if (z2zE524) {  z3zE710 = (zuz3294 == UINT64_C(0b11));  } else {  z3zE710 = false;  }
+    bool z3zE713;
+    z3zE713 = z3zE710;
+    if (!(z3zE713)) {  goto case_512;  }
+    enum zExecutionMode z2zE523;
+    z2zE523 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz396;
+    zghz396.zASR = false;
+    zghz396.zC = true;
+    zghz396.zEL = true;
+    zghz396.zLM = true;
+    zghz396.zR = true;
+    zghz396.zSL = false;
+    zghz396.zW = false;
+    zghz396.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE712;
+    z3zE712.ztup0 = zghz396;
+    z3zE712.ztup1 = z2zE523;
+    z3zE701 = z3zE712;
+    goto finish_match_509;
+  }
+case_512: ;
+  {
+    uint64_t zuz3296;
+    zuz3296 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3297;
+    zuz3297 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE526;
+    z2zE526 = (zuz3297 == UINT64_C(0b110));
+    bool z3zE706;
+    if (z2zE526) {  z3zE706 = (zuz3296 == UINT64_C(0b11));  } else {  z3zE706 = false;  }
+    bool z3zE709;
+    z3zE709 = z3zE706;
+    if (!(z3zE709)) {  goto case_511;  }
+    enum zExecutionMode z2zE525;
+    z2zE525 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz395;
+    zghz395.zASR = false;
+    zghz395.zC = true;
+    zghz395.zEL = true;
+    zghz395.zLM = true;
+    zghz395.zR = true;
+    zghz395.zSL = true;
+    zghz395.zW = true;
+    zghz395.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE708;
+    z3zE708.ztup0 = zghz395;
+    z3zE708.ztup1 = z2zE525;
+    z3zE701 = z3zE708;
+    goto finish_match_509;
+  }
+case_511: ;
+  {
+    uint64_t zuz3298;
+    zuz3298 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3299;
+    zuz3299 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE528;
+    z2zE528 = (zuz3299 == UINT64_C(0b111));
+    bool z3zE702;
+    if (z2zE528) {  z3zE702 = (zuz3298 == UINT64_C(0b11));  } else {  z3zE702 = false;  }
+    bool z3zE705;
+    z3zE705 = z3zE702;
+    if (!(z3zE705)) {  goto case_510;  }
+    enum zExecutionMode z2zE527;
+    z2zE527 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz394;
+    zghz394.zASR = false;
+    zghz394.zC = true;
+    zghz394.zEL = true;
+    zghz394.zLM = true;
+    zghz394.zR = true;
+    zghz394.zSL = false;
+    zghz394.zW = true;
+    zghz394.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE704;
+    z3zE704.ztup0 = zghz394;
+    z3zE704.ztup1 = z2zE527;
+    z3zE701 = z3zE704;
+    goto finish_match_509;
+  }
+case_510: ;
+  sail_match_failure("ap_m_encdec_forwards");
+finish_match_509: ;
+  z8zE45 = z3zE701;
+end_function_524: ;
+  return z8zE45;
+end_block_exception_525: ;
+  struct zArchPerms z8zE98 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z8zE97 = { .ztup0 = z8zE98, .ztup1 = ((enum zExecutionMode)0) };
+  return z8zE97;
+}
+
+
+
+void finish_sailgen_ap_m_encdec_forwards(void)
+{
+}
+
+struct zArchPerms zghz3108;
+struct zArchPerms zghz3109;
+struct zArchPerms zghz3110;
+struct zArchPerms zghz3111;
+struct zArchPerms zghz3112;
+struct zArchPerms zghz3113;
+struct zArchPerms zghz3114;
+struct zArchPerms zghz3115;
+struct zArchPerms zghz3116;
+struct zArchPerms zghz3117;
+struct zArchPerms zghz3118;
+struct zArchPerms zghz3119;
+struct zArchPerms zghz3120;
+struct zArchPerms zghz3121;
+
+void startup_sailgen_ap_m_encdec_forwards_infallible(void)
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_ap_m_encdec_forwards_infallible(uint64_t zargz3)
+{
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z8zE46;
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE758;
+  {
+    uint64_t zp0z3;
+    zp0z3 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zp1z3;
+    zp1z3 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE502;
+    z2zE502 = (zp1z3 == UINT64_C(0b000));
+    bool z3zE811;
+    if (z2zE502) {  z3zE811 = (zp0z3 == UINT64_C(0b00));  } else {  z3zE811 = false;  }
+    bool z3zE814;
+    z3zE814 = z3zE811;
+    if (!(z3zE814)) {  goto case_540;  }
+    enum zExecutionMode z2zE501;
+    z2zE501 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3121;
+    zghz3121.zASR = false;
+    zghz3121.zC = false;
+    zghz3121.zEL = false;
+    zghz3121.zLM = false;
+    zghz3121.zR = false;
+    zghz3121.zSL = false;
+    zghz3121.zW = false;
+    zghz3121.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE813;
+    z3zE813.ztup0 = zghz3121;
+    z3zE813.ztup1 = z2zE501;
+    z3zE758 = z3zE813;
+    goto finish_match_526;
+  }
+case_540: ;
+  {
+    uint64_t zuz3300;
+    zuz3300 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3301;
+    zuz3301 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE504;
+    z2zE504 = (zuz3301 == UINT64_C(0b001));
+    bool z3zE807;
+    if (z2zE504) {  z3zE807 = (zuz3300 == UINT64_C(0b00));  } else {  z3zE807 = false;  }
+    bool z3zE810;
+    z3zE810 = z3zE807;
+    if (!(z3zE810)) {  goto case_539;  }
+    enum zExecutionMode z2zE503;
+    z2zE503 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3120;
+    zghz3120.zASR = false;
+    zghz3120.zC = false;
+    zghz3120.zEL = false;
+    zghz3120.zLM = false;
+    zghz3120.zR = true;
+    zghz3120.zSL = false;
+    zghz3120.zW = false;
+    zghz3120.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE809;
+    z3zE809.ztup0 = zghz3120;
+    z3zE809.ztup1 = z2zE503;
+    z3zE758 = z3zE809;
+    goto finish_match_526;
+  }
+case_539: ;
+  {
+    uint64_t zuz3302;
+    zuz3302 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3303;
+    zuz3303 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE506;
+    z2zE506 = (zuz3303 == UINT64_C(0b100));
+    bool z3zE803;
+    if (z2zE506) {  z3zE803 = (zuz3302 == UINT64_C(0b00));  } else {  z3zE803 = false;  }
+    bool z3zE806;
+    z3zE806 = z3zE803;
+    if (!(z3zE806)) {  goto case_538;  }
+    enum zExecutionMode z2zE505;
+    z2zE505 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3119;
+    zghz3119.zASR = false;
+    zghz3119.zC = false;
+    zghz3119.zEL = false;
+    zghz3119.zLM = false;
+    zghz3119.zR = false;
+    zghz3119.zSL = false;
+    zghz3119.zW = true;
+    zghz3119.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE805;
+    z3zE805.ztup0 = zghz3119;
+    z3zE805.ztup1 = z2zE505;
+    z3zE758 = z3zE805;
+    goto finish_match_526;
+  }
+case_538: ;
+  {
+    uint64_t zuz3304;
+    zuz3304 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3305;
+    zuz3305 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE508;
+    z2zE508 = (zuz3305 == UINT64_C(0b101));
+    bool z3zE799;
+    if (z2zE508) {  z3zE799 = (zuz3304 == UINT64_C(0b00));  } else {  z3zE799 = false;  }
+    bool z3zE802;
+    z3zE802 = z3zE799;
+    if (!(z3zE802)) {  goto case_537;  }
+    enum zExecutionMode z2zE507;
+    z2zE507 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3118;
+    zghz3118.zASR = false;
+    zghz3118.zC = false;
+    zghz3118.zEL = false;
+    zghz3118.zLM = false;
+    zghz3118.zR = true;
+    zghz3118.zSL = false;
+    zghz3118.zW = true;
+    zghz3118.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE801;
+    z3zE801.ztup0 = zghz3118;
+    z3zE801.ztup1 = z2zE507;
+    z3zE758 = z3zE801;
+    goto finish_match_526;
+  }
+case_537: ;
+  {
+    uint64_t zuz3306;
+    zuz3306 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3307;
+    zuz3307 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(1)));
+    uint64_t zm;
+    zm = (safe_rshift(UINT64_MAX, 64 - 1) & (zargz3 >> INT64_C(0)));
+    bool z2zE510;
+    z2zE510 = (zuz3307 == UINT64_C(0b00));
+    bool z3zE795;
+    if (z2zE510) {  z3zE795 = (zuz3306 == UINT64_C(0b01));  } else {  z3zE795 = false;  }
+    bool z3zE798;
+    z3zE798 = z3zE795;
+    if (!(z3zE798)) {  goto case_536;  }
+    enum zExecutionMode z2zE509;
+    z2zE509 = sailgen_execution_mode_encdec_backwards(zm);
+    struct zArchPerms zghz3117;
+    zghz3117.zASR = true;
+    zghz3117.zC = true;
+    zghz3117.zEL = true;
+    zghz3117.zLM = true;
+    zghz3117.zR = true;
+    zghz3117.zSL = true;
+    zghz3117.zW = true;
+    zghz3117.zX = true;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE797;
+    z3zE797.ztup0 = zghz3117;
+    z3zE797.ztup1 = z2zE509;
+    z3zE758 = z3zE797;
+    goto finish_match_526;
+  }
+case_536: ;
+  {
+    uint64_t zuz3308;
+    zuz3308 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3309;
+    zuz3309 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(1)));
+    uint64_t zuz3310;
+    zuz3310 = (safe_rshift(UINT64_MAX, 64 - 1) & (zargz3 >> INT64_C(0)));
+    bool z2zE512;
+    z2zE512 = (zuz3309 == UINT64_C(0b01));
+    bool z3zE791;
+    if (z2zE512) {  z3zE791 = (zuz3308 == UINT64_C(0b01));  } else {  z3zE791 = false;  }
+    bool z3zE794;
+    z3zE794 = z3zE791;
+    if (!(z3zE794)) {  goto case_535;  }
+    enum zExecutionMode z2zE511;
+    z2zE511 = sailgen_execution_mode_encdec_backwards(zuz3310);
+    struct zArchPerms zghz3116;
+    zghz3116.zASR = false;
+    zghz3116.zC = true;
+    zghz3116.zEL = true;
+    zghz3116.zLM = true;
+    zghz3116.zR = true;
+    zghz3116.zSL = true;
+    zghz3116.zW = false;
+    zghz3116.zX = true;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE793;
+    z3zE793.ztup0 = zghz3116;
+    z3zE793.ztup1 = z2zE511;
+    z3zE758 = z3zE793;
+    goto finish_match_526;
+  }
+case_535: ;
+  {
+    uint64_t zuz3311;
+    zuz3311 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3312;
+    zuz3312 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(1)));
+    uint64_t zuz3313;
+    zuz3313 = (safe_rshift(UINT64_MAX, 64 - 1) & (zargz3 >> INT64_C(0)));
+    bool z2zE514;
+    z2zE514 = (zuz3312 == UINT64_C(0b10));
+    bool z3zE787;
+    if (z2zE514) {  z3zE787 = (zuz3311 == UINT64_C(0b01));  } else {  z3zE787 = false;  }
+    bool z3zE790;
+    z3zE790 = z3zE787;
+    if (!(z3zE790)) {  goto case_534;  }
+    enum zExecutionMode z2zE513;
+    z2zE513 = sailgen_execution_mode_encdec_backwards(zuz3313);
+    struct zArchPerms zghz3115;
+    zghz3115.zASR = false;
+    zghz3115.zC = true;
+    zghz3115.zEL = true;
+    zghz3115.zLM = true;
+    zghz3115.zR = true;
+    zghz3115.zSL = true;
+    zghz3115.zW = true;
+    zghz3115.zX = true;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE789;
+    z3zE789.ztup0 = zghz3115;
+    z3zE789.ztup1 = z2zE513;
+    z3zE758 = z3zE789;
+    goto finish_match_526;
+  }
+case_534: ;
+  {
+    uint64_t zuz3314;
+    zuz3314 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3315;
+    zuz3315 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(1)));
+    uint64_t zuz3316;
+    zuz3316 = (safe_rshift(UINT64_MAX, 64 - 1) & (zargz3 >> INT64_C(0)));
+    bool z2zE516;
+    z2zE516 = (zuz3315 == UINT64_C(0b11));
+    bool z3zE783;
+    if (z2zE516) {  z3zE783 = (zuz3314 == UINT64_C(0b01));  } else {  z3zE783 = false;  }
+    bool z3zE786;
+    z3zE786 = z3zE783;
+    if (!(z3zE786)) {  goto case_533;  }
+    enum zExecutionMode z2zE515;
+    z2zE515 = sailgen_execution_mode_encdec_backwards(zuz3316);
+    struct zArchPerms zghz3114;
+    zghz3114.zASR = false;
+    zghz3114.zC = false;
+    zghz3114.zEL = false;
+    zghz3114.zLM = false;
+    zghz3114.zR = true;
+    zghz3114.zSL = false;
+    zghz3114.zW = true;
+    zghz3114.zX = true;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE785;
+    z3zE785.ztup0 = zghz3114;
+    z3zE785.ztup1 = z2zE515;
+    z3zE758 = z3zE785;
+    goto finish_match_526;
+  }
+case_533: ;
+  {
+    uint64_t zuz3317;
+    zuz3317 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3318;
+    zuz3318 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE518;
+    z2zE518 = (zuz3318 == UINT64_C(0b011));
+    bool z3zE779;
+    if (z2zE518) {  z3zE779 = (zuz3317 == UINT64_C(0b10));  } else {  z3zE779 = false;  }
+    bool z3zE782;
+    z3zE782 = z3zE779;
+    if (!(z3zE782)) {  goto case_532;  }
+    enum zExecutionMode z2zE517;
+    z2zE517 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3113;
+    zghz3113.zASR = false;
+    zghz3113.zC = true;
+    zghz3113.zEL = false;
+    zghz3113.zLM = false;
+    zghz3113.zR = true;
+    zghz3113.zSL = false;
+    zghz3113.zW = false;
+    zghz3113.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE781;
+    z3zE781.ztup0 = zghz3113;
+    z3zE781.ztup1 = z2zE517;
+    z3zE758 = z3zE781;
+    goto finish_match_526;
+  }
+case_532: ;
+  {
+    uint64_t zuz3319;
+    zuz3319 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3320;
+    zuz3320 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE520;
+    z2zE520 = (zuz3320 == UINT64_C(0b110));
+    bool z3zE775;
+    if (z2zE520) {  z3zE775 = (zuz3319 == UINT64_C(0b10));  } else {  z3zE775 = false;  }
+    bool z3zE778;
+    z3zE778 = z3zE775;
+    if (!(z3zE778)) {  goto case_531;  }
+    enum zExecutionMode z2zE519;
+    z2zE519 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3112;
+    zghz3112.zASR = false;
+    zghz3112.zC = true;
+    zghz3112.zEL = false;
+    zghz3112.zLM = true;
+    zghz3112.zR = true;
+    zghz3112.zSL = true;
+    zghz3112.zW = true;
+    zghz3112.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE777;
+    z3zE777.ztup0 = zghz3112;
+    z3zE777.ztup1 = z2zE519;
+    z3zE758 = z3zE777;
+    goto finish_match_526;
+  }
+case_531: ;
+  {
+    uint64_t zuz3321;
+    zuz3321 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3322;
+    zuz3322 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE522;
+    z2zE522 = (zuz3322 == UINT64_C(0b111));
+    bool z3zE771;
+    if (z2zE522) {  z3zE771 = (zuz3321 == UINT64_C(0b10));  } else {  z3zE771 = false;  }
+    bool z3zE774;
+    z3zE774 = z3zE771;
+    if (!(z3zE774)) {  goto case_530;  }
+    enum zExecutionMode z2zE521;
+    z2zE521 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3111;
+    zghz3111.zASR = false;
+    zghz3111.zC = true;
+    zghz3111.zEL = false;
+    zghz3111.zLM = true;
+    zghz3111.zR = true;
+    zghz3111.zSL = false;
+    zghz3111.zW = true;
+    zghz3111.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE773;
+    z3zE773.ztup0 = zghz3111;
+    z3zE773.ztup1 = z2zE521;
+    z3zE758 = z3zE773;
+    goto finish_match_526;
+  }
+case_530: ;
+  {
+    uint64_t zuz3323;
+    zuz3323 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3324;
+    zuz3324 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE524;
+    z2zE524 = (zuz3324 == UINT64_C(0b011));
+    bool z3zE767;
+    if (z2zE524) {  z3zE767 = (zuz3323 == UINT64_C(0b11));  } else {  z3zE767 = false;  }
+    bool z3zE770;
+    z3zE770 = z3zE767;
+    if (!(z3zE770)) {  goto case_529;  }
+    enum zExecutionMode z2zE523;
+    z2zE523 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3110;
+    zghz3110.zASR = false;
+    zghz3110.zC = true;
+    zghz3110.zEL = true;
+    zghz3110.zLM = true;
+    zghz3110.zR = true;
+    zghz3110.zSL = false;
+    zghz3110.zW = false;
+    zghz3110.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE769;
+    z3zE769.ztup0 = zghz3110;
+    z3zE769.ztup1 = z2zE523;
+    z3zE758 = z3zE769;
+    goto finish_match_526;
+  }
+case_529: ;
+  {
+    uint64_t zuz3325;
+    zuz3325 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3326;
+    zuz3326 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE526;
+    z2zE526 = (zuz3326 == UINT64_C(0b110));
+    bool z3zE763;
+    if (z2zE526) {  z3zE763 = (zuz3325 == UINT64_C(0b11));  } else {  z3zE763 = false;  }
+    bool z3zE766;
+    z3zE766 = z3zE763;
+    if (!(z3zE766)) {  goto case_528;  }
+    enum zExecutionMode z2zE525;
+    z2zE525 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3109;
+    zghz3109.zASR = false;
+    zghz3109.zC = true;
+    zghz3109.zEL = true;
+    zghz3109.zLM = true;
+    zghz3109.zR = true;
+    zghz3109.zSL = true;
+    zghz3109.zW = true;
+    zghz3109.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE765;
+    z3zE765.ztup0 = zghz3109;
+    z3zE765.ztup1 = z2zE525;
+    z3zE758 = z3zE765;
+    goto finish_match_526;
+  }
+case_528: ;
+  {
+    uint64_t zuz3327;
+    zuz3327 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz3328;
+    zuz3328 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE528;
+    z2zE528 = (zuz3328 == UINT64_C(0b111));
+    bool z3zE759;
+    if (z2zE528) {  z3zE759 = (zuz3327 == UINT64_C(0b11));  } else {  z3zE759 = false;  }
+    bool z3zE762;
+    z3zE762 = z3zE759;
+    if (!(z3zE762)) {  goto case_527;  }
+    enum zExecutionMode z2zE527;
+    z2zE527 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    struct zArchPerms zghz3108;
+    zghz3108.zASR = false;
+    zghz3108.zC = true;
+    zghz3108.zEL = true;
+    zghz3108.zLM = true;
+    zghz3108.zR = true;
+    zghz3108.zSL = false;
+    zghz3108.zW = true;
+    zghz3108.zX = false;
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE761;
+    z3zE761.ztup0 = zghz3108;
+    z3zE761.ztup1 = z2zE527;
+    z3zE758 = z3zE761;
+    goto finish_match_526;
+  }
+case_527: ;
+finish_match_526: ;
+  z8zE46 = z3zE758;
+end_function_541: ;
+  return z8zE46;
+end_block_exception_542: ;
+  struct zArchPerms z8zE100 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z8zE99 = { .ztup0 = z8zE100, .ztup1 = ((enum zExecutionMode)0) };
+  return z8zE99;
+}
+
+
+
+void finish_sailgen_ap_m_encdec_forwards_infallible(void)
+{
+}
+
+lbits zghz3122;
+lbits zghz3123;
+lbits zghz3124;
+lbits zghz3125;
+lbits zghz3126;
+lbits zghz3127;
+lbits zghz3128;
+lbits zghz3129;
+lbits zghz3130;
+lbits zghz3131;
+lbits zghz3132;
+lbits zghz3133;
+lbits zghz3134;
+lbits zghz3135;
+
+void startup_sailgen_ap_m_encdec_backwards(void)
+{
+  CREATE(lbits)(&zghz3122);
+  CREATE(lbits)(&zghz3123);
+  CREATE(lbits)(&zghz3124);
+  CREATE(lbits)(&zghz3125);
+  CREATE(lbits)(&zghz3126);
+  CREATE(lbits)(&zghz3127);
+  CREATE(lbits)(&zghz3128);
+  CREATE(lbits)(&zghz3129);
+  CREATE(lbits)(&zghz3130);
+  CREATE(lbits)(&zghz3131);
+  CREATE(lbits)(&zghz3132);
+  CREATE(lbits)(&zghz3133);
+  CREATE(lbits)(&zghz3134);
+  CREATE(lbits)(&zghz3135);
+}
+
+uint64_t sailgen_ap_m_encdec_backwards(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zargz3)
+{
+  uint64_t z8zE47;
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zhead_expz3;
+  zhead_expz3 = zargz3;
+  struct zoptionzIbzK z2zE358;
+  CREATE(zoptionzIbzK)(&z2zE358);
+  {
+    {
+      bool zp0z3;
+      zp0z3 = zhead_expz3.ztup0.zR;
+      bool zp1z3;
+      zp1z3 = zhead_expz3.ztup0.zW;
+      bool zp2z3;
+      zp2z3 = zhead_expz3.ztup0.zC;
+      bool zp3z3;
+      zp3z3 = zhead_expz3.ztup0.zLM;
+      bool zp4z3;
+      zp4z3 = zhead_expz3.ztup0.zEL;
+      bool zp5z3;
+      zp5z3 = zhead_expz3.ztup0.zSL;
+      bool zp6z3;
+      zp6z3 = zhead_expz3.ztup0.zX;
+      bool zp7z3;
+      zp7z3 = zhead_expz3.ztup0.zASR;
+      enum zExecutionMode zmapping0z3;
+      zmapping0z3 = zhead_expz3.ztup1;
+      bool z2zE357;
       {
-        bool zgaz3531;
-        zgaz3531 = (ze >= INT64_C(0));
-        unit zgsz3792;
-        zgsz3792 = sail_assert(zgaz3531, "src/cheri_cap_common.sail:688.17-688.18");
-      }
-      uint64_t zgaz3534;
-      {
-        sbits zgaz3533;
+        bool z2zE356;
         {
-          int64_t zgaz3532;
-          zgaz3532 = (ze + zcap_xe_width);
+          bool z2zE355;
           {
-            RECREATE(sail_int)(&zghz3443);
-            CONVERT_OF(sail_int, mach_int)(&zghz3443, zgaz3532);
-            RECREATE(lbits)(&zghz3444);
-            sailgen_ones(&zghz3444, zghz3443);
-            zgaz3533 = CONVERT_OF(sbits, lbits)(zghz3444, true);
+            bool z2zE354;
+            {
+              bool z2zE353;
+              {
+                bool z2zE352;
+                {
+                  bool z2zE351;
+                  {
+                    bool z2zE350;
+                    z2zE350 = sailgen_execution_mode_encdec_forwards_matches(zmapping0z3);
+                    bool z3zE229;
+                    if (z2zE350) {  z3zE229 = eq_bool(zp7z3, false);  } else {  z3zE229 = false;  }
+                    z2zE351 = z3zE229;
+                  }
+                  bool z3zE230;
+                  if (z2zE351) {  z3zE230 = eq_bool(zp6z3, false);  } else {  z3zE230 = false;  }
+                  z2zE352 = z3zE230;
+                }
+                bool z3zE231;
+                if (z2zE352) {  z3zE231 = eq_bool(zp5z3, false);  } else {  z3zE231 = false;  }
+                z2zE353 = z3zE231;
+              }
+              bool z3zE232;
+              if (z2zE353) {  z3zE232 = eq_bool(zp4z3, false);  } else {  z3zE232 = false;  }
+              z2zE354 = z3zE232;
+            }
+            bool z3zE233;
+            if (z2zE354) {  z3zE233 = eq_bool(zp3z3, false);  } else {  z3zE233 = false;  }
+            z2zE355 = z3zE233;
+          }
+          bool z3zE234;
+          if (z2zE355) {  z3zE234 = eq_bool(zp2z3, false);  } else {  z3zE234 = false;  }
+          z2zE356 = z3zE234;
+        }
+        bool z3zE235;
+        if (z2zE356) {  z3zE235 = eq_bool(zp1z3, false);  } else {  z3zE235 = false;  }
+        z2zE357 = z3zE235;
+      }
+      bool z3zE236;
+      if (z2zE357) {  z3zE236 = eq_bool(zp0z3, false);  } else {  z3zE236 = false;  }
+      bool z3zE240;
+      z3zE240 = z3zE236;
+      if (!(z3zE240)) {  goto case_257;  }
+      uint64_t z2zE349;
+      z2zE349 = sailgen_execution_mode_encdec_forwards_infallible(zmapping0z3);
+      {
+        uint64_t z1zE30;
+        z1zE30 = z2zE349;
+        bool z3zE239;
+        z3zE239 = (z1zE30 == UINT64_C(0b0));
+        if (!(z3zE239)) {  goto case_260;  }
+        {
+          RECREATE(lbits)(&zghz3135);
+          CONVERT_OF(lbits, fbits)(&zghz3135, UINT64_C(0b00000), UINT64_C(5) , true);
+          sailgen_SomezIbzK(&z2zE358, zghz3135);
+        }
+        goto finish_match_258;
+      }
+    case_260: ;
+      {
+        sailgen_NonezIbzK(&z2zE358, UNIT);
+        goto finish_match_258;
+      }
+    case_259: ;
+    finish_match_258: ;
+      goto finish_match_255;
+    }
+  case_257: ;
+    {
+      sailgen_NonezIbzK(&z2zE358, UNIT);
+      goto finish_match_255;
+    }
+  case_256: ;
+  finish_match_255: ;
+  }
+  uint64_t z3zE241;
+  {
+    if (z2zE358.kind != Kind_zSomezIbzK) goto case_379;
+    uint64_t zresult;
+    zresult = CONVERT_OF(fbits, lbits)(z2zE358.variants.zSomezIbzK, true);
+    z3zE241 = zresult;
+    goto finish_match_261;
+  }
+case_379: ;
+  {
+    /* complete */
+    struct zoptionzIbzK z2zE368;
+    CREATE(zoptionzIbzK)(&z2zE368);
+    {
+      {
+        bool zuz331;
+        zuz331 = zhead_expz3.ztup0.zR;
+        bool zuz332;
+        zuz332 = zhead_expz3.ztup0.zW;
+        bool zuz333;
+        zuz333 = zhead_expz3.ztup0.zC;
+        bool zuz334;
+        zuz334 = zhead_expz3.ztup0.zLM;
+        bool zuz335;
+        zuz335 = zhead_expz3.ztup0.zEL;
+        bool zuz336;
+        zuz336 = zhead_expz3.ztup0.zSL;
+        bool zuz337;
+        zuz337 = zhead_expz3.ztup0.zX;
+        bool zuz338;
+        zuz338 = zhead_expz3.ztup0.zASR;
+        enum zExecutionMode zmapping1z3;
+        zmapping1z3 = zhead_expz3.ztup1;
+        bool z2zE367;
+        {
+          bool z2zE366;
+          {
+            bool z2zE365;
+            {
+              bool z2zE364;
+              {
+                bool z2zE363;
+                {
+                  bool z2zE362;
+                  {
+                    bool z2zE361;
+                    {
+                      bool z2zE360;
+                      z2zE360 = sailgen_execution_mode_encdec_forwards_matches(zmapping1z3);
+                      bool z3zE244;
+                      if (z2zE360) {  z3zE244 = eq_bool(zuz338, false);  } else {  z3zE244 = false;  }
+                      z2zE361 = z3zE244;
+                    }
+                    bool z3zE245;
+                    if (z2zE361) {  z3zE245 = eq_bool(zuz337, false);  } else {  z3zE245 = false;  }
+                    z2zE362 = z3zE245;
+                  }
+                  bool z3zE246;
+                  if (z2zE362) {  z3zE246 = eq_bool(zuz336, false);  } else {  z3zE246 = false;  }
+                  z2zE363 = z3zE246;
+                }
+                bool z3zE247;
+                if (z2zE363) {  z3zE247 = eq_bool(zuz335, false);  } else {  z3zE247 = false;  }
+                z2zE364 = z3zE247;
+              }
+              bool z3zE248;
+              if (z2zE364) {  z3zE248 = eq_bool(zuz334, false);  } else {  z3zE248 = false;  }
+              z2zE365 = z3zE248;
+            }
+            bool z3zE249;
+            if (z2zE365) {  z3zE249 = eq_bool(zuz333, false);  } else {  z3zE249 = false;  }
+            z2zE366 = z3zE249;
+          }
+          bool z3zE250;
+          if (z2zE366) {  z3zE250 = eq_bool(zuz332, false);  } else {  z3zE250 = false;  }
+          z2zE367 = z3zE250;
+        }
+        bool z3zE251;
+        if (z2zE367) {  z3zE251 = eq_bool(zuz331, true);  } else {  z3zE251 = false;  }
+        bool z3zE255;
+        z3zE255 = z3zE251;
+        if (!(z3zE255)) {  goto case_265;  }
+        uint64_t z2zE359;
+        z2zE359 = sailgen_execution_mode_encdec_forwards_infallible(zmapping1z3);
+        {
+          uint64_t z1zE29;
+          z1zE29 = z2zE359;
+          bool z3zE254;
+          z3zE254 = (z1zE29 == UINT64_C(0b0));
+          if (!(z3zE254)) {  goto case_268;  }
+          {
+            RECREATE(lbits)(&zghz3134);
+            CONVERT_OF(lbits, fbits)(&zghz3134, UINT64_C(0b00001), UINT64_C(5) , true);
+            sailgen_SomezIbzK(&z2zE368, zghz3134);
+          }
+          goto finish_match_266;
+        }
+      case_268: ;
+        {
+          sailgen_NonezIbzK(&z2zE368, UNIT);
+          goto finish_match_266;
+        }
+      case_267: ;
+      finish_match_266: ;
+        goto finish_match_263;
+      }
+    case_265: ;
+      {
+        sailgen_NonezIbzK(&z2zE368, UNIT);
+        goto finish_match_263;
+      }
+    case_264: ;
+    finish_match_263: ;
+    }
+    uint64_t z3zE256;
+    {
+      if (z2zE368.kind != Kind_zSomezIbzK) goto case_378;
+      uint64_t zuz339;
+      zuz339 = CONVERT_OF(fbits, lbits)(z2zE368.variants.zSomezIbzK, true);
+      z3zE256 = zuz339;
+      goto finish_match_269;
+    }
+  case_378: ;
+    {
+      /* complete */
+      struct zoptionzIbzK z2zE378;
+      CREATE(zoptionzIbzK)(&z2zE378);
+      {
+        {
+          bool zuz340;
+          zuz340 = zhead_expz3.ztup0.zR;
+          bool zuz341;
+          zuz341 = zhead_expz3.ztup0.zW;
+          bool zuz342;
+          zuz342 = zhead_expz3.ztup0.zC;
+          bool zuz343;
+          zuz343 = zhead_expz3.ztup0.zLM;
+          bool zuz344;
+          zuz344 = zhead_expz3.ztup0.zEL;
+          bool zuz345;
+          zuz345 = zhead_expz3.ztup0.zSL;
+          bool zuz346;
+          zuz346 = zhead_expz3.ztup0.zX;
+          bool zuz347;
+          zuz347 = zhead_expz3.ztup0.zASR;
+          enum zExecutionMode zmapping2z3;
+          zmapping2z3 = zhead_expz3.ztup1;
+          bool z2zE377;
+          {
+            bool z2zE376;
+            {
+              bool z2zE375;
+              {
+                bool z2zE374;
+                {
+                  bool z2zE373;
+                  {
+                    bool z2zE372;
+                    {
+                      bool z2zE371;
+                      {
+                        bool z2zE370;
+                        z2zE370 = sailgen_execution_mode_encdec_forwards_matches(zmapping2z3);
+                        bool z3zE259;
+                        if (z2zE370) {  z3zE259 = eq_bool(zuz347, false);  } else {  z3zE259 = false;  }
+                        z2zE371 = z3zE259;
+                      }
+                      bool z3zE260;
+                      if (z2zE371) {  z3zE260 = eq_bool(zuz346, false);  } else {  z3zE260 = false;  }
+                      z2zE372 = z3zE260;
+                    }
+                    bool z3zE261;
+                    if (z2zE372) {  z3zE261 = eq_bool(zuz345, false);  } else {  z3zE261 = false;  }
+                    z2zE373 = z3zE261;
+                  }
+                  bool z3zE262;
+                  if (z2zE373) {  z3zE262 = eq_bool(zuz344, false);  } else {  z3zE262 = false;  }
+                  z2zE374 = z3zE262;
+                }
+                bool z3zE263;
+                if (z2zE374) {  z3zE263 = eq_bool(zuz343, false);  } else {  z3zE263 = false;  }
+                z2zE375 = z3zE263;
+              }
+              bool z3zE264;
+              if (z2zE375) {  z3zE264 = eq_bool(zuz342, false);  } else {  z3zE264 = false;  }
+              z2zE376 = z3zE264;
+            }
+            bool z3zE265;
+            if (z2zE376) {  z3zE265 = eq_bool(zuz341, true);  } else {  z3zE265 = false;  }
+            z2zE377 = z3zE265;
+          }
+          bool z3zE266;
+          if (z2zE377) {  z3zE266 = eq_bool(zuz340, false);  } else {  z3zE266 = false;  }
+          bool z3zE270;
+          z3zE270 = z3zE266;
+          if (!(z3zE270)) {  goto case_273;  }
+          uint64_t z2zE369;
+          z2zE369 = sailgen_execution_mode_encdec_forwards_infallible(zmapping2z3);
+          {
+            uint64_t z1zE28;
+            z1zE28 = z2zE369;
+            bool z3zE269;
+            z3zE269 = (z1zE28 == UINT64_C(0b0));
+            if (!(z3zE269)) {  goto case_276;  }
+            {
+              RECREATE(lbits)(&zghz3133);
+              CONVERT_OF(lbits, fbits)(&zghz3133, UINT64_C(0b00100), UINT64_C(5) , true);
+              sailgen_SomezIbzK(&z2zE378, zghz3133);
+            }
+            goto finish_match_274;
+          }
+        case_276: ;
+          {
+            sailgen_NonezIbzK(&z2zE378, UNIT);
+            goto finish_match_274;
+          }
+        case_275: ;
+        finish_match_274: ;
+          goto finish_match_271;
+        }
+      case_273: ;
+        {
+          sailgen_NonezIbzK(&z2zE378, UNIT);
+          goto finish_match_271;
+        }
+      case_272: ;
+      finish_match_271: ;
+      }
+      uint64_t z3zE271;
+      {
+        if (z2zE378.kind != Kind_zSomezIbzK) goto case_377;
+        uint64_t zuz348;
+        zuz348 = CONVERT_OF(fbits, lbits)(z2zE378.variants.zSomezIbzK, true);
+        z3zE271 = zuz348;
+        goto finish_match_277;
+      }
+    case_377: ;
+      {
+        /* complete */
+        struct zoptionzIbzK z2zE388;
+        CREATE(zoptionzIbzK)(&z2zE388);
+        {
+          {
+            bool zuz349;
+            zuz349 = zhead_expz3.ztup0.zR;
+            bool zuz350;
+            zuz350 = zhead_expz3.ztup0.zW;
+            bool zuz351;
+            zuz351 = zhead_expz3.ztup0.zC;
+            bool zuz352;
+            zuz352 = zhead_expz3.ztup0.zLM;
+            bool zuz353;
+            zuz353 = zhead_expz3.ztup0.zEL;
+            bool zuz354;
+            zuz354 = zhead_expz3.ztup0.zSL;
+            bool zuz355;
+            zuz355 = zhead_expz3.ztup0.zX;
+            bool zuz356;
+            zuz356 = zhead_expz3.ztup0.zASR;
+            enum zExecutionMode zmapping3z3;
+            zmapping3z3 = zhead_expz3.ztup1;
+            bool z2zE387;
+            {
+              bool z2zE386;
+              {
+                bool z2zE385;
+                {
+                  bool z2zE384;
+                  {
+                    bool z2zE383;
+                    {
+                      bool z2zE382;
+                      {
+                        bool z2zE381;
+                        {
+                          bool z2zE380;
+                          z2zE380 = sailgen_execution_mode_encdec_forwards_matches(zmapping3z3);
+                          bool z3zE274;
+                          if (z2zE380) {  z3zE274 = eq_bool(zuz356, false);  } else {  z3zE274 = false;  }
+                          z2zE381 = z3zE274;
+                        }
+                        bool z3zE275;
+                        if (z2zE381) {  z3zE275 = eq_bool(zuz355, false);  } else {  z3zE275 = false;  }
+                        z2zE382 = z3zE275;
+                      }
+                      bool z3zE276;
+                      if (z2zE382) {  z3zE276 = eq_bool(zuz354, false);  } else {  z3zE276 = false;  }
+                      z2zE383 = z3zE276;
+                    }
+                    bool z3zE277;
+                    if (z2zE383) {  z3zE277 = eq_bool(zuz353, false);  } else {  z3zE277 = false;  }
+                    z2zE384 = z3zE277;
+                  }
+                  bool z3zE278;
+                  if (z2zE384) {  z3zE278 = eq_bool(zuz352, false);  } else {  z3zE278 = false;  }
+                  z2zE385 = z3zE278;
+                }
+                bool z3zE279;
+                if (z2zE385) {  z3zE279 = eq_bool(zuz351, false);  } else {  z3zE279 = false;  }
+                z2zE386 = z3zE279;
+              }
+              bool z3zE280;
+              if (z2zE386) {  z3zE280 = eq_bool(zuz350, true);  } else {  z3zE280 = false;  }
+              z2zE387 = z3zE280;
+            }
+            bool z3zE281;
+            if (z2zE387) {  z3zE281 = eq_bool(zuz349, true);  } else {  z3zE281 = false;  }
+            bool z3zE285;
+            z3zE285 = z3zE281;
+            if (!(z3zE285)) {  goto case_281;  }
+            uint64_t z2zE379;
+            z2zE379 = sailgen_execution_mode_encdec_forwards_infallible(zmapping3z3);
+            {
+              uint64_t z1zE27;
+              z1zE27 = z2zE379;
+              bool z3zE284;
+              z3zE284 = (z1zE27 == UINT64_C(0b0));
+              if (!(z3zE284)) {  goto case_284;  }
+              {
+                RECREATE(lbits)(&zghz3132);
+                CONVERT_OF(lbits, fbits)(&zghz3132, UINT64_C(0b00101), UINT64_C(5) , true);
+                sailgen_SomezIbzK(&z2zE388, zghz3132);
+              }
+              goto finish_match_282;
+            }
+          case_284: ;
+            {
+              sailgen_NonezIbzK(&z2zE388, UNIT);
+              goto finish_match_282;
+            }
+          case_283: ;
+          finish_match_282: ;
+            goto finish_match_279;
+          }
+        case_281: ;
+          {
+            sailgen_NonezIbzK(&z2zE388, UNIT);
+            goto finish_match_279;
+          }
+        case_280: ;
+        finish_match_279: ;
+        }
+        uint64_t z3zE286;
+        {
+          if (z2zE388.kind != Kind_zSomezIbzK) goto case_376;
+          uint64_t zuz357;
+          zuz357 = CONVERT_OF(fbits, lbits)(z2zE388.variants.zSomezIbzK, true);
+          z3zE286 = zuz357;
+          goto finish_match_285;
+        }
+      case_376: ;
+        {
+          /* complete */
+          struct zoptionzIbzK z2zE401;
+          CREATE(zoptionzIbzK)(&z2zE401);
+          {
+            {
+              bool zuz358;
+              zuz358 = zhead_expz3.ztup0.zR;
+              bool zuz359;
+              zuz359 = zhead_expz3.ztup0.zW;
+              bool zuz360;
+              zuz360 = zhead_expz3.ztup0.zC;
+              bool zuz361;
+              zuz361 = zhead_expz3.ztup0.zLM;
+              bool zuz362;
+              zuz362 = zhead_expz3.ztup0.zEL;
+              bool zuz363;
+              zuz363 = zhead_expz3.ztup0.zSL;
+              bool zuz364;
+              zuz364 = zhead_expz3.ztup0.zX;
+              bool zuz365;
+              zuz365 = zhead_expz3.ztup0.zASR;
+              enum zExecutionMode zmapping4z3;
+              zmapping4z3 = zhead_expz3.ztup1;
+              bool z2zE400;
+              {
+                bool z2zE399;
+                {
+                  bool z2zE398;
+                  {
+                    bool z2zE397;
+                    {
+                      bool z2zE396;
+                      {
+                        bool z2zE395;
+                        {
+                          bool z2zE394;
+                          {
+                            bool z2zE393;
+                            z2zE393 = sailgen_execution_mode_encdec_forwards_matches(zmapping4z3);
+                            bool z3zE289;
+                            if (z2zE393) {  z3zE289 = eq_bool(zuz365, true);  } else {  z3zE289 = false;  }
+                            z2zE394 = z3zE289;
+                          }
+                          bool z3zE290;
+                          if (z2zE394) {  z3zE290 = eq_bool(zuz364, true);  } else {  z3zE290 = false;  }
+                          z2zE395 = z3zE290;
+                        }
+                        bool z3zE291;
+                        if (z2zE395) {  z3zE291 = eq_bool(zuz363, true);  } else {  z3zE291 = false;  }
+                        z2zE396 = z3zE291;
+                      }
+                      bool z3zE292;
+                      if (z2zE396) {  z3zE292 = eq_bool(zuz362, true);  } else {  z3zE292 = false;  }
+                      z2zE397 = z3zE292;
+                    }
+                    bool z3zE293;
+                    if (z2zE397) {  z3zE293 = eq_bool(zuz361, true);  } else {  z3zE293 = false;  }
+                    z2zE398 = z3zE293;
+                  }
+                  bool z3zE294;
+                  if (z2zE398) {  z3zE294 = eq_bool(zuz360, true);  } else {  z3zE294 = false;  }
+                  z2zE399 = z3zE294;
+                }
+                bool z3zE295;
+                if (z2zE399) {  z3zE295 = eq_bool(zuz359, true);  } else {  z3zE295 = false;  }
+                z2zE400 = z3zE295;
+              }
+              bool z3zE296;
+              if (z2zE400) {  z3zE296 = eq_bool(zuz358, true);  } else {  z3zE296 = false;  }
+              bool z3zE300;
+              z3zE300 = z3zE296;
+              if (!(z3zE300)) {  goto case_289;  }
+              uint64_t z2zE389;
+              z2zE389 = sailgen_execution_mode_encdec_forwards_infallible(zmapping4z3);
+              {
+                uint64_t zm;
+                zm = z2zE389;
+                uint64_t z2zE392;
+                {
+                  uint64_t z2zE391;
+                  {
+                    uint64_t z2zE390;
+                    z2zE390 = zm;
+                    z2zE391 = (UINT64_C(0b00) << 1) | z2zE390;
+                  }
+                  z2zE392 = (UINT64_C(0b01) << 3) | z2zE391;
+                }
+                {
+                  RECREATE(lbits)(&zghz3131);
+                  CONVERT_OF(lbits, fbits)(&zghz3131, z2zE392, UINT64_C(5) , true);
+                  sailgen_SomezIbzK(&z2zE401, zghz3131);
+                }
+                goto finish_match_290;
+              }
+            case_292: ;
+              {
+                sailgen_NonezIbzK(&z2zE401, UNIT);
+                goto finish_match_290;
+              }
+            case_291: ;
+            finish_match_290: ;
+              goto finish_match_287;
+            }
+          case_289: ;
+            {
+              sailgen_NonezIbzK(&z2zE401, UNIT);
+              goto finish_match_287;
+            }
+          case_288: ;
+          finish_match_287: ;
+          }
+          uint64_t z3zE301;
+          {
+            if (z2zE401.kind != Kind_zSomezIbzK) goto case_375;
+            uint64_t zuz366;
+            zuz366 = CONVERT_OF(fbits, lbits)(z2zE401.variants.zSomezIbzK, true);
+            z3zE301 = zuz366;
+            goto finish_match_293;
+          }
+        case_375: ;
+          {
+            /* complete */
+            struct zoptionzIbzK z2zE414;
+            CREATE(zoptionzIbzK)(&z2zE414);
+            {
+              {
+                bool zuz367;
+                zuz367 = zhead_expz3.ztup0.zR;
+                bool zuz368;
+                zuz368 = zhead_expz3.ztup0.zW;
+                bool zuz369;
+                zuz369 = zhead_expz3.ztup0.zC;
+                bool zuz370;
+                zuz370 = zhead_expz3.ztup0.zLM;
+                bool zuz371;
+                zuz371 = zhead_expz3.ztup0.zEL;
+                bool zuz372;
+                zuz372 = zhead_expz3.ztup0.zSL;
+                bool zuz373;
+                zuz373 = zhead_expz3.ztup0.zX;
+                bool zuz374;
+                zuz374 = zhead_expz3.ztup0.zASR;
+                enum zExecutionMode zmapping5z3;
+                zmapping5z3 = zhead_expz3.ztup1;
+                bool z2zE413;
+                {
+                  bool z2zE412;
+                  {
+                    bool z2zE411;
+                    {
+                      bool z2zE410;
+                      {
+                        bool z2zE409;
+                        {
+                          bool z2zE408;
+                          {
+                            bool z2zE407;
+                            {
+                              bool z2zE406;
+                              z2zE406 = sailgen_execution_mode_encdec_forwards_matches(zmapping5z3);
+                              bool z3zE304;
+                              if (z2zE406) {  z3zE304 = eq_bool(zuz374, false);  } else {  z3zE304 = false;  }
+                              z2zE407 = z3zE304;
+                            }
+                            bool z3zE305;
+                            if (z2zE407) {  z3zE305 = eq_bool(zuz373, true);  } else {  z3zE305 = false;  }
+                            z2zE408 = z3zE305;
+                          }
+                          bool z3zE306;
+                          if (z2zE408) {  z3zE306 = eq_bool(zuz372, true);  } else {  z3zE306 = false;  }
+                          z2zE409 = z3zE306;
+                        }
+                        bool z3zE307;
+                        if (z2zE409) {  z3zE307 = eq_bool(zuz371, true);  } else {  z3zE307 = false;  }
+                        z2zE410 = z3zE307;
+                      }
+                      bool z3zE308;
+                      if (z2zE410) {  z3zE308 = eq_bool(zuz370, true);  } else {  z3zE308 = false;  }
+                      z2zE411 = z3zE308;
+                    }
+                    bool z3zE309;
+                    if (z2zE411) {  z3zE309 = eq_bool(zuz369, true);  } else {  z3zE309 = false;  }
+                    z2zE412 = z3zE309;
+                  }
+                  bool z3zE310;
+                  if (z2zE412) {  z3zE310 = eq_bool(zuz368, false);  } else {  z3zE310 = false;  }
+                  z2zE413 = z3zE310;
+                }
+                bool z3zE311;
+                if (z2zE413) {  z3zE311 = eq_bool(zuz367, true);  } else {  z3zE311 = false;  }
+                bool z3zE315;
+                z3zE315 = z3zE311;
+                if (!(z3zE315)) {  goto case_297;  }
+                uint64_t z2zE402;
+                z2zE402 = sailgen_execution_mode_encdec_forwards_infallible(zmapping5z3);
+                {
+                  uint64_t zuz375;
+                  zuz375 = z2zE402;
+                  uint64_t z2zE405;
+                  {
+                    uint64_t z2zE404;
+                    {
+                      uint64_t z2zE403;
+                      z2zE403 = zuz375;
+                      z2zE404 = (UINT64_C(0b01) << 1) | z2zE403;
+                    }
+                    z2zE405 = (UINT64_C(0b01) << 3) | z2zE404;
+                  }
+                  {
+                    RECREATE(lbits)(&zghz3130);
+                    CONVERT_OF(lbits, fbits)(&zghz3130, z2zE405, UINT64_C(5) , true);
+                    sailgen_SomezIbzK(&z2zE414, zghz3130);
+                  }
+                  goto finish_match_298;
+                }
+              case_300: ;
+                {
+                  sailgen_NonezIbzK(&z2zE414, UNIT);
+                  goto finish_match_298;
+                }
+              case_299: ;
+              finish_match_298: ;
+                goto finish_match_295;
+              }
+            case_297: ;
+              {
+                sailgen_NonezIbzK(&z2zE414, UNIT);
+                goto finish_match_295;
+              }
+            case_296: ;
+            finish_match_295: ;
+            }
+            uint64_t z3zE316;
+            {
+              if (z2zE414.kind != Kind_zSomezIbzK) goto case_374;
+              uint64_t zuz376;
+              zuz376 = CONVERT_OF(fbits, lbits)(z2zE414.variants.zSomezIbzK, true);
+              z3zE316 = zuz376;
+              goto finish_match_301;
+            }
+          case_374: ;
+            {
+              /* complete */
+              struct zoptionzIbzK z2zE427;
+              CREATE(zoptionzIbzK)(&z2zE427);
+              {
+                {
+                  bool zuz377;
+                  zuz377 = zhead_expz3.ztup0.zR;
+                  bool zuz378;
+                  zuz378 = zhead_expz3.ztup0.zW;
+                  bool zuz379;
+                  zuz379 = zhead_expz3.ztup0.zC;
+                  bool zuz380;
+                  zuz380 = zhead_expz3.ztup0.zLM;
+                  bool zuz381;
+                  zuz381 = zhead_expz3.ztup0.zEL;
+                  bool zuz382;
+                  zuz382 = zhead_expz3.ztup0.zSL;
+                  bool zuz383;
+                  zuz383 = zhead_expz3.ztup0.zX;
+                  bool zuz384;
+                  zuz384 = zhead_expz3.ztup0.zASR;
+                  enum zExecutionMode zmapping6z3;
+                  zmapping6z3 = zhead_expz3.ztup1;
+                  bool z2zE426;
+                  {
+                    bool z2zE425;
+                    {
+                      bool z2zE424;
+                      {
+                        bool z2zE423;
+                        {
+                          bool z2zE422;
+                          {
+                            bool z2zE421;
+                            {
+                              bool z2zE420;
+                              {
+                                bool z2zE419;
+                                z2zE419 = sailgen_execution_mode_encdec_forwards_matches(zmapping6z3);
+                                bool z3zE319;
+                                if (z2zE419) {  z3zE319 = eq_bool(zuz384, false);  } else {  z3zE319 = false;  }
+                                z2zE420 = z3zE319;
+                              }
+                              bool z3zE320;
+                              if (z2zE420) {  z3zE320 = eq_bool(zuz383, true);  } else {  z3zE320 = false;  }
+                              z2zE421 = z3zE320;
+                            }
+                            bool z3zE321;
+                            if (z2zE421) {  z3zE321 = eq_bool(zuz382, true);  } else {  z3zE321 = false;  }
+                            z2zE422 = z3zE321;
+                          }
+                          bool z3zE322;
+                          if (z2zE422) {  z3zE322 = eq_bool(zuz381, true);  } else {  z3zE322 = false;  }
+                          z2zE423 = z3zE322;
+                        }
+                        bool z3zE323;
+                        if (z2zE423) {  z3zE323 = eq_bool(zuz380, true);  } else {  z3zE323 = false;  }
+                        z2zE424 = z3zE323;
+                      }
+                      bool z3zE324;
+                      if (z2zE424) {  z3zE324 = eq_bool(zuz379, true);  } else {  z3zE324 = false;  }
+                      z2zE425 = z3zE324;
+                    }
+                    bool z3zE325;
+                    if (z2zE425) {  z3zE325 = eq_bool(zuz378, true);  } else {  z3zE325 = false;  }
+                    z2zE426 = z3zE325;
+                  }
+                  bool z3zE326;
+                  if (z2zE426) {  z3zE326 = eq_bool(zuz377, true);  } else {  z3zE326 = false;  }
+                  bool z3zE330;
+                  z3zE330 = z3zE326;
+                  if (!(z3zE330)) {  goto case_305;  }
+                  uint64_t z2zE415;
+                  z2zE415 = sailgen_execution_mode_encdec_forwards_infallible(zmapping6z3);
+                  {
+                    uint64_t zuz385;
+                    zuz385 = z2zE415;
+                    uint64_t z2zE418;
+                    {
+                      uint64_t z2zE417;
+                      {
+                        uint64_t z2zE416;
+                        z2zE416 = zuz385;
+                        z2zE417 = (UINT64_C(0b10) << 1) | z2zE416;
+                      }
+                      z2zE418 = (UINT64_C(0b01) << 3) | z2zE417;
+                    }
+                    {
+                      RECREATE(lbits)(&zghz3129);
+                      CONVERT_OF(lbits, fbits)(&zghz3129, z2zE418, UINT64_C(5) , true);
+                      sailgen_SomezIbzK(&z2zE427, zghz3129);
+                    }
+                    goto finish_match_306;
+                  }
+                case_308: ;
+                  {
+                    sailgen_NonezIbzK(&z2zE427, UNIT);
+                    goto finish_match_306;
+                  }
+                case_307: ;
+                finish_match_306: ;
+                  goto finish_match_303;
+                }
+              case_305: ;
+                {
+                  sailgen_NonezIbzK(&z2zE427, UNIT);
+                  goto finish_match_303;
+                }
+              case_304: ;
+              finish_match_303: ;
+              }
+              uint64_t z3zE331;
+              {
+                if (z2zE427.kind != Kind_zSomezIbzK) goto case_373;
+                uint64_t zuz386;
+                zuz386 = CONVERT_OF(fbits, lbits)(z2zE427.variants.zSomezIbzK, true);
+                z3zE331 = zuz386;
+                goto finish_match_309;
+              }
+            case_373: ;
+              {
+                /* complete */
+                struct zoptionzIbzK z2zE440;
+                CREATE(zoptionzIbzK)(&z2zE440);
+                {
+                  {
+                    bool zuz387;
+                    zuz387 = zhead_expz3.ztup0.zR;
+                    bool zuz388;
+                    zuz388 = zhead_expz3.ztup0.zW;
+                    bool zuz389;
+                    zuz389 = zhead_expz3.ztup0.zC;
+                    bool zuz390;
+                    zuz390 = zhead_expz3.ztup0.zLM;
+                    bool zuz391;
+                    zuz391 = zhead_expz3.ztup0.zEL;
+                    bool zuz392;
+                    zuz392 = zhead_expz3.ztup0.zSL;
+                    bool zuz393;
+                    zuz393 = zhead_expz3.ztup0.zX;
+                    bool zuz394;
+                    zuz394 = zhead_expz3.ztup0.zASR;
+                    enum zExecutionMode zmapping7z3;
+                    zmapping7z3 = zhead_expz3.ztup1;
+                    bool z2zE439;
+                    {
+                      bool z2zE438;
+                      {
+                        bool z2zE437;
+                        {
+                          bool z2zE436;
+                          {
+                            bool z2zE435;
+                            {
+                              bool z2zE434;
+                              {
+                                bool z2zE433;
+                                {
+                                  bool z2zE432;
+                                  z2zE432 = sailgen_execution_mode_encdec_forwards_matches(zmapping7z3);
+                                  bool z3zE334;
+                                  if (z2zE432) {  z3zE334 = eq_bool(zuz394, false);  } else {  z3zE334 = false;  }
+                                  z2zE433 = z3zE334;
+                                }
+                                bool z3zE335;
+                                if (z2zE433) {  z3zE335 = eq_bool(zuz393, true);  } else {  z3zE335 = false;  }
+                                z2zE434 = z3zE335;
+                              }
+                              bool z3zE336;
+                              if (z2zE434) {  z3zE336 = eq_bool(zuz392, false);  } else {  z3zE336 = false;  }
+                              z2zE435 = z3zE336;
+                            }
+                            bool z3zE337;
+                            if (z2zE435) {  z3zE337 = eq_bool(zuz391, false);  } else {  z3zE337 = false;  }
+                            z2zE436 = z3zE337;
+                          }
+                          bool z3zE338;
+                          if (z2zE436) {  z3zE338 = eq_bool(zuz390, false);  } else {  z3zE338 = false;  }
+                          z2zE437 = z3zE338;
+                        }
+                        bool z3zE339;
+                        if (z2zE437) {  z3zE339 = eq_bool(zuz389, false);  } else {  z3zE339 = false;  }
+                        z2zE438 = z3zE339;
+                      }
+                      bool z3zE340;
+                      if (z2zE438) {  z3zE340 = eq_bool(zuz388, true);  } else {  z3zE340 = false;  }
+                      z2zE439 = z3zE340;
+                    }
+                    bool z3zE341;
+                    if (z2zE439) {  z3zE341 = eq_bool(zuz387, true);  } else {  z3zE341 = false;  }
+                    bool z3zE345;
+                    z3zE345 = z3zE341;
+                    if (!(z3zE345)) {  goto case_313;  }
+                    uint64_t z2zE428;
+                    z2zE428 = sailgen_execution_mode_encdec_forwards_infallible(zmapping7z3);
+                    {
+                      uint64_t zuz395;
+                      zuz395 = z2zE428;
+                      uint64_t z2zE431;
+                      {
+                        uint64_t z2zE430;
+                        {
+                          uint64_t z2zE429;
+                          z2zE429 = zuz395;
+                          z2zE430 = (UINT64_C(0b11) << 1) | z2zE429;
+                        }
+                        z2zE431 = (UINT64_C(0b01) << 3) | z2zE430;
+                      }
+                      {
+                        RECREATE(lbits)(&zghz3128);
+                        CONVERT_OF(lbits, fbits)(&zghz3128, z2zE431, UINT64_C(5) , true);
+                        sailgen_SomezIbzK(&z2zE440, zghz3128);
+                      }
+                      goto finish_match_314;
+                    }
+                  case_316: ;
+                    {
+                      sailgen_NonezIbzK(&z2zE440, UNIT);
+                      goto finish_match_314;
+                    }
+                  case_315: ;
+                  finish_match_314: ;
+                    goto finish_match_311;
+                  }
+                case_313: ;
+                  {
+                    sailgen_NonezIbzK(&z2zE440, UNIT);
+                    goto finish_match_311;
+                  }
+                case_312: ;
+                finish_match_311: ;
+                }
+                uint64_t z3zE346;
+                {
+                  if (z2zE440.kind != Kind_zSomezIbzK) goto case_372;
+                  uint64_t zuz396;
+                  zuz396 = CONVERT_OF(fbits, lbits)(z2zE440.variants.zSomezIbzK, true);
+                  z3zE346 = zuz396;
+                  goto finish_match_317;
+                }
+              case_372: ;
+                {
+                  /* complete */
+                  struct zoptionzIbzK z2zE450;
+                  CREATE(zoptionzIbzK)(&z2zE450);
+                  {
+                    {
+                      bool zuz397;
+                      zuz397 = zhead_expz3.ztup0.zR;
+                      bool zuz398;
+                      zuz398 = zhead_expz3.ztup0.zW;
+                      bool zuz399;
+                      zuz399 = zhead_expz3.ztup0.zC;
+                      bool zuz3100;
+                      zuz3100 = zhead_expz3.ztup0.zLM;
+                      bool zuz3101;
+                      zuz3101 = zhead_expz3.ztup0.zEL;
+                      bool zuz3102;
+                      zuz3102 = zhead_expz3.ztup0.zSL;
+                      bool zuz3103;
+                      zuz3103 = zhead_expz3.ztup0.zX;
+                      bool zuz3104;
+                      zuz3104 = zhead_expz3.ztup0.zASR;
+                      enum zExecutionMode zmapping8z3;
+                      zmapping8z3 = zhead_expz3.ztup1;
+                      bool z2zE449;
+                      {
+                        bool z2zE448;
+                        {
+                          bool z2zE447;
+                          {
+                            bool z2zE446;
+                            {
+                              bool z2zE445;
+                              {
+                                bool z2zE444;
+                                {
+                                  bool z2zE443;
+                                  {
+                                    bool z2zE442;
+                                    z2zE442 = sailgen_execution_mode_encdec_forwards_matches(zmapping8z3);
+                                    bool z3zE349;
+                                    if (z2zE442) {  z3zE349 = eq_bool(zuz3104, false);  } else {  z3zE349 = false;  }
+                                    z2zE443 = z3zE349;
+                                  }
+                                  bool z3zE350;
+                                  if (z2zE443) {  z3zE350 = eq_bool(zuz3103, false);  } else {  z3zE350 = false;  }
+                                  z2zE444 = z3zE350;
+                                }
+                                bool z3zE351;
+                                if (z2zE444) {  z3zE351 = eq_bool(zuz3102, false);  } else {  z3zE351 = false;  }
+                                z2zE445 = z3zE351;
+                              }
+                              bool z3zE352;
+                              if (z2zE445) {  z3zE352 = eq_bool(zuz3101, false);  } else {  z3zE352 = false;  }
+                              z2zE446 = z3zE352;
+                            }
+                            bool z3zE353;
+                            if (z2zE446) {  z3zE353 = eq_bool(zuz3100, false);  } else {  z3zE353 = false;  }
+                            z2zE447 = z3zE353;
+                          }
+                          bool z3zE354;
+                          if (z2zE447) {  z3zE354 = eq_bool(zuz399, true);  } else {  z3zE354 = false;  }
+                          z2zE448 = z3zE354;
+                        }
+                        bool z3zE355;
+                        if (z2zE448) {  z3zE355 = eq_bool(zuz398, false);  } else {  z3zE355 = false;  }
+                        z2zE449 = z3zE355;
+                      }
+                      bool z3zE356;
+                      if (z2zE449) {  z3zE356 = eq_bool(zuz397, true);  } else {  z3zE356 = false;  }
+                      bool z3zE360;
+                      z3zE360 = z3zE356;
+                      if (!(z3zE360)) {  goto case_321;  }
+                      uint64_t z2zE441;
+                      z2zE441 = sailgen_execution_mode_encdec_forwards_infallible(zmapping8z3);
+                      {
+                        uint64_t z1zE26;
+                        z1zE26 = z2zE441;
+                        bool z3zE359;
+                        z3zE359 = (z1zE26 == UINT64_C(0b0));
+                        if (!(z3zE359)) {  goto case_324;  }
+                        {
+                          RECREATE(lbits)(&zghz3127);
+                          CONVERT_OF(lbits, fbits)(&zghz3127, UINT64_C(0b10011), UINT64_C(5) , true);
+                          sailgen_SomezIbzK(&z2zE450, zghz3127);
+                        }
+                        goto finish_match_322;
+                      }
+                    case_324: ;
+                      {
+                        sailgen_NonezIbzK(&z2zE450, UNIT);
+                        goto finish_match_322;
+                      }
+                    case_323: ;
+                    finish_match_322: ;
+                      goto finish_match_319;
+                    }
+                  case_321: ;
+                    {
+                      sailgen_NonezIbzK(&z2zE450, UNIT);
+                      goto finish_match_319;
+                    }
+                  case_320: ;
+                  finish_match_319: ;
+                  }
+                  uint64_t z3zE361;
+                  {
+                    if (z2zE450.kind != Kind_zSomezIbzK) goto case_371;
+                    uint64_t zuz3105;
+                    zuz3105 = CONVERT_OF(fbits, lbits)(z2zE450.variants.zSomezIbzK, true);
+                    z3zE361 = zuz3105;
+                    goto finish_match_325;
+                  }
+                case_371: ;
+                  {
+                    /* complete */
+                    struct zoptionzIbzK z2zE460;
+                    CREATE(zoptionzIbzK)(&z2zE460);
+                    {
+                      {
+                        bool zuz3106;
+                        zuz3106 = zhead_expz3.ztup0.zR;
+                        bool zuz3107;
+                        zuz3107 = zhead_expz3.ztup0.zW;
+                        bool zuz3108;
+                        zuz3108 = zhead_expz3.ztup0.zC;
+                        bool zuz3109;
+                        zuz3109 = zhead_expz3.ztup0.zLM;
+                        bool zuz3110;
+                        zuz3110 = zhead_expz3.ztup0.zEL;
+                        bool zuz3111;
+                        zuz3111 = zhead_expz3.ztup0.zSL;
+                        bool zuz3112;
+                        zuz3112 = zhead_expz3.ztup0.zX;
+                        bool zuz3113;
+                        zuz3113 = zhead_expz3.ztup0.zASR;
+                        enum zExecutionMode zmapping9z3;
+                        zmapping9z3 = zhead_expz3.ztup1;
+                        bool z2zE459;
+                        {
+                          bool z2zE458;
+                          {
+                            bool z2zE457;
+                            {
+                              bool z2zE456;
+                              {
+                                bool z2zE455;
+                                {
+                                  bool z2zE454;
+                                  {
+                                    bool z2zE453;
+                                    {
+                                      bool z2zE452;
+                                      z2zE452 = sailgen_execution_mode_encdec_forwards_matches(zmapping9z3);
+                                      bool z3zE364;
+                                      if (z2zE452) {  z3zE364 = eq_bool(zuz3113, false);  } else {  z3zE364 = false;  }
+                                      z2zE453 = z3zE364;
+                                    }
+                                    bool z3zE365;
+                                    if (z2zE453) {  z3zE365 = eq_bool(zuz3112, false);  } else {  z3zE365 = false;  }
+                                    z2zE454 = z3zE365;
+                                  }
+                                  bool z3zE366;
+                                  if (z2zE454) {  z3zE366 = eq_bool(zuz3111, true);  } else {  z3zE366 = false;  }
+                                  z2zE455 = z3zE366;
+                                }
+                                bool z3zE367;
+                                if (z2zE455) {  z3zE367 = eq_bool(zuz3110, false);  } else {  z3zE367 = false;  }
+                                z2zE456 = z3zE367;
+                              }
+                              bool z3zE368;
+                              if (z2zE456) {  z3zE368 = eq_bool(zuz3109, true);  } else {  z3zE368 = false;  }
+                              z2zE457 = z3zE368;
+                            }
+                            bool z3zE369;
+                            if (z2zE457) {  z3zE369 = eq_bool(zuz3108, true);  } else {  z3zE369 = false;  }
+                            z2zE458 = z3zE369;
+                          }
+                          bool z3zE370;
+                          if (z2zE458) {  z3zE370 = eq_bool(zuz3107, true);  } else {  z3zE370 = false;  }
+                          z2zE459 = z3zE370;
+                        }
+                        bool z3zE371;
+                        if (z2zE459) {  z3zE371 = eq_bool(zuz3106, true);  } else {  z3zE371 = false;  }
+                        bool z3zE375;
+                        z3zE375 = z3zE371;
+                        if (!(z3zE375)) {  goto case_329;  }
+                        uint64_t z2zE451;
+                        z2zE451 = sailgen_execution_mode_encdec_forwards_infallible(zmapping9z3);
+                        {
+                          uint64_t z1zE25;
+                          z1zE25 = z2zE451;
+                          bool z3zE374;
+                          z3zE374 = (z1zE25 == UINT64_C(0b0));
+                          if (!(z3zE374)) {  goto case_332;  }
+                          {
+                            RECREATE(lbits)(&zghz3126);
+                            CONVERT_OF(lbits, fbits)(&zghz3126, UINT64_C(0b10110), UINT64_C(5) , true);
+                            sailgen_SomezIbzK(&z2zE460, zghz3126);
+                          }
+                          goto finish_match_330;
+                        }
+                      case_332: ;
+                        {
+                          sailgen_NonezIbzK(&z2zE460, UNIT);
+                          goto finish_match_330;
+                        }
+                      case_331: ;
+                      finish_match_330: ;
+                        goto finish_match_327;
+                      }
+                    case_329: ;
+                      {
+                        sailgen_NonezIbzK(&z2zE460, UNIT);
+                        goto finish_match_327;
+                      }
+                    case_328: ;
+                    finish_match_327: ;
+                    }
+                    uint64_t z3zE376;
+                    {
+                      if (z2zE460.kind != Kind_zSomezIbzK) goto case_370;
+                      uint64_t zuz3114;
+                      zuz3114 = CONVERT_OF(fbits, lbits)(z2zE460.variants.zSomezIbzK, true);
+                      z3zE376 = zuz3114;
+                      goto finish_match_333;
+                    }
+                  case_370: ;
+                    {
+                      /* complete */
+                      struct zoptionzIbzK z2zE470;
+                      CREATE(zoptionzIbzK)(&z2zE470);
+                      {
+                        {
+                          bool zuz3115;
+                          zuz3115 = zhead_expz3.ztup0.zR;
+                          bool zuz3116;
+                          zuz3116 = zhead_expz3.ztup0.zW;
+                          bool zuz3117;
+                          zuz3117 = zhead_expz3.ztup0.zC;
+                          bool zuz3118;
+                          zuz3118 = zhead_expz3.ztup0.zLM;
+                          bool zuz3119;
+                          zuz3119 = zhead_expz3.ztup0.zEL;
+                          bool zuz3120;
+                          zuz3120 = zhead_expz3.ztup0.zSL;
+                          bool zuz3121;
+                          zuz3121 = zhead_expz3.ztup0.zX;
+                          bool zuz3122;
+                          zuz3122 = zhead_expz3.ztup0.zASR;
+                          enum zExecutionMode zmapping10z3;
+                          zmapping10z3 = zhead_expz3.ztup1;
+                          bool z2zE469;
+                          {
+                            bool z2zE468;
+                            {
+                              bool z2zE467;
+                              {
+                                bool z2zE466;
+                                {
+                                  bool z2zE465;
+                                  {
+                                    bool z2zE464;
+                                    {
+                                      bool z2zE463;
+                                      {
+                                        bool z2zE462;
+                                        z2zE462 = sailgen_execution_mode_encdec_forwards_matches(zmapping10z3);
+                                        bool z3zE379;
+                                        if (z2zE462) {  z3zE379 = eq_bool(zuz3122, false);  } else {
+                                          z3zE379 = false;
+                                        }
+                                        z2zE463 = z3zE379;
+                                      }
+                                      bool z3zE380;
+                                      if (z2zE463) {  z3zE380 = eq_bool(zuz3121, false);  } else {  z3zE380 = false;  }
+                                      z2zE464 = z3zE380;
+                                    }
+                                    bool z3zE381;
+                                    if (z2zE464) {  z3zE381 = eq_bool(zuz3120, false);  } else {  z3zE381 = false;  }
+                                    z2zE465 = z3zE381;
+                                  }
+                                  bool z3zE382;
+                                  if (z2zE465) {  z3zE382 = eq_bool(zuz3119, false);  } else {  z3zE382 = false;  }
+                                  z2zE466 = z3zE382;
+                                }
+                                bool z3zE383;
+                                if (z2zE466) {  z3zE383 = eq_bool(zuz3118, true);  } else {  z3zE383 = false;  }
+                                z2zE467 = z3zE383;
+                              }
+                              bool z3zE384;
+                              if (z2zE467) {  z3zE384 = eq_bool(zuz3117, true);  } else {  z3zE384 = false;  }
+                              z2zE468 = z3zE384;
+                            }
+                            bool z3zE385;
+                            if (z2zE468) {  z3zE385 = eq_bool(zuz3116, true);  } else {  z3zE385 = false;  }
+                            z2zE469 = z3zE385;
+                          }
+                          bool z3zE386;
+                          if (z2zE469) {  z3zE386 = eq_bool(zuz3115, true);  } else {  z3zE386 = false;  }
+                          bool z3zE390;
+                          z3zE390 = z3zE386;
+                          if (!(z3zE390)) {  goto case_337;  }
+                          uint64_t z2zE461;
+                          z2zE461 = sailgen_execution_mode_encdec_forwards_infallible(zmapping10z3);
+                          {
+                            uint64_t z1zE24;
+                            z1zE24 = z2zE461;
+                            bool z3zE389;
+                            z3zE389 = (z1zE24 == UINT64_C(0b0));
+                            if (!(z3zE389)) {  goto case_340;  }
+                            {
+                              RECREATE(lbits)(&zghz3125);
+                              CONVERT_OF(lbits, fbits)(&zghz3125, UINT64_C(0b10111), UINT64_C(5) , true);
+                              sailgen_SomezIbzK(&z2zE470, zghz3125);
+                            }
+                            goto finish_match_338;
+                          }
+                        case_340: ;
+                          {
+                            sailgen_NonezIbzK(&z2zE470, UNIT);
+                            goto finish_match_338;
+                          }
+                        case_339: ;
+                        finish_match_338: ;
+                          goto finish_match_335;
+                        }
+                      case_337: ;
+                        {
+                          sailgen_NonezIbzK(&z2zE470, UNIT);
+                          goto finish_match_335;
+                        }
+                      case_336: ;
+                      finish_match_335: ;
+                      }
+                      uint64_t z3zE391;
+                      {
+                        if (z2zE470.kind != Kind_zSomezIbzK) goto case_369;
+                        uint64_t zuz3123;
+                        zuz3123 = CONVERT_OF(fbits, lbits)(z2zE470.variants.zSomezIbzK, true);
+                        z3zE391 = zuz3123;
+                        goto finish_match_341;
+                      }
+                    case_369: ;
+                      {
+                        /* complete */
+                        struct zoptionzIbzK z2zE480;
+                        CREATE(zoptionzIbzK)(&z2zE480);
+                        {
+                          {
+                            bool zuz3124;
+                            zuz3124 = zhead_expz3.ztup0.zR;
+                            bool zuz3125;
+                            zuz3125 = zhead_expz3.ztup0.zW;
+                            bool zuz3126;
+                            zuz3126 = zhead_expz3.ztup0.zC;
+                            bool zuz3127;
+                            zuz3127 = zhead_expz3.ztup0.zLM;
+                            bool zuz3128;
+                            zuz3128 = zhead_expz3.ztup0.zEL;
+                            bool zuz3129;
+                            zuz3129 = zhead_expz3.ztup0.zSL;
+                            bool zuz3130;
+                            zuz3130 = zhead_expz3.ztup0.zX;
+                            bool zuz3131;
+                            zuz3131 = zhead_expz3.ztup0.zASR;
+                            enum zExecutionMode zmapping11z3;
+                            zmapping11z3 = zhead_expz3.ztup1;
+                            bool z2zE479;
+                            {
+                              bool z2zE478;
+                              {
+                                bool z2zE477;
+                                {
+                                  bool z2zE476;
+                                  {
+                                    bool z2zE475;
+                                    {
+                                      bool z2zE474;
+                                      {
+                                        bool z2zE473;
+                                        {
+                                          bool z2zE472;
+                                          z2zE472 = sailgen_execution_mode_encdec_forwards_matches(zmapping11z3);
+                                          bool z3zE394;
+                                          if (z2zE472) {  z3zE394 = eq_bool(zuz3131, false);  } else {
+                                            z3zE394 = false;
+                                          }
+                                          z2zE473 = z3zE394;
+                                        }
+                                        bool z3zE395;
+                                        if (z2zE473) {  z3zE395 = eq_bool(zuz3130, false);  } else {
+                                          z3zE395 = false;
+                                        }
+                                        z2zE474 = z3zE395;
+                                      }
+                                      bool z3zE396;
+                                      if (z2zE474) {  z3zE396 = eq_bool(zuz3129, false);  } else {  z3zE396 = false;  }
+                                      z2zE475 = z3zE396;
+                                    }
+                                    bool z3zE397;
+                                    if (z2zE475) {  z3zE397 = eq_bool(zuz3128, true);  } else {  z3zE397 = false;  }
+                                    z2zE476 = z3zE397;
+                                  }
+                                  bool z3zE398;
+                                  if (z2zE476) {  z3zE398 = eq_bool(zuz3127, true);  } else {  z3zE398 = false;  }
+                                  z2zE477 = z3zE398;
+                                }
+                                bool z3zE399;
+                                if (z2zE477) {  z3zE399 = eq_bool(zuz3126, true);  } else {  z3zE399 = false;  }
+                                z2zE478 = z3zE399;
+                              }
+                              bool z3zE400;
+                              if (z2zE478) {  z3zE400 = eq_bool(zuz3125, false);  } else {  z3zE400 = false;  }
+                              z2zE479 = z3zE400;
+                            }
+                            bool z3zE401;
+                            if (z2zE479) {  z3zE401 = eq_bool(zuz3124, true);  } else {  z3zE401 = false;  }
+                            bool z3zE405;
+                            z3zE405 = z3zE401;
+                            if (!(z3zE405)) {  goto case_345;  }
+                            uint64_t z2zE471;
+                            z2zE471 = sailgen_execution_mode_encdec_forwards_infallible(zmapping11z3);
+                            {
+                              uint64_t z1zE23;
+                              z1zE23 = z2zE471;
+                              bool z3zE404;
+                              z3zE404 = (z1zE23 == UINT64_C(0b0));
+                              if (!(z3zE404)) {  goto case_348;  }
+                              {
+                                RECREATE(lbits)(&zghz3124);
+                                CONVERT_OF(lbits, fbits)(&zghz3124, UINT64_C(0b11011), UINT64_C(5) , true);
+                                sailgen_SomezIbzK(&z2zE480, zghz3124);
+                              }
+                              goto finish_match_346;
+                            }
+                          case_348: ;
+                            {
+                              sailgen_NonezIbzK(&z2zE480, UNIT);
+                              goto finish_match_346;
+                            }
+                          case_347: ;
+                          finish_match_346: ;
+                            goto finish_match_343;
+                          }
+                        case_345: ;
+                          {
+                            sailgen_NonezIbzK(&z2zE480, UNIT);
+                            goto finish_match_343;
+                          }
+                        case_344: ;
+                        finish_match_343: ;
+                        }
+                        uint64_t z3zE406;
+                        {
+                          if (z2zE480.kind != Kind_zSomezIbzK) goto case_368;
+                          uint64_t zuz3132;
+                          zuz3132 = CONVERT_OF(fbits, lbits)(z2zE480.variants.zSomezIbzK, true);
+                          z3zE406 = zuz3132;
+                          goto finish_match_349;
+                        }
+                      case_368: ;
+                        {
+                          /* complete */
+                          struct zoptionzIbzK z2zE490;
+                          CREATE(zoptionzIbzK)(&z2zE490);
+                          {
+                            {
+                              bool zuz3133;
+                              zuz3133 = zhead_expz3.ztup0.zR;
+                              bool zuz3134;
+                              zuz3134 = zhead_expz3.ztup0.zW;
+                              bool zuz3135;
+                              zuz3135 = zhead_expz3.ztup0.zC;
+                              bool zuz3136;
+                              zuz3136 = zhead_expz3.ztup0.zLM;
+                              bool zuz3137;
+                              zuz3137 = zhead_expz3.ztup0.zEL;
+                              bool zuz3138;
+                              zuz3138 = zhead_expz3.ztup0.zSL;
+                              bool zuz3139;
+                              zuz3139 = zhead_expz3.ztup0.zX;
+                              bool zuz3140;
+                              zuz3140 = zhead_expz3.ztup0.zASR;
+                              enum zExecutionMode zmapping12z3;
+                              zmapping12z3 = zhead_expz3.ztup1;
+                              bool z2zE489;
+                              {
+                                bool z2zE488;
+                                {
+                                  bool z2zE487;
+                                  {
+                                    bool z2zE486;
+                                    {
+                                      bool z2zE485;
+                                      {
+                                        bool z2zE484;
+                                        {
+                                          bool z2zE483;
+                                          {
+                                            bool z2zE482;
+                                            z2zE482 = sailgen_execution_mode_encdec_forwards_matches(zmapping12z3);
+                                            bool z3zE409;
+                                            if (z2zE482) {  z3zE409 = eq_bool(zuz3140, false);  } else {
+                                              z3zE409 = false;
+                                            }
+                                            z2zE483 = z3zE409;
+                                          }
+                                          bool z3zE410;
+                                          if (z2zE483) {  z3zE410 = eq_bool(zuz3139, false);  } else {
+                                            z3zE410 = false;
+                                          }
+                                          z2zE484 = z3zE410;
+                                        }
+                                        bool z3zE411;
+                                        if (z2zE484) {  z3zE411 = eq_bool(zuz3138, true);  } else {  z3zE411 = false;  }
+                                        z2zE485 = z3zE411;
+                                      }
+                                      bool z3zE412;
+                                      if (z2zE485) {  z3zE412 = eq_bool(zuz3137, true);  } else {  z3zE412 = false;  }
+                                      z2zE486 = z3zE412;
+                                    }
+                                    bool z3zE413;
+                                    if (z2zE486) {  z3zE413 = eq_bool(zuz3136, true);  } else {  z3zE413 = false;  }
+                                    z2zE487 = z3zE413;
+                                  }
+                                  bool z3zE414;
+                                  if (z2zE487) {  z3zE414 = eq_bool(zuz3135, true);  } else {  z3zE414 = false;  }
+                                  z2zE488 = z3zE414;
+                                }
+                                bool z3zE415;
+                                if (z2zE488) {  z3zE415 = eq_bool(zuz3134, true);  } else {  z3zE415 = false;  }
+                                z2zE489 = z3zE415;
+                              }
+                              bool z3zE416;
+                              if (z2zE489) {  z3zE416 = eq_bool(zuz3133, true);  } else {  z3zE416 = false;  }
+                              bool z3zE420;
+                              z3zE420 = z3zE416;
+                              if (!(z3zE420)) {  goto case_353;  }
+                              uint64_t z2zE481;
+                              z2zE481 = sailgen_execution_mode_encdec_forwards_infallible(zmapping12z3);
+                              {
+                                uint64_t z1zE22;
+                                z1zE22 = z2zE481;
+                                bool z3zE419;
+                                z3zE419 = (z1zE22 == UINT64_C(0b0));
+                                if (!(z3zE419)) {  goto case_356;  }
+                                {
+                                  RECREATE(lbits)(&zghz3123);
+                                  CONVERT_OF(lbits, fbits)(&zghz3123, UINT64_C(0b11110), UINT64_C(5) , true);
+                                  sailgen_SomezIbzK(&z2zE490, zghz3123);
+                                }
+                                goto finish_match_354;
+                              }
+                            case_356: ;
+                              {
+                                sailgen_NonezIbzK(&z2zE490, UNIT);
+                                goto finish_match_354;
+                              }
+                            case_355: ;
+                            finish_match_354: ;
+                              goto finish_match_351;
+                            }
+                          case_353: ;
+                            {
+                              sailgen_NonezIbzK(&z2zE490, UNIT);
+                              goto finish_match_351;
+                            }
+                          case_352: ;
+                          finish_match_351: ;
+                          }
+                          uint64_t z3zE421;
+                          {
+                            if (z2zE490.kind != Kind_zSomezIbzK) goto case_367;
+                            uint64_t zuz3141;
+                            zuz3141 = CONVERT_OF(fbits, lbits)(z2zE490.variants.zSomezIbzK, true);
+                            z3zE421 = zuz3141;
+                            goto finish_match_357;
+                          }
+                        case_367: ;
+                          {
+                            /* complete */
+                            struct zoptionzIbzK z2zE500;
+                            CREATE(zoptionzIbzK)(&z2zE500);
+                            {
+                              {
+                                bool zuz3142;
+                                zuz3142 = zhead_expz3.ztup0.zR;
+                                bool zuz3143;
+                                zuz3143 = zhead_expz3.ztup0.zW;
+                                bool zuz3144;
+                                zuz3144 = zhead_expz3.ztup0.zC;
+                                bool zuz3145;
+                                zuz3145 = zhead_expz3.ztup0.zLM;
+                                bool zuz3146;
+                                zuz3146 = zhead_expz3.ztup0.zEL;
+                                bool zuz3147;
+                                zuz3147 = zhead_expz3.ztup0.zSL;
+                                bool zuz3148;
+                                zuz3148 = zhead_expz3.ztup0.zX;
+                                bool zuz3149;
+                                zuz3149 = zhead_expz3.ztup0.zASR;
+                                enum zExecutionMode zmapping13z3;
+                                zmapping13z3 = zhead_expz3.ztup1;
+                                bool z2zE499;
+                                {
+                                  bool z2zE498;
+                                  {
+                                    bool z2zE497;
+                                    {
+                                      bool z2zE496;
+                                      {
+                                        bool z2zE495;
+                                        {
+                                          bool z2zE494;
+                                          {
+                                            bool z2zE493;
+                                            {
+                                              bool z2zE492;
+                                              z2zE492 = sailgen_execution_mode_encdec_forwards_matches(zmapping13z3);
+                                              bool z3zE424;
+                                              if (z2zE492) {  z3zE424 = eq_bool(zuz3149, false);  } else {
+                                                z3zE424 = false;
+                                              }
+                                              z2zE493 = z3zE424;
+                                            }
+                                            bool z3zE425;
+                                            if (z2zE493) {  z3zE425 = eq_bool(zuz3148, false);  } else {
+                                              z3zE425 = false;
+                                            }
+                                            z2zE494 = z3zE425;
+                                          }
+                                          bool z3zE426;
+                                          if (z2zE494) {  z3zE426 = eq_bool(zuz3147, false);  } else {
+                                            z3zE426 = false;
+                                          }
+                                          z2zE495 = z3zE426;
+                                        }
+                                        bool z3zE427;
+                                        if (z2zE495) {  z3zE427 = eq_bool(zuz3146, true);  } else {  z3zE427 = false;  }
+                                        z2zE496 = z3zE427;
+                                      }
+                                      bool z3zE428;
+                                      if (z2zE496) {  z3zE428 = eq_bool(zuz3145, true);  } else {  z3zE428 = false;  }
+                                      z2zE497 = z3zE428;
+                                    }
+                                    bool z3zE429;
+                                    if (z2zE497) {  z3zE429 = eq_bool(zuz3144, true);  } else {  z3zE429 = false;  }
+                                    z2zE498 = z3zE429;
+                                  }
+                                  bool z3zE430;
+                                  if (z2zE498) {  z3zE430 = eq_bool(zuz3143, true);  } else {  z3zE430 = false;  }
+                                  z2zE499 = z3zE430;
+                                }
+                                bool z3zE431;
+                                if (z2zE499) {  z3zE431 = eq_bool(zuz3142, true);  } else {  z3zE431 = false;  }
+                                bool z3zE435;
+                                z3zE435 = z3zE431;
+                                if (!(z3zE435)) {  goto case_361;  }
+                                uint64_t z2zE491;
+                                z2zE491 = sailgen_execution_mode_encdec_forwards_infallible(zmapping13z3);
+                                {
+                                  uint64_t z1zE21;
+                                  z1zE21 = z2zE491;
+                                  bool z3zE434;
+                                  z3zE434 = (z1zE21 == UINT64_C(0b0));
+                                  if (!(z3zE434)) {  goto case_364;  }
+                                  {
+                                    RECREATE(lbits)(&zghz3122);
+                                    CONVERT_OF(lbits, fbits)(&zghz3122, UINT64_C(0b11111), UINT64_C(5) , true);
+                                    sailgen_SomezIbzK(&z2zE500, zghz3122);
+                                  }
+                                  goto finish_match_362;
+                                }
+                              case_364: ;
+                                {
+                                  sailgen_NonezIbzK(&z2zE500, UNIT);
+                                  goto finish_match_362;
+                                }
+                              case_363: ;
+                              finish_match_362: ;
+                                goto finish_match_359;
+                              }
+                            case_361: ;
+                              {
+                                sailgen_NonezIbzK(&z2zE500, UNIT);
+                                goto finish_match_359;
+                              }
+                            case_360: ;
+                            finish_match_359: ;
+                            }
+                            uint64_t z3zE436;
+                            {
+                              if (z2zE500.kind != Kind_zSomezIbzK) goto case_366;
+                              uint64_t zuz3150;
+                              zuz3150 = CONVERT_OF(fbits, lbits)(z2zE500.variants.zSomezIbzK, true);
+                              z3zE436 = zuz3150;
+                              goto finish_match_365;
+                            }
+                          case_366: ;
+                            sail_match_failure("ap_m_encdec_backwards");
+                          finish_match_365: ;
+                            z3zE421 = z3zE436;
+                            KILL(zoptionzIbzK)(&z2zE500);
+                            goto finish_match_357;
+                          }
+                        case_358: ;
+                        finish_match_357: ;
+                          z3zE406 = z3zE421;
+                          KILL(zoptionzIbzK)(&z2zE490);
+                          goto finish_match_349;
+                        }
+                      case_350: ;
+                      finish_match_349: ;
+                        z3zE391 = z3zE406;
+                        KILL(zoptionzIbzK)(&z2zE480);
+                        goto finish_match_341;
+                      }
+                    case_342: ;
+                    finish_match_341: ;
+                      z3zE376 = z3zE391;
+                      KILL(zoptionzIbzK)(&z2zE470);
+                      goto finish_match_333;
+                    }
+                  case_334: ;
+                  finish_match_333: ;
+                    z3zE361 = z3zE376;
+                    KILL(zoptionzIbzK)(&z2zE460);
+                    goto finish_match_325;
+                  }
+                case_326: ;
+                finish_match_325: ;
+                  z3zE346 = z3zE361;
+                  KILL(zoptionzIbzK)(&z2zE450);
+                  goto finish_match_317;
+                }
+              case_318: ;
+              finish_match_317: ;
+                z3zE331 = z3zE346;
+                KILL(zoptionzIbzK)(&z2zE440);
+                goto finish_match_309;
+              }
+            case_310: ;
+            finish_match_309: ;
+              z3zE316 = z3zE331;
+              KILL(zoptionzIbzK)(&z2zE427);
+              goto finish_match_301;
+            }
+          case_302: ;
+          finish_match_301: ;
+            z3zE301 = z3zE316;
+            KILL(zoptionzIbzK)(&z2zE414);
+            goto finish_match_293;
+          }
+        case_294: ;
+        finish_match_293: ;
+          z3zE286 = z3zE301;
+          KILL(zoptionzIbzK)(&z2zE401);
+          goto finish_match_285;
+        }
+      case_286: ;
+      finish_match_285: ;
+        z3zE271 = z3zE286;
+        KILL(zoptionzIbzK)(&z2zE388);
+        goto finish_match_277;
+      }
+    case_278: ;
+    finish_match_277: ;
+      z3zE256 = z3zE271;
+      KILL(zoptionzIbzK)(&z2zE378);
+      goto finish_match_269;
+    }
+  case_270: ;
+  finish_match_269: ;
+    z3zE241 = z3zE256;
+    KILL(zoptionzIbzK)(&z2zE368);
+    goto finish_match_261;
+  }
+case_262: ;
+finish_match_261: ;
+  z8zE47 = z3zE241;
+  KILL(zoptionzIbzK)(&z2zE358);
+end_function_380: ;
+  return z8zE47;
+end_block_exception_381: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+
+
+void finish_sailgen_ap_m_encdec_backwards(void)
+{
+  KILL(lbits)(&zghz3135);
+  KILL(lbits)(&zghz3134);
+  KILL(lbits)(&zghz3133);
+  KILL(lbits)(&zghz3132);
+  KILL(lbits)(&zghz3131);
+  KILL(lbits)(&zghz3130);
+  KILL(lbits)(&zghz3129);
+  KILL(lbits)(&zghz3128);
+  KILL(lbits)(&zghz3127);
+  KILL(lbits)(&zghz3126);
+  KILL(lbits)(&zghz3125);
+  KILL(lbits)(&zghz3124);
+  KILL(lbits)(&zghz3123);
+  KILL(lbits)(&zghz3122);
+}
+
+lbits zghz3136;
+lbits zghz3137;
+lbits zghz3138;
+lbits zghz3139;
+lbits zghz3140;
+lbits zghz3141;
+lbits zghz3142;
+lbits zghz3143;
+lbits zghz3144;
+lbits zghz3145;
+lbits zghz3146;
+lbits zghz3147;
+lbits zghz3148;
+lbits zghz3149;
+
+void startup_sailgen_ap_m_encdec_backwards_infallible(void)
+{
+  CREATE(lbits)(&zghz3136);
+  CREATE(lbits)(&zghz3137);
+  CREATE(lbits)(&zghz3138);
+  CREATE(lbits)(&zghz3139);
+  CREATE(lbits)(&zghz3140);
+  CREATE(lbits)(&zghz3141);
+  CREATE(lbits)(&zghz3142);
+  CREATE(lbits)(&zghz3143);
+  CREATE(lbits)(&zghz3144);
+  CREATE(lbits)(&zghz3145);
+  CREATE(lbits)(&zghz3146);
+  CREATE(lbits)(&zghz3147);
+  CREATE(lbits)(&zghz3148);
+  CREATE(lbits)(&zghz3149);
+}
+
+uint64_t sailgen_ap_m_encdec_backwards_infallible(struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zargz3)
+{
+  uint64_t z8zE48;
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zhead_expz3;
+  zhead_expz3 = zargz3;
+  struct zoptionzIbzK z2zE358;
+  CREATE(zoptionzIbzK)(&z2zE358);
+  {
+    {
+      bool zp0z3;
+      zp0z3 = zhead_expz3.ztup0.zR;
+      bool zp1z3;
+      zp1z3 = zhead_expz3.ztup0.zW;
+      bool zp2z3;
+      zp2z3 = zhead_expz3.ztup0.zC;
+      bool zp3z3;
+      zp3z3 = zhead_expz3.ztup0.zLM;
+      bool zp4z3;
+      zp4z3 = zhead_expz3.ztup0.zEL;
+      bool zp5z3;
+      zp5z3 = zhead_expz3.ztup0.zSL;
+      bool zp6z3;
+      zp6z3 = zhead_expz3.ztup0.zX;
+      bool zp7z3;
+      zp7z3 = zhead_expz3.ztup0.zASR;
+      enum zExecutionMode zmapping0z3;
+      zmapping0z3 = zhead_expz3.ztup1;
+      bool z2zE357;
+      {
+        bool z2zE356;
+        {
+          bool z2zE355;
+          {
+            bool z2zE354;
+            {
+              bool z2zE353;
+              {
+                bool z2zE352;
+                {
+                  bool z2zE351;
+                  {
+                    bool z2zE350;
+                    z2zE350 = sailgen_execution_mode_encdec_forwards_matches(zmapping0z3);
+                    bool z3zE466;
+                    if (z2zE350) {  z3zE466 = eq_bool(zp7z3, false);  } else {  z3zE466 = false;  }
+                    z2zE351 = z3zE466;
+                  }
+                  bool z3zE467;
+                  if (z2zE351) {  z3zE467 = eq_bool(zp6z3, false);  } else {  z3zE467 = false;  }
+                  z2zE352 = z3zE467;
+                }
+                bool z3zE468;
+                if (z2zE352) {  z3zE468 = eq_bool(zp5z3, false);  } else {  z3zE468 = false;  }
+                z2zE353 = z3zE468;
+              }
+              bool z3zE469;
+              if (z2zE353) {  z3zE469 = eq_bool(zp4z3, false);  } else {  z3zE469 = false;  }
+              z2zE354 = z3zE469;
+            }
+            bool z3zE470;
+            if (z2zE354) {  z3zE470 = eq_bool(zp3z3, false);  } else {  z3zE470 = false;  }
+            z2zE355 = z3zE470;
+          }
+          bool z3zE471;
+          if (z2zE355) {  z3zE471 = eq_bool(zp2z3, false);  } else {  z3zE471 = false;  }
+          z2zE356 = z3zE471;
+        }
+        bool z3zE472;
+        if (z2zE356) {  z3zE472 = eq_bool(zp1z3, false);  } else {  z3zE472 = false;  }
+        z2zE357 = z3zE472;
+      }
+      bool z3zE473;
+      if (z2zE357) {  z3zE473 = eq_bool(zp0z3, false);  } else {  z3zE473 = false;  }
+      bool z3zE477;
+      z3zE477 = z3zE473;
+      if (!(z3zE477)) {  goto case_384;  }
+      uint64_t z2zE349;
+      z2zE349 = sailgen_execution_mode_encdec_forwards_infallible(zmapping0z3);
+      {
+        uint64_t z1zE30;
+        z1zE30 = z2zE349;
+        bool z3zE476;
+        z3zE476 = (z1zE30 == UINT64_C(0b0));
+        if (!(z3zE476)) {  goto case_387;  }
+        {
+          RECREATE(lbits)(&zghz3149);
+          CONVERT_OF(lbits, fbits)(&zghz3149, UINT64_C(0b00000), UINT64_C(5) , true);
+          sailgen_SomezIbzK(&z2zE358, zghz3149);
+        }
+        goto finish_match_385;
+      }
+    case_387: ;
+      {
+        sailgen_NonezIbzK(&z2zE358, UNIT);
+        goto finish_match_385;
+      }
+    case_386: ;
+    finish_match_385: ;
+      goto finish_match_382;
+    }
+  case_384: ;
+    {
+      sailgen_NonezIbzK(&z2zE358, UNIT);
+      goto finish_match_382;
+    }
+  case_383: ;
+  finish_match_382: ;
+  }
+  uint64_t z3zE478;
+  {
+    if (z2zE358.kind != Kind_zSomezIbzK) goto case_506;
+    uint64_t zresult;
+    zresult = CONVERT_OF(fbits, lbits)(z2zE358.variants.zSomezIbzK, true);
+    z3zE478 = zresult;
+    goto finish_match_388;
+  }
+case_506: ;
+  {
+    /* complete */
+    struct zoptionzIbzK z2zE368;
+    CREATE(zoptionzIbzK)(&z2zE368);
+    {
+      {
+        bool zuz3151;
+        zuz3151 = zhead_expz3.ztup0.zR;
+        bool zuz3152;
+        zuz3152 = zhead_expz3.ztup0.zW;
+        bool zuz3153;
+        zuz3153 = zhead_expz3.ztup0.zC;
+        bool zuz3154;
+        zuz3154 = zhead_expz3.ztup0.zLM;
+        bool zuz3155;
+        zuz3155 = zhead_expz3.ztup0.zEL;
+        bool zuz3156;
+        zuz3156 = zhead_expz3.ztup0.zSL;
+        bool zuz3157;
+        zuz3157 = zhead_expz3.ztup0.zX;
+        bool zuz3158;
+        zuz3158 = zhead_expz3.ztup0.zASR;
+        enum zExecutionMode zmapping1z3;
+        zmapping1z3 = zhead_expz3.ztup1;
+        bool z2zE367;
+        {
+          bool z2zE366;
+          {
+            bool z2zE365;
+            {
+              bool z2zE364;
+              {
+                bool z2zE363;
+                {
+                  bool z2zE362;
+                  {
+                    bool z2zE361;
+                    {
+                      bool z2zE360;
+                      z2zE360 = sailgen_execution_mode_encdec_forwards_matches(zmapping1z3);
+                      bool z3zE481;
+                      if (z2zE360) {  z3zE481 = eq_bool(zuz3158, false);  } else {  z3zE481 = false;  }
+                      z2zE361 = z3zE481;
+                    }
+                    bool z3zE482;
+                    if (z2zE361) {  z3zE482 = eq_bool(zuz3157, false);  } else {  z3zE482 = false;  }
+                    z2zE362 = z3zE482;
+                  }
+                  bool z3zE483;
+                  if (z2zE362) {  z3zE483 = eq_bool(zuz3156, false);  } else {  z3zE483 = false;  }
+                  z2zE363 = z3zE483;
+                }
+                bool z3zE484;
+                if (z2zE363) {  z3zE484 = eq_bool(zuz3155, false);  } else {  z3zE484 = false;  }
+                z2zE364 = z3zE484;
+              }
+              bool z3zE485;
+              if (z2zE364) {  z3zE485 = eq_bool(zuz3154, false);  } else {  z3zE485 = false;  }
+              z2zE365 = z3zE485;
+            }
+            bool z3zE486;
+            if (z2zE365) {  z3zE486 = eq_bool(zuz3153, false);  } else {  z3zE486 = false;  }
+            z2zE366 = z3zE486;
+          }
+          bool z3zE487;
+          if (z2zE366) {  z3zE487 = eq_bool(zuz3152, false);  } else {  z3zE487 = false;  }
+          z2zE367 = z3zE487;
+        }
+        bool z3zE488;
+        if (z2zE367) {  z3zE488 = eq_bool(zuz3151, true);  } else {  z3zE488 = false;  }
+        bool z3zE492;
+        z3zE492 = z3zE488;
+        if (!(z3zE492)) {  goto case_392;  }
+        uint64_t z2zE359;
+        z2zE359 = sailgen_execution_mode_encdec_forwards_infallible(zmapping1z3);
+        {
+          uint64_t z1zE29;
+          z1zE29 = z2zE359;
+          bool z3zE491;
+          z3zE491 = (z1zE29 == UINT64_C(0b0));
+          if (!(z3zE491)) {  goto case_395;  }
+          {
+            RECREATE(lbits)(&zghz3148);
+            CONVERT_OF(lbits, fbits)(&zghz3148, UINT64_C(0b00001), UINT64_C(5) , true);
+            sailgen_SomezIbzK(&z2zE368, zghz3148);
+          }
+          goto finish_match_393;
+        }
+      case_395: ;
+        {
+          sailgen_NonezIbzK(&z2zE368, UNIT);
+          goto finish_match_393;
+        }
+      case_394: ;
+      finish_match_393: ;
+        goto finish_match_390;
+      }
+    case_392: ;
+      {
+        sailgen_NonezIbzK(&z2zE368, UNIT);
+        goto finish_match_390;
+      }
+    case_391: ;
+    finish_match_390: ;
+    }
+    uint64_t z3zE493;
+    {
+      if (z2zE368.kind != Kind_zSomezIbzK) goto case_505;
+      uint64_t zuz3159;
+      zuz3159 = CONVERT_OF(fbits, lbits)(z2zE368.variants.zSomezIbzK, true);
+      z3zE493 = zuz3159;
+      goto finish_match_396;
+    }
+  case_505: ;
+    {
+      /* complete */
+      struct zoptionzIbzK z2zE378;
+      CREATE(zoptionzIbzK)(&z2zE378);
+      {
+        {
+          bool zuz3160;
+          zuz3160 = zhead_expz3.ztup0.zR;
+          bool zuz3161;
+          zuz3161 = zhead_expz3.ztup0.zW;
+          bool zuz3162;
+          zuz3162 = zhead_expz3.ztup0.zC;
+          bool zuz3163;
+          zuz3163 = zhead_expz3.ztup0.zLM;
+          bool zuz3164;
+          zuz3164 = zhead_expz3.ztup0.zEL;
+          bool zuz3165;
+          zuz3165 = zhead_expz3.ztup0.zSL;
+          bool zuz3166;
+          zuz3166 = zhead_expz3.ztup0.zX;
+          bool zuz3167;
+          zuz3167 = zhead_expz3.ztup0.zASR;
+          enum zExecutionMode zmapping2z3;
+          zmapping2z3 = zhead_expz3.ztup1;
+          bool z2zE377;
+          {
+            bool z2zE376;
+            {
+              bool z2zE375;
+              {
+                bool z2zE374;
+                {
+                  bool z2zE373;
+                  {
+                    bool z2zE372;
+                    {
+                      bool z2zE371;
+                      {
+                        bool z2zE370;
+                        z2zE370 = sailgen_execution_mode_encdec_forwards_matches(zmapping2z3);
+                        bool z3zE496;
+                        if (z2zE370) {  z3zE496 = eq_bool(zuz3167, false);  } else {  z3zE496 = false;  }
+                        z2zE371 = z3zE496;
+                      }
+                      bool z3zE497;
+                      if (z2zE371) {  z3zE497 = eq_bool(zuz3166, false);  } else {  z3zE497 = false;  }
+                      z2zE372 = z3zE497;
+                    }
+                    bool z3zE498;
+                    if (z2zE372) {  z3zE498 = eq_bool(zuz3165, false);  } else {  z3zE498 = false;  }
+                    z2zE373 = z3zE498;
+                  }
+                  bool z3zE499;
+                  if (z2zE373) {  z3zE499 = eq_bool(zuz3164, false);  } else {  z3zE499 = false;  }
+                  z2zE374 = z3zE499;
+                }
+                bool z3zE500;
+                if (z2zE374) {  z3zE500 = eq_bool(zuz3163, false);  } else {  z3zE500 = false;  }
+                z2zE375 = z3zE500;
+              }
+              bool z3zE501;
+              if (z2zE375) {  z3zE501 = eq_bool(zuz3162, false);  } else {  z3zE501 = false;  }
+              z2zE376 = z3zE501;
+            }
+            bool z3zE502;
+            if (z2zE376) {  z3zE502 = eq_bool(zuz3161, true);  } else {  z3zE502 = false;  }
+            z2zE377 = z3zE502;
+          }
+          bool z3zE503;
+          if (z2zE377) {  z3zE503 = eq_bool(zuz3160, false);  } else {  z3zE503 = false;  }
+          bool z3zE507;
+          z3zE507 = z3zE503;
+          if (!(z3zE507)) {  goto case_400;  }
+          uint64_t z2zE369;
+          z2zE369 = sailgen_execution_mode_encdec_forwards_infallible(zmapping2z3);
+          {
+            uint64_t z1zE28;
+            z1zE28 = z2zE369;
+            bool z3zE506;
+            z3zE506 = (z1zE28 == UINT64_C(0b0));
+            if (!(z3zE506)) {  goto case_403;  }
+            {
+              RECREATE(lbits)(&zghz3147);
+              CONVERT_OF(lbits, fbits)(&zghz3147, UINT64_C(0b00100), UINT64_C(5) , true);
+              sailgen_SomezIbzK(&z2zE378, zghz3147);
+            }
+            goto finish_match_401;
+          }
+        case_403: ;
+          {
+            sailgen_NonezIbzK(&z2zE378, UNIT);
+            goto finish_match_401;
+          }
+        case_402: ;
+        finish_match_401: ;
+          goto finish_match_398;
+        }
+      case_400: ;
+        {
+          sailgen_NonezIbzK(&z2zE378, UNIT);
+          goto finish_match_398;
+        }
+      case_399: ;
+      finish_match_398: ;
+      }
+      uint64_t z3zE508;
+      {
+        if (z2zE378.kind != Kind_zSomezIbzK) goto case_504;
+        uint64_t zuz3168;
+        zuz3168 = CONVERT_OF(fbits, lbits)(z2zE378.variants.zSomezIbzK, true);
+        z3zE508 = zuz3168;
+        goto finish_match_404;
+      }
+    case_504: ;
+      {
+        /* complete */
+        struct zoptionzIbzK z2zE388;
+        CREATE(zoptionzIbzK)(&z2zE388);
+        {
+          {
+            bool zuz3169;
+            zuz3169 = zhead_expz3.ztup0.zR;
+            bool zuz3170;
+            zuz3170 = zhead_expz3.ztup0.zW;
+            bool zuz3171;
+            zuz3171 = zhead_expz3.ztup0.zC;
+            bool zuz3172;
+            zuz3172 = zhead_expz3.ztup0.zLM;
+            bool zuz3173;
+            zuz3173 = zhead_expz3.ztup0.zEL;
+            bool zuz3174;
+            zuz3174 = zhead_expz3.ztup0.zSL;
+            bool zuz3175;
+            zuz3175 = zhead_expz3.ztup0.zX;
+            bool zuz3176;
+            zuz3176 = zhead_expz3.ztup0.zASR;
+            enum zExecutionMode zmapping3z3;
+            zmapping3z3 = zhead_expz3.ztup1;
+            bool z2zE387;
+            {
+              bool z2zE386;
+              {
+                bool z2zE385;
+                {
+                  bool z2zE384;
+                  {
+                    bool z2zE383;
+                    {
+                      bool z2zE382;
+                      {
+                        bool z2zE381;
+                        {
+                          bool z2zE380;
+                          z2zE380 = sailgen_execution_mode_encdec_forwards_matches(zmapping3z3);
+                          bool z3zE511;
+                          if (z2zE380) {  z3zE511 = eq_bool(zuz3176, false);  } else {  z3zE511 = false;  }
+                          z2zE381 = z3zE511;
+                        }
+                        bool z3zE512;
+                        if (z2zE381) {  z3zE512 = eq_bool(zuz3175, false);  } else {  z3zE512 = false;  }
+                        z2zE382 = z3zE512;
+                      }
+                      bool z3zE513;
+                      if (z2zE382) {  z3zE513 = eq_bool(zuz3174, false);  } else {  z3zE513 = false;  }
+                      z2zE383 = z3zE513;
+                    }
+                    bool z3zE514;
+                    if (z2zE383) {  z3zE514 = eq_bool(zuz3173, false);  } else {  z3zE514 = false;  }
+                    z2zE384 = z3zE514;
+                  }
+                  bool z3zE515;
+                  if (z2zE384) {  z3zE515 = eq_bool(zuz3172, false);  } else {  z3zE515 = false;  }
+                  z2zE385 = z3zE515;
+                }
+                bool z3zE516;
+                if (z2zE385) {  z3zE516 = eq_bool(zuz3171, false);  } else {  z3zE516 = false;  }
+                z2zE386 = z3zE516;
+              }
+              bool z3zE517;
+              if (z2zE386) {  z3zE517 = eq_bool(zuz3170, true);  } else {  z3zE517 = false;  }
+              z2zE387 = z3zE517;
+            }
+            bool z3zE518;
+            if (z2zE387) {  z3zE518 = eq_bool(zuz3169, true);  } else {  z3zE518 = false;  }
+            bool z3zE522;
+            z3zE522 = z3zE518;
+            if (!(z3zE522)) {  goto case_408;  }
+            uint64_t z2zE379;
+            z2zE379 = sailgen_execution_mode_encdec_forwards_infallible(zmapping3z3);
+            {
+              uint64_t z1zE27;
+              z1zE27 = z2zE379;
+              bool z3zE521;
+              z3zE521 = (z1zE27 == UINT64_C(0b0));
+              if (!(z3zE521)) {  goto case_411;  }
+              {
+                RECREATE(lbits)(&zghz3146);
+                CONVERT_OF(lbits, fbits)(&zghz3146, UINT64_C(0b00101), UINT64_C(5) , true);
+                sailgen_SomezIbzK(&z2zE388, zghz3146);
+              }
+              goto finish_match_409;
+            }
+          case_411: ;
+            {
+              sailgen_NonezIbzK(&z2zE388, UNIT);
+              goto finish_match_409;
+            }
+          case_410: ;
+          finish_match_409: ;
+            goto finish_match_406;
+          }
+        case_408: ;
+          {
+            sailgen_NonezIbzK(&z2zE388, UNIT);
+            goto finish_match_406;
+          }
+        case_407: ;
+        finish_match_406: ;
+        }
+        uint64_t z3zE523;
+        {
+          if (z2zE388.kind != Kind_zSomezIbzK) goto case_503;
+          uint64_t zuz3177;
+          zuz3177 = CONVERT_OF(fbits, lbits)(z2zE388.variants.zSomezIbzK, true);
+          z3zE523 = zuz3177;
+          goto finish_match_412;
+        }
+      case_503: ;
+        {
+          /* complete */
+          struct zoptionzIbzK z2zE401;
+          CREATE(zoptionzIbzK)(&z2zE401);
+          {
+            {
+              bool zuz3178;
+              zuz3178 = zhead_expz3.ztup0.zR;
+              bool zuz3179;
+              zuz3179 = zhead_expz3.ztup0.zW;
+              bool zuz3180;
+              zuz3180 = zhead_expz3.ztup0.zC;
+              bool zuz3181;
+              zuz3181 = zhead_expz3.ztup0.zLM;
+              bool zuz3182;
+              zuz3182 = zhead_expz3.ztup0.zEL;
+              bool zuz3183;
+              zuz3183 = zhead_expz3.ztup0.zSL;
+              bool zuz3184;
+              zuz3184 = zhead_expz3.ztup0.zX;
+              bool zuz3185;
+              zuz3185 = zhead_expz3.ztup0.zASR;
+              enum zExecutionMode zmapping4z3;
+              zmapping4z3 = zhead_expz3.ztup1;
+              bool z2zE400;
+              {
+                bool z2zE399;
+                {
+                  bool z2zE398;
+                  {
+                    bool z2zE397;
+                    {
+                      bool z2zE396;
+                      {
+                        bool z2zE395;
+                        {
+                          bool z2zE394;
+                          {
+                            bool z2zE393;
+                            z2zE393 = sailgen_execution_mode_encdec_forwards_matches(zmapping4z3);
+                            bool z3zE526;
+                            if (z2zE393) {  z3zE526 = eq_bool(zuz3185, true);  } else {  z3zE526 = false;  }
+                            z2zE394 = z3zE526;
+                          }
+                          bool z3zE527;
+                          if (z2zE394) {  z3zE527 = eq_bool(zuz3184, true);  } else {  z3zE527 = false;  }
+                          z2zE395 = z3zE527;
+                        }
+                        bool z3zE528;
+                        if (z2zE395) {  z3zE528 = eq_bool(zuz3183, true);  } else {  z3zE528 = false;  }
+                        z2zE396 = z3zE528;
+                      }
+                      bool z3zE529;
+                      if (z2zE396) {  z3zE529 = eq_bool(zuz3182, true);  } else {  z3zE529 = false;  }
+                      z2zE397 = z3zE529;
+                    }
+                    bool z3zE530;
+                    if (z2zE397) {  z3zE530 = eq_bool(zuz3181, true);  } else {  z3zE530 = false;  }
+                    z2zE398 = z3zE530;
+                  }
+                  bool z3zE531;
+                  if (z2zE398) {  z3zE531 = eq_bool(zuz3180, true);  } else {  z3zE531 = false;  }
+                  z2zE399 = z3zE531;
+                }
+                bool z3zE532;
+                if (z2zE399) {  z3zE532 = eq_bool(zuz3179, true);  } else {  z3zE532 = false;  }
+                z2zE400 = z3zE532;
+              }
+              bool z3zE533;
+              if (z2zE400) {  z3zE533 = eq_bool(zuz3178, true);  } else {  z3zE533 = false;  }
+              bool z3zE537;
+              z3zE537 = z3zE533;
+              if (!(z3zE537)) {  goto case_416;  }
+              uint64_t z2zE389;
+              z2zE389 = sailgen_execution_mode_encdec_forwards_infallible(zmapping4z3);
+              {
+                uint64_t zm;
+                zm = z2zE389;
+                uint64_t z2zE392;
+                {
+                  uint64_t z2zE391;
+                  {
+                    uint64_t z2zE390;
+                    z2zE390 = zm;
+                    z2zE391 = (UINT64_C(0b00) << 1) | z2zE390;
+                  }
+                  z2zE392 = (UINT64_C(0b01) << 3) | z2zE391;
+                }
+                {
+                  RECREATE(lbits)(&zghz3145);
+                  CONVERT_OF(lbits, fbits)(&zghz3145, z2zE392, UINT64_C(5) , true);
+                  sailgen_SomezIbzK(&z2zE401, zghz3145);
+                }
+                goto finish_match_417;
+              }
+            case_419: ;
+              {
+                sailgen_NonezIbzK(&z2zE401, UNIT);
+                goto finish_match_417;
+              }
+            case_418: ;
+            finish_match_417: ;
+              goto finish_match_414;
+            }
+          case_416: ;
+            {
+              sailgen_NonezIbzK(&z2zE401, UNIT);
+              goto finish_match_414;
+            }
+          case_415: ;
+          finish_match_414: ;
+          }
+          uint64_t z3zE538;
+          {
+            if (z2zE401.kind != Kind_zSomezIbzK) goto case_502;
+            uint64_t zuz3186;
+            zuz3186 = CONVERT_OF(fbits, lbits)(z2zE401.variants.zSomezIbzK, true);
+            z3zE538 = zuz3186;
+            goto finish_match_420;
+          }
+        case_502: ;
+          {
+            /* complete */
+            struct zoptionzIbzK z2zE414;
+            CREATE(zoptionzIbzK)(&z2zE414);
+            {
+              {
+                bool zuz3187;
+                zuz3187 = zhead_expz3.ztup0.zR;
+                bool zuz3188;
+                zuz3188 = zhead_expz3.ztup0.zW;
+                bool zuz3189;
+                zuz3189 = zhead_expz3.ztup0.zC;
+                bool zuz3190;
+                zuz3190 = zhead_expz3.ztup0.zLM;
+                bool zuz3191;
+                zuz3191 = zhead_expz3.ztup0.zEL;
+                bool zuz3192;
+                zuz3192 = zhead_expz3.ztup0.zSL;
+                bool zuz3193;
+                zuz3193 = zhead_expz3.ztup0.zX;
+                bool zuz3194;
+                zuz3194 = zhead_expz3.ztup0.zASR;
+                enum zExecutionMode zmapping5z3;
+                zmapping5z3 = zhead_expz3.ztup1;
+                bool z2zE413;
+                {
+                  bool z2zE412;
+                  {
+                    bool z2zE411;
+                    {
+                      bool z2zE410;
+                      {
+                        bool z2zE409;
+                        {
+                          bool z2zE408;
+                          {
+                            bool z2zE407;
+                            {
+                              bool z2zE406;
+                              z2zE406 = sailgen_execution_mode_encdec_forwards_matches(zmapping5z3);
+                              bool z3zE541;
+                              if (z2zE406) {  z3zE541 = eq_bool(zuz3194, false);  } else {  z3zE541 = false;  }
+                              z2zE407 = z3zE541;
+                            }
+                            bool z3zE542;
+                            if (z2zE407) {  z3zE542 = eq_bool(zuz3193, true);  } else {  z3zE542 = false;  }
+                            z2zE408 = z3zE542;
+                          }
+                          bool z3zE543;
+                          if (z2zE408) {  z3zE543 = eq_bool(zuz3192, true);  } else {  z3zE543 = false;  }
+                          z2zE409 = z3zE543;
+                        }
+                        bool z3zE544;
+                        if (z2zE409) {  z3zE544 = eq_bool(zuz3191, true);  } else {  z3zE544 = false;  }
+                        z2zE410 = z3zE544;
+                      }
+                      bool z3zE545;
+                      if (z2zE410) {  z3zE545 = eq_bool(zuz3190, true);  } else {  z3zE545 = false;  }
+                      z2zE411 = z3zE545;
+                    }
+                    bool z3zE546;
+                    if (z2zE411) {  z3zE546 = eq_bool(zuz3189, true);  } else {  z3zE546 = false;  }
+                    z2zE412 = z3zE546;
+                  }
+                  bool z3zE547;
+                  if (z2zE412) {  z3zE547 = eq_bool(zuz3188, false);  } else {  z3zE547 = false;  }
+                  z2zE413 = z3zE547;
+                }
+                bool z3zE548;
+                if (z2zE413) {  z3zE548 = eq_bool(zuz3187, true);  } else {  z3zE548 = false;  }
+                bool z3zE552;
+                z3zE552 = z3zE548;
+                if (!(z3zE552)) {  goto case_424;  }
+                uint64_t z2zE402;
+                z2zE402 = sailgen_execution_mode_encdec_forwards_infallible(zmapping5z3);
+                {
+                  uint64_t zuz3195;
+                  zuz3195 = z2zE402;
+                  uint64_t z2zE405;
+                  {
+                    uint64_t z2zE404;
+                    {
+                      uint64_t z2zE403;
+                      z2zE403 = zuz3195;
+                      z2zE404 = (UINT64_C(0b01) << 1) | z2zE403;
+                    }
+                    z2zE405 = (UINT64_C(0b01) << 3) | z2zE404;
+                  }
+                  {
+                    RECREATE(lbits)(&zghz3144);
+                    CONVERT_OF(lbits, fbits)(&zghz3144, z2zE405, UINT64_C(5) , true);
+                    sailgen_SomezIbzK(&z2zE414, zghz3144);
+                  }
+                  goto finish_match_425;
+                }
+              case_427: ;
+                {
+                  sailgen_NonezIbzK(&z2zE414, UNIT);
+                  goto finish_match_425;
+                }
+              case_426: ;
+              finish_match_425: ;
+                goto finish_match_422;
+              }
+            case_424: ;
+              {
+                sailgen_NonezIbzK(&z2zE414, UNIT);
+                goto finish_match_422;
+              }
+            case_423: ;
+            finish_match_422: ;
+            }
+            uint64_t z3zE553;
+            {
+              if (z2zE414.kind != Kind_zSomezIbzK) goto case_501;
+              uint64_t zuz3196;
+              zuz3196 = CONVERT_OF(fbits, lbits)(z2zE414.variants.zSomezIbzK, true);
+              z3zE553 = zuz3196;
+              goto finish_match_428;
+            }
+          case_501: ;
+            {
+              /* complete */
+              struct zoptionzIbzK z2zE427;
+              CREATE(zoptionzIbzK)(&z2zE427);
+              {
+                {
+                  bool zuz3197;
+                  zuz3197 = zhead_expz3.ztup0.zR;
+                  bool zuz3198;
+                  zuz3198 = zhead_expz3.ztup0.zW;
+                  bool zuz3199;
+                  zuz3199 = zhead_expz3.ztup0.zC;
+                  bool zuz3200;
+                  zuz3200 = zhead_expz3.ztup0.zLM;
+                  bool zuz3201;
+                  zuz3201 = zhead_expz3.ztup0.zEL;
+                  bool zuz3202;
+                  zuz3202 = zhead_expz3.ztup0.zSL;
+                  bool zuz3203;
+                  zuz3203 = zhead_expz3.ztup0.zX;
+                  bool zuz3204;
+                  zuz3204 = zhead_expz3.ztup0.zASR;
+                  enum zExecutionMode zmapping6z3;
+                  zmapping6z3 = zhead_expz3.ztup1;
+                  bool z2zE426;
+                  {
+                    bool z2zE425;
+                    {
+                      bool z2zE424;
+                      {
+                        bool z2zE423;
+                        {
+                          bool z2zE422;
+                          {
+                            bool z2zE421;
+                            {
+                              bool z2zE420;
+                              {
+                                bool z2zE419;
+                                z2zE419 = sailgen_execution_mode_encdec_forwards_matches(zmapping6z3);
+                                bool z3zE556;
+                                if (z2zE419) {  z3zE556 = eq_bool(zuz3204, false);  } else {  z3zE556 = false;  }
+                                z2zE420 = z3zE556;
+                              }
+                              bool z3zE557;
+                              if (z2zE420) {  z3zE557 = eq_bool(zuz3203, true);  } else {  z3zE557 = false;  }
+                              z2zE421 = z3zE557;
+                            }
+                            bool z3zE558;
+                            if (z2zE421) {  z3zE558 = eq_bool(zuz3202, true);  } else {  z3zE558 = false;  }
+                            z2zE422 = z3zE558;
+                          }
+                          bool z3zE559;
+                          if (z2zE422) {  z3zE559 = eq_bool(zuz3201, true);  } else {  z3zE559 = false;  }
+                          z2zE423 = z3zE559;
+                        }
+                        bool z3zE560;
+                        if (z2zE423) {  z3zE560 = eq_bool(zuz3200, true);  } else {  z3zE560 = false;  }
+                        z2zE424 = z3zE560;
+                      }
+                      bool z3zE561;
+                      if (z2zE424) {  z3zE561 = eq_bool(zuz3199, true);  } else {  z3zE561 = false;  }
+                      z2zE425 = z3zE561;
+                    }
+                    bool z3zE562;
+                    if (z2zE425) {  z3zE562 = eq_bool(zuz3198, true);  } else {  z3zE562 = false;  }
+                    z2zE426 = z3zE562;
+                  }
+                  bool z3zE563;
+                  if (z2zE426) {  z3zE563 = eq_bool(zuz3197, true);  } else {  z3zE563 = false;  }
+                  bool z3zE567;
+                  z3zE567 = z3zE563;
+                  if (!(z3zE567)) {  goto case_432;  }
+                  uint64_t z2zE415;
+                  z2zE415 = sailgen_execution_mode_encdec_forwards_infallible(zmapping6z3);
+                  {
+                    uint64_t zuz3205;
+                    zuz3205 = z2zE415;
+                    uint64_t z2zE418;
+                    {
+                      uint64_t z2zE417;
+                      {
+                        uint64_t z2zE416;
+                        z2zE416 = zuz3205;
+                        z2zE417 = (UINT64_C(0b10) << 1) | z2zE416;
+                      }
+                      z2zE418 = (UINT64_C(0b01) << 3) | z2zE417;
+                    }
+                    {
+                      RECREATE(lbits)(&zghz3143);
+                      CONVERT_OF(lbits, fbits)(&zghz3143, z2zE418, UINT64_C(5) , true);
+                      sailgen_SomezIbzK(&z2zE427, zghz3143);
+                    }
+                    goto finish_match_433;
+                  }
+                case_435: ;
+                  {
+                    sailgen_NonezIbzK(&z2zE427, UNIT);
+                    goto finish_match_433;
+                  }
+                case_434: ;
+                finish_match_433: ;
+                  goto finish_match_430;
+                }
+              case_432: ;
+                {
+                  sailgen_NonezIbzK(&z2zE427, UNIT);
+                  goto finish_match_430;
+                }
+              case_431: ;
+              finish_match_430: ;
+              }
+              uint64_t z3zE568;
+              {
+                if (z2zE427.kind != Kind_zSomezIbzK) goto case_500;
+                uint64_t zuz3206;
+                zuz3206 = CONVERT_OF(fbits, lbits)(z2zE427.variants.zSomezIbzK, true);
+                z3zE568 = zuz3206;
+                goto finish_match_436;
+              }
+            case_500: ;
+              {
+                /* complete */
+                struct zoptionzIbzK z2zE440;
+                CREATE(zoptionzIbzK)(&z2zE440);
+                {
+                  {
+                    bool zuz3207;
+                    zuz3207 = zhead_expz3.ztup0.zR;
+                    bool zuz3208;
+                    zuz3208 = zhead_expz3.ztup0.zW;
+                    bool zuz3209;
+                    zuz3209 = zhead_expz3.ztup0.zC;
+                    bool zuz3210;
+                    zuz3210 = zhead_expz3.ztup0.zLM;
+                    bool zuz3211;
+                    zuz3211 = zhead_expz3.ztup0.zEL;
+                    bool zuz3212;
+                    zuz3212 = zhead_expz3.ztup0.zSL;
+                    bool zuz3213;
+                    zuz3213 = zhead_expz3.ztup0.zX;
+                    bool zuz3214;
+                    zuz3214 = zhead_expz3.ztup0.zASR;
+                    enum zExecutionMode zmapping7z3;
+                    zmapping7z3 = zhead_expz3.ztup1;
+                    bool z2zE439;
+                    {
+                      bool z2zE438;
+                      {
+                        bool z2zE437;
+                        {
+                          bool z2zE436;
+                          {
+                            bool z2zE435;
+                            {
+                              bool z2zE434;
+                              {
+                                bool z2zE433;
+                                {
+                                  bool z2zE432;
+                                  z2zE432 = sailgen_execution_mode_encdec_forwards_matches(zmapping7z3);
+                                  bool z3zE571;
+                                  if (z2zE432) {  z3zE571 = eq_bool(zuz3214, false);  } else {  z3zE571 = false;  }
+                                  z2zE433 = z3zE571;
+                                }
+                                bool z3zE572;
+                                if (z2zE433) {  z3zE572 = eq_bool(zuz3213, true);  } else {  z3zE572 = false;  }
+                                z2zE434 = z3zE572;
+                              }
+                              bool z3zE573;
+                              if (z2zE434) {  z3zE573 = eq_bool(zuz3212, false);  } else {  z3zE573 = false;  }
+                              z2zE435 = z3zE573;
+                            }
+                            bool z3zE574;
+                            if (z2zE435) {  z3zE574 = eq_bool(zuz3211, false);  } else {  z3zE574 = false;  }
+                            z2zE436 = z3zE574;
+                          }
+                          bool z3zE575;
+                          if (z2zE436) {  z3zE575 = eq_bool(zuz3210, false);  } else {  z3zE575 = false;  }
+                          z2zE437 = z3zE575;
+                        }
+                        bool z3zE576;
+                        if (z2zE437) {  z3zE576 = eq_bool(zuz3209, false);  } else {  z3zE576 = false;  }
+                        z2zE438 = z3zE576;
+                      }
+                      bool z3zE577;
+                      if (z2zE438) {  z3zE577 = eq_bool(zuz3208, true);  } else {  z3zE577 = false;  }
+                      z2zE439 = z3zE577;
+                    }
+                    bool z3zE578;
+                    if (z2zE439) {  z3zE578 = eq_bool(zuz3207, true);  } else {  z3zE578 = false;  }
+                    bool z3zE582;
+                    z3zE582 = z3zE578;
+                    if (!(z3zE582)) {  goto case_440;  }
+                    uint64_t z2zE428;
+                    z2zE428 = sailgen_execution_mode_encdec_forwards_infallible(zmapping7z3);
+                    {
+                      uint64_t zuz3215;
+                      zuz3215 = z2zE428;
+                      uint64_t z2zE431;
+                      {
+                        uint64_t z2zE430;
+                        {
+                          uint64_t z2zE429;
+                          z2zE429 = zuz3215;
+                          z2zE430 = (UINT64_C(0b11) << 1) | z2zE429;
+                        }
+                        z2zE431 = (UINT64_C(0b01) << 3) | z2zE430;
+                      }
+                      {
+                        RECREATE(lbits)(&zghz3142);
+                        CONVERT_OF(lbits, fbits)(&zghz3142, z2zE431, UINT64_C(5) , true);
+                        sailgen_SomezIbzK(&z2zE440, zghz3142);
+                      }
+                      goto finish_match_441;
+                    }
+                  case_443: ;
+                    {
+                      sailgen_NonezIbzK(&z2zE440, UNIT);
+                      goto finish_match_441;
+                    }
+                  case_442: ;
+                  finish_match_441: ;
+                    goto finish_match_438;
+                  }
+                case_440: ;
+                  {
+                    sailgen_NonezIbzK(&z2zE440, UNIT);
+                    goto finish_match_438;
+                  }
+                case_439: ;
+                finish_match_438: ;
+                }
+                uint64_t z3zE583;
+                {
+                  if (z2zE440.kind != Kind_zSomezIbzK) goto case_499;
+                  uint64_t zuz3216;
+                  zuz3216 = CONVERT_OF(fbits, lbits)(z2zE440.variants.zSomezIbzK, true);
+                  z3zE583 = zuz3216;
+                  goto finish_match_444;
+                }
+              case_499: ;
+                {
+                  /* complete */
+                  struct zoptionzIbzK z2zE450;
+                  CREATE(zoptionzIbzK)(&z2zE450);
+                  {
+                    {
+                      bool zuz3217;
+                      zuz3217 = zhead_expz3.ztup0.zR;
+                      bool zuz3218;
+                      zuz3218 = zhead_expz3.ztup0.zW;
+                      bool zuz3219;
+                      zuz3219 = zhead_expz3.ztup0.zC;
+                      bool zuz3220;
+                      zuz3220 = zhead_expz3.ztup0.zLM;
+                      bool zuz3221;
+                      zuz3221 = zhead_expz3.ztup0.zEL;
+                      bool zuz3222;
+                      zuz3222 = zhead_expz3.ztup0.zSL;
+                      bool zuz3223;
+                      zuz3223 = zhead_expz3.ztup0.zX;
+                      bool zuz3224;
+                      zuz3224 = zhead_expz3.ztup0.zASR;
+                      enum zExecutionMode zmapping8z3;
+                      zmapping8z3 = zhead_expz3.ztup1;
+                      bool z2zE449;
+                      {
+                        bool z2zE448;
+                        {
+                          bool z2zE447;
+                          {
+                            bool z2zE446;
+                            {
+                              bool z2zE445;
+                              {
+                                bool z2zE444;
+                                {
+                                  bool z2zE443;
+                                  {
+                                    bool z2zE442;
+                                    z2zE442 = sailgen_execution_mode_encdec_forwards_matches(zmapping8z3);
+                                    bool z3zE586;
+                                    if (z2zE442) {  z3zE586 = eq_bool(zuz3224, false);  } else {  z3zE586 = false;  }
+                                    z2zE443 = z3zE586;
+                                  }
+                                  bool z3zE587;
+                                  if (z2zE443) {  z3zE587 = eq_bool(zuz3223, false);  } else {  z3zE587 = false;  }
+                                  z2zE444 = z3zE587;
+                                }
+                                bool z3zE588;
+                                if (z2zE444) {  z3zE588 = eq_bool(zuz3222, false);  } else {  z3zE588 = false;  }
+                                z2zE445 = z3zE588;
+                              }
+                              bool z3zE589;
+                              if (z2zE445) {  z3zE589 = eq_bool(zuz3221, false);  } else {  z3zE589 = false;  }
+                              z2zE446 = z3zE589;
+                            }
+                            bool z3zE590;
+                            if (z2zE446) {  z3zE590 = eq_bool(zuz3220, false);  } else {  z3zE590 = false;  }
+                            z2zE447 = z3zE590;
+                          }
+                          bool z3zE591;
+                          if (z2zE447) {  z3zE591 = eq_bool(zuz3219, true);  } else {  z3zE591 = false;  }
+                          z2zE448 = z3zE591;
+                        }
+                        bool z3zE592;
+                        if (z2zE448) {  z3zE592 = eq_bool(zuz3218, false);  } else {  z3zE592 = false;  }
+                        z2zE449 = z3zE592;
+                      }
+                      bool z3zE593;
+                      if (z2zE449) {  z3zE593 = eq_bool(zuz3217, true);  } else {  z3zE593 = false;  }
+                      bool z3zE597;
+                      z3zE597 = z3zE593;
+                      if (!(z3zE597)) {  goto case_448;  }
+                      uint64_t z2zE441;
+                      z2zE441 = sailgen_execution_mode_encdec_forwards_infallible(zmapping8z3);
+                      {
+                        uint64_t z1zE26;
+                        z1zE26 = z2zE441;
+                        bool z3zE596;
+                        z3zE596 = (z1zE26 == UINT64_C(0b0));
+                        if (!(z3zE596)) {  goto case_451;  }
+                        {
+                          RECREATE(lbits)(&zghz3141);
+                          CONVERT_OF(lbits, fbits)(&zghz3141, UINT64_C(0b10011), UINT64_C(5) , true);
+                          sailgen_SomezIbzK(&z2zE450, zghz3141);
+                        }
+                        goto finish_match_449;
+                      }
+                    case_451: ;
+                      {
+                        sailgen_NonezIbzK(&z2zE450, UNIT);
+                        goto finish_match_449;
+                      }
+                    case_450: ;
+                    finish_match_449: ;
+                      goto finish_match_446;
+                    }
+                  case_448: ;
+                    {
+                      sailgen_NonezIbzK(&z2zE450, UNIT);
+                      goto finish_match_446;
+                    }
+                  case_447: ;
+                  finish_match_446: ;
+                  }
+                  uint64_t z3zE598;
+                  {
+                    if (z2zE450.kind != Kind_zSomezIbzK) goto case_498;
+                    uint64_t zuz3225;
+                    zuz3225 = CONVERT_OF(fbits, lbits)(z2zE450.variants.zSomezIbzK, true);
+                    z3zE598 = zuz3225;
+                    goto finish_match_452;
+                  }
+                case_498: ;
+                  {
+                    /* complete */
+                    struct zoptionzIbzK z2zE460;
+                    CREATE(zoptionzIbzK)(&z2zE460);
+                    {
+                      {
+                        bool zuz3226;
+                        zuz3226 = zhead_expz3.ztup0.zR;
+                        bool zuz3227;
+                        zuz3227 = zhead_expz3.ztup0.zW;
+                        bool zuz3228;
+                        zuz3228 = zhead_expz3.ztup0.zC;
+                        bool zuz3229;
+                        zuz3229 = zhead_expz3.ztup0.zLM;
+                        bool zuz3230;
+                        zuz3230 = zhead_expz3.ztup0.zEL;
+                        bool zuz3231;
+                        zuz3231 = zhead_expz3.ztup0.zSL;
+                        bool zuz3232;
+                        zuz3232 = zhead_expz3.ztup0.zX;
+                        bool zuz3233;
+                        zuz3233 = zhead_expz3.ztup0.zASR;
+                        enum zExecutionMode zmapping9z3;
+                        zmapping9z3 = zhead_expz3.ztup1;
+                        bool z2zE459;
+                        {
+                          bool z2zE458;
+                          {
+                            bool z2zE457;
+                            {
+                              bool z2zE456;
+                              {
+                                bool z2zE455;
+                                {
+                                  bool z2zE454;
+                                  {
+                                    bool z2zE453;
+                                    {
+                                      bool z2zE452;
+                                      z2zE452 = sailgen_execution_mode_encdec_forwards_matches(zmapping9z3);
+                                      bool z3zE601;
+                                      if (z2zE452) {  z3zE601 = eq_bool(zuz3233, false);  } else {  z3zE601 = false;  }
+                                      z2zE453 = z3zE601;
+                                    }
+                                    bool z3zE602;
+                                    if (z2zE453) {  z3zE602 = eq_bool(zuz3232, false);  } else {  z3zE602 = false;  }
+                                    z2zE454 = z3zE602;
+                                  }
+                                  bool z3zE603;
+                                  if (z2zE454) {  z3zE603 = eq_bool(zuz3231, true);  } else {  z3zE603 = false;  }
+                                  z2zE455 = z3zE603;
+                                }
+                                bool z3zE604;
+                                if (z2zE455) {  z3zE604 = eq_bool(zuz3230, false);  } else {  z3zE604 = false;  }
+                                z2zE456 = z3zE604;
+                              }
+                              bool z3zE605;
+                              if (z2zE456) {  z3zE605 = eq_bool(zuz3229, true);  } else {  z3zE605 = false;  }
+                              z2zE457 = z3zE605;
+                            }
+                            bool z3zE606;
+                            if (z2zE457) {  z3zE606 = eq_bool(zuz3228, true);  } else {  z3zE606 = false;  }
+                            z2zE458 = z3zE606;
+                          }
+                          bool z3zE607;
+                          if (z2zE458) {  z3zE607 = eq_bool(zuz3227, true);  } else {  z3zE607 = false;  }
+                          z2zE459 = z3zE607;
+                        }
+                        bool z3zE608;
+                        if (z2zE459) {  z3zE608 = eq_bool(zuz3226, true);  } else {  z3zE608 = false;  }
+                        bool z3zE612;
+                        z3zE612 = z3zE608;
+                        if (!(z3zE612)) {  goto case_456;  }
+                        uint64_t z2zE451;
+                        z2zE451 = sailgen_execution_mode_encdec_forwards_infallible(zmapping9z3);
+                        {
+                          uint64_t z1zE25;
+                          z1zE25 = z2zE451;
+                          bool z3zE611;
+                          z3zE611 = (z1zE25 == UINT64_C(0b0));
+                          if (!(z3zE611)) {  goto case_459;  }
+                          {
+                            RECREATE(lbits)(&zghz3140);
+                            CONVERT_OF(lbits, fbits)(&zghz3140, UINT64_C(0b10110), UINT64_C(5) , true);
+                            sailgen_SomezIbzK(&z2zE460, zghz3140);
+                          }
+                          goto finish_match_457;
+                        }
+                      case_459: ;
+                        {
+                          sailgen_NonezIbzK(&z2zE460, UNIT);
+                          goto finish_match_457;
+                        }
+                      case_458: ;
+                      finish_match_457: ;
+                        goto finish_match_454;
+                      }
+                    case_456: ;
+                      {
+                        sailgen_NonezIbzK(&z2zE460, UNIT);
+                        goto finish_match_454;
+                      }
+                    case_455: ;
+                    finish_match_454: ;
+                    }
+                    uint64_t z3zE613;
+                    {
+                      if (z2zE460.kind != Kind_zSomezIbzK) goto case_497;
+                      uint64_t zuz3234;
+                      zuz3234 = CONVERT_OF(fbits, lbits)(z2zE460.variants.zSomezIbzK, true);
+                      z3zE613 = zuz3234;
+                      goto finish_match_460;
+                    }
+                  case_497: ;
+                    {
+                      /* complete */
+                      struct zoptionzIbzK z2zE470;
+                      CREATE(zoptionzIbzK)(&z2zE470);
+                      {
+                        {
+                          bool zuz3235;
+                          zuz3235 = zhead_expz3.ztup0.zR;
+                          bool zuz3236;
+                          zuz3236 = zhead_expz3.ztup0.zW;
+                          bool zuz3237;
+                          zuz3237 = zhead_expz3.ztup0.zC;
+                          bool zuz3238;
+                          zuz3238 = zhead_expz3.ztup0.zLM;
+                          bool zuz3239;
+                          zuz3239 = zhead_expz3.ztup0.zEL;
+                          bool zuz3240;
+                          zuz3240 = zhead_expz3.ztup0.zSL;
+                          bool zuz3241;
+                          zuz3241 = zhead_expz3.ztup0.zX;
+                          bool zuz3242;
+                          zuz3242 = zhead_expz3.ztup0.zASR;
+                          enum zExecutionMode zmapping10z3;
+                          zmapping10z3 = zhead_expz3.ztup1;
+                          bool z2zE469;
+                          {
+                            bool z2zE468;
+                            {
+                              bool z2zE467;
+                              {
+                                bool z2zE466;
+                                {
+                                  bool z2zE465;
+                                  {
+                                    bool z2zE464;
+                                    {
+                                      bool z2zE463;
+                                      {
+                                        bool z2zE462;
+                                        z2zE462 = sailgen_execution_mode_encdec_forwards_matches(zmapping10z3);
+                                        bool z3zE616;
+                                        if (z2zE462) {  z3zE616 = eq_bool(zuz3242, false);  } else {
+                                          z3zE616 = false;
+                                        }
+                                        z2zE463 = z3zE616;
+                                      }
+                                      bool z3zE617;
+                                      if (z2zE463) {  z3zE617 = eq_bool(zuz3241, false);  } else {  z3zE617 = false;  }
+                                      z2zE464 = z3zE617;
+                                    }
+                                    bool z3zE618;
+                                    if (z2zE464) {  z3zE618 = eq_bool(zuz3240, false);  } else {  z3zE618 = false;  }
+                                    z2zE465 = z3zE618;
+                                  }
+                                  bool z3zE619;
+                                  if (z2zE465) {  z3zE619 = eq_bool(zuz3239, false);  } else {  z3zE619 = false;  }
+                                  z2zE466 = z3zE619;
+                                }
+                                bool z3zE620;
+                                if (z2zE466) {  z3zE620 = eq_bool(zuz3238, true);  } else {  z3zE620 = false;  }
+                                z2zE467 = z3zE620;
+                              }
+                              bool z3zE621;
+                              if (z2zE467) {  z3zE621 = eq_bool(zuz3237, true);  } else {  z3zE621 = false;  }
+                              z2zE468 = z3zE621;
+                            }
+                            bool z3zE622;
+                            if (z2zE468) {  z3zE622 = eq_bool(zuz3236, true);  } else {  z3zE622 = false;  }
+                            z2zE469 = z3zE622;
+                          }
+                          bool z3zE623;
+                          if (z2zE469) {  z3zE623 = eq_bool(zuz3235, true);  } else {  z3zE623 = false;  }
+                          bool z3zE627;
+                          z3zE627 = z3zE623;
+                          if (!(z3zE627)) {  goto case_464;  }
+                          uint64_t z2zE461;
+                          z2zE461 = sailgen_execution_mode_encdec_forwards_infallible(zmapping10z3);
+                          {
+                            uint64_t z1zE24;
+                            z1zE24 = z2zE461;
+                            bool z3zE626;
+                            z3zE626 = (z1zE24 == UINT64_C(0b0));
+                            if (!(z3zE626)) {  goto case_467;  }
+                            {
+                              RECREATE(lbits)(&zghz3139);
+                              CONVERT_OF(lbits, fbits)(&zghz3139, UINT64_C(0b10111), UINT64_C(5) , true);
+                              sailgen_SomezIbzK(&z2zE470, zghz3139);
+                            }
+                            goto finish_match_465;
+                          }
+                        case_467: ;
+                          {
+                            sailgen_NonezIbzK(&z2zE470, UNIT);
+                            goto finish_match_465;
+                          }
+                        case_466: ;
+                        finish_match_465: ;
+                          goto finish_match_462;
+                        }
+                      case_464: ;
+                        {
+                          sailgen_NonezIbzK(&z2zE470, UNIT);
+                          goto finish_match_462;
+                        }
+                      case_463: ;
+                      finish_match_462: ;
+                      }
+                      uint64_t z3zE628;
+                      {
+                        if (z2zE470.kind != Kind_zSomezIbzK) goto case_496;
+                        uint64_t zuz3243;
+                        zuz3243 = CONVERT_OF(fbits, lbits)(z2zE470.variants.zSomezIbzK, true);
+                        z3zE628 = zuz3243;
+                        goto finish_match_468;
+                      }
+                    case_496: ;
+                      {
+                        /* complete */
+                        struct zoptionzIbzK z2zE480;
+                        CREATE(zoptionzIbzK)(&z2zE480);
+                        {
+                          {
+                            bool zuz3244;
+                            zuz3244 = zhead_expz3.ztup0.zR;
+                            bool zuz3245;
+                            zuz3245 = zhead_expz3.ztup0.zW;
+                            bool zuz3246;
+                            zuz3246 = zhead_expz3.ztup0.zC;
+                            bool zuz3247;
+                            zuz3247 = zhead_expz3.ztup0.zLM;
+                            bool zuz3248;
+                            zuz3248 = zhead_expz3.ztup0.zEL;
+                            bool zuz3249;
+                            zuz3249 = zhead_expz3.ztup0.zSL;
+                            bool zuz3250;
+                            zuz3250 = zhead_expz3.ztup0.zX;
+                            bool zuz3251;
+                            zuz3251 = zhead_expz3.ztup0.zASR;
+                            enum zExecutionMode zmapping11z3;
+                            zmapping11z3 = zhead_expz3.ztup1;
+                            bool z2zE479;
+                            {
+                              bool z2zE478;
+                              {
+                                bool z2zE477;
+                                {
+                                  bool z2zE476;
+                                  {
+                                    bool z2zE475;
+                                    {
+                                      bool z2zE474;
+                                      {
+                                        bool z2zE473;
+                                        {
+                                          bool z2zE472;
+                                          z2zE472 = sailgen_execution_mode_encdec_forwards_matches(zmapping11z3);
+                                          bool z3zE631;
+                                          if (z2zE472) {  z3zE631 = eq_bool(zuz3251, false);  } else {
+                                            z3zE631 = false;
+                                          }
+                                          z2zE473 = z3zE631;
+                                        }
+                                        bool z3zE632;
+                                        if (z2zE473) {  z3zE632 = eq_bool(zuz3250, false);  } else {
+                                          z3zE632 = false;
+                                        }
+                                        z2zE474 = z3zE632;
+                                      }
+                                      bool z3zE633;
+                                      if (z2zE474) {  z3zE633 = eq_bool(zuz3249, false);  } else {  z3zE633 = false;  }
+                                      z2zE475 = z3zE633;
+                                    }
+                                    bool z3zE634;
+                                    if (z2zE475) {  z3zE634 = eq_bool(zuz3248, true);  } else {  z3zE634 = false;  }
+                                    z2zE476 = z3zE634;
+                                  }
+                                  bool z3zE635;
+                                  if (z2zE476) {  z3zE635 = eq_bool(zuz3247, true);  } else {  z3zE635 = false;  }
+                                  z2zE477 = z3zE635;
+                                }
+                                bool z3zE636;
+                                if (z2zE477) {  z3zE636 = eq_bool(zuz3246, true);  } else {  z3zE636 = false;  }
+                                z2zE478 = z3zE636;
+                              }
+                              bool z3zE637;
+                              if (z2zE478) {  z3zE637 = eq_bool(zuz3245, false);  } else {  z3zE637 = false;  }
+                              z2zE479 = z3zE637;
+                            }
+                            bool z3zE638;
+                            if (z2zE479) {  z3zE638 = eq_bool(zuz3244, true);  } else {  z3zE638 = false;  }
+                            bool z3zE642;
+                            z3zE642 = z3zE638;
+                            if (!(z3zE642)) {  goto case_472;  }
+                            uint64_t z2zE471;
+                            z2zE471 = sailgen_execution_mode_encdec_forwards_infallible(zmapping11z3);
+                            {
+                              uint64_t z1zE23;
+                              z1zE23 = z2zE471;
+                              bool z3zE641;
+                              z3zE641 = (z1zE23 == UINT64_C(0b0));
+                              if (!(z3zE641)) {  goto case_475;  }
+                              {
+                                RECREATE(lbits)(&zghz3138);
+                                CONVERT_OF(lbits, fbits)(&zghz3138, UINT64_C(0b11011), UINT64_C(5) , true);
+                                sailgen_SomezIbzK(&z2zE480, zghz3138);
+                              }
+                              goto finish_match_473;
+                            }
+                          case_475: ;
+                            {
+                              sailgen_NonezIbzK(&z2zE480, UNIT);
+                              goto finish_match_473;
+                            }
+                          case_474: ;
+                          finish_match_473: ;
+                            goto finish_match_470;
+                          }
+                        case_472: ;
+                          {
+                            sailgen_NonezIbzK(&z2zE480, UNIT);
+                            goto finish_match_470;
+                          }
+                        case_471: ;
+                        finish_match_470: ;
+                        }
+                        uint64_t z3zE643;
+                        {
+                          if (z2zE480.kind != Kind_zSomezIbzK) goto case_495;
+                          uint64_t zuz3252;
+                          zuz3252 = CONVERT_OF(fbits, lbits)(z2zE480.variants.zSomezIbzK, true);
+                          z3zE643 = zuz3252;
+                          goto finish_match_476;
+                        }
+                      case_495: ;
+                        {
+                          /* complete */
+                          struct zoptionzIbzK z2zE490;
+                          CREATE(zoptionzIbzK)(&z2zE490);
+                          {
+                            {
+                              bool zuz3253;
+                              zuz3253 = zhead_expz3.ztup0.zR;
+                              bool zuz3254;
+                              zuz3254 = zhead_expz3.ztup0.zW;
+                              bool zuz3255;
+                              zuz3255 = zhead_expz3.ztup0.zC;
+                              bool zuz3256;
+                              zuz3256 = zhead_expz3.ztup0.zLM;
+                              bool zuz3257;
+                              zuz3257 = zhead_expz3.ztup0.zEL;
+                              bool zuz3258;
+                              zuz3258 = zhead_expz3.ztup0.zSL;
+                              bool zuz3259;
+                              zuz3259 = zhead_expz3.ztup0.zX;
+                              bool zuz3260;
+                              zuz3260 = zhead_expz3.ztup0.zASR;
+                              enum zExecutionMode zmapping12z3;
+                              zmapping12z3 = zhead_expz3.ztup1;
+                              bool z2zE489;
+                              {
+                                bool z2zE488;
+                                {
+                                  bool z2zE487;
+                                  {
+                                    bool z2zE486;
+                                    {
+                                      bool z2zE485;
+                                      {
+                                        bool z2zE484;
+                                        {
+                                          bool z2zE483;
+                                          {
+                                            bool z2zE482;
+                                            z2zE482 = sailgen_execution_mode_encdec_forwards_matches(zmapping12z3);
+                                            bool z3zE646;
+                                            if (z2zE482) {  z3zE646 = eq_bool(zuz3260, false);  } else {
+                                              z3zE646 = false;
+                                            }
+                                            z2zE483 = z3zE646;
+                                          }
+                                          bool z3zE647;
+                                          if (z2zE483) {  z3zE647 = eq_bool(zuz3259, false);  } else {
+                                            z3zE647 = false;
+                                          }
+                                          z2zE484 = z3zE647;
+                                        }
+                                        bool z3zE648;
+                                        if (z2zE484) {  z3zE648 = eq_bool(zuz3258, true);  } else {  z3zE648 = false;  }
+                                        z2zE485 = z3zE648;
+                                      }
+                                      bool z3zE649;
+                                      if (z2zE485) {  z3zE649 = eq_bool(zuz3257, true);  } else {  z3zE649 = false;  }
+                                      z2zE486 = z3zE649;
+                                    }
+                                    bool z3zE650;
+                                    if (z2zE486) {  z3zE650 = eq_bool(zuz3256, true);  } else {  z3zE650 = false;  }
+                                    z2zE487 = z3zE650;
+                                  }
+                                  bool z3zE651;
+                                  if (z2zE487) {  z3zE651 = eq_bool(zuz3255, true);  } else {  z3zE651 = false;  }
+                                  z2zE488 = z3zE651;
+                                }
+                                bool z3zE652;
+                                if (z2zE488) {  z3zE652 = eq_bool(zuz3254, true);  } else {  z3zE652 = false;  }
+                                z2zE489 = z3zE652;
+                              }
+                              bool z3zE653;
+                              if (z2zE489) {  z3zE653 = eq_bool(zuz3253, true);  } else {  z3zE653 = false;  }
+                              bool z3zE657;
+                              z3zE657 = z3zE653;
+                              if (!(z3zE657)) {  goto case_480;  }
+                              uint64_t z2zE481;
+                              z2zE481 = sailgen_execution_mode_encdec_forwards_infallible(zmapping12z3);
+                              {
+                                uint64_t z1zE22;
+                                z1zE22 = z2zE481;
+                                bool z3zE656;
+                                z3zE656 = (z1zE22 == UINT64_C(0b0));
+                                if (!(z3zE656)) {  goto case_483;  }
+                                {
+                                  RECREATE(lbits)(&zghz3137);
+                                  CONVERT_OF(lbits, fbits)(&zghz3137, UINT64_C(0b11110), UINT64_C(5) , true);
+                                  sailgen_SomezIbzK(&z2zE490, zghz3137);
+                                }
+                                goto finish_match_481;
+                              }
+                            case_483: ;
+                              {
+                                sailgen_NonezIbzK(&z2zE490, UNIT);
+                                goto finish_match_481;
+                              }
+                            case_482: ;
+                            finish_match_481: ;
+                              goto finish_match_478;
+                            }
+                          case_480: ;
+                            {
+                              sailgen_NonezIbzK(&z2zE490, UNIT);
+                              goto finish_match_478;
+                            }
+                          case_479: ;
+                          finish_match_478: ;
+                          }
+                          uint64_t z3zE658;
+                          {
+                            if (z2zE490.kind != Kind_zSomezIbzK) goto case_494;
+                            uint64_t zuz3261;
+                            zuz3261 = CONVERT_OF(fbits, lbits)(z2zE490.variants.zSomezIbzK, true);
+                            z3zE658 = zuz3261;
+                            goto finish_match_484;
+                          }
+                        case_494: ;
+                          {
+                            /* complete */
+                            struct zoptionzIbzK z2zE500;
+                            CREATE(zoptionzIbzK)(&z2zE500);
+                            {
+                              {
+                                bool zuz3262;
+                                zuz3262 = zhead_expz3.ztup0.zR;
+                                bool zuz3263;
+                                zuz3263 = zhead_expz3.ztup0.zW;
+                                bool zuz3264;
+                                zuz3264 = zhead_expz3.ztup0.zC;
+                                bool zuz3265;
+                                zuz3265 = zhead_expz3.ztup0.zLM;
+                                bool zuz3266;
+                                zuz3266 = zhead_expz3.ztup0.zEL;
+                                bool zuz3267;
+                                zuz3267 = zhead_expz3.ztup0.zSL;
+                                bool zuz3268;
+                                zuz3268 = zhead_expz3.ztup0.zX;
+                                bool zuz3269;
+                                zuz3269 = zhead_expz3.ztup0.zASR;
+                                enum zExecutionMode zmapping13z3;
+                                zmapping13z3 = zhead_expz3.ztup1;
+                                bool z2zE499;
+                                {
+                                  bool z2zE498;
+                                  {
+                                    bool z2zE497;
+                                    {
+                                      bool z2zE496;
+                                      {
+                                        bool z2zE495;
+                                        {
+                                          bool z2zE494;
+                                          {
+                                            bool z2zE493;
+                                            {
+                                              bool z2zE492;
+                                              z2zE492 = sailgen_execution_mode_encdec_forwards_matches(zmapping13z3);
+                                              bool z3zE661;
+                                              if (z2zE492) {  z3zE661 = eq_bool(zuz3269, false);  } else {
+                                                z3zE661 = false;
+                                              }
+                                              z2zE493 = z3zE661;
+                                            }
+                                            bool z3zE662;
+                                            if (z2zE493) {  z3zE662 = eq_bool(zuz3268, false);  } else {
+                                              z3zE662 = false;
+                                            }
+                                            z2zE494 = z3zE662;
+                                          }
+                                          bool z3zE663;
+                                          if (z2zE494) {  z3zE663 = eq_bool(zuz3267, false);  } else {
+                                            z3zE663 = false;
+                                          }
+                                          z2zE495 = z3zE663;
+                                        }
+                                        bool z3zE664;
+                                        if (z2zE495) {  z3zE664 = eq_bool(zuz3266, true);  } else {  z3zE664 = false;  }
+                                        z2zE496 = z3zE664;
+                                      }
+                                      bool z3zE665;
+                                      if (z2zE496) {  z3zE665 = eq_bool(zuz3265, true);  } else {  z3zE665 = false;  }
+                                      z2zE497 = z3zE665;
+                                    }
+                                    bool z3zE666;
+                                    if (z2zE497) {  z3zE666 = eq_bool(zuz3264, true);  } else {  z3zE666 = false;  }
+                                    z2zE498 = z3zE666;
+                                  }
+                                  bool z3zE667;
+                                  if (z2zE498) {  z3zE667 = eq_bool(zuz3263, true);  } else {  z3zE667 = false;  }
+                                  z2zE499 = z3zE667;
+                                }
+                                bool z3zE668;
+                                if (z2zE499) {  z3zE668 = eq_bool(zuz3262, true);  } else {  z3zE668 = false;  }
+                                bool z3zE672;
+                                z3zE672 = z3zE668;
+                                if (!(z3zE672)) {  goto case_488;  }
+                                uint64_t z2zE491;
+                                z2zE491 = sailgen_execution_mode_encdec_forwards_infallible(zmapping13z3);
+                                {
+                                  uint64_t z1zE21;
+                                  z1zE21 = z2zE491;
+                                  bool z3zE671;
+                                  z3zE671 = (z1zE21 == UINT64_C(0b0));
+                                  if (!(z3zE671)) {  goto case_491;  }
+                                  {
+                                    RECREATE(lbits)(&zghz3136);
+                                    CONVERT_OF(lbits, fbits)(&zghz3136, UINT64_C(0b11111), UINT64_C(5) , true);
+                                    sailgen_SomezIbzK(&z2zE500, zghz3136);
+                                  }
+                                  goto finish_match_489;
+                                }
+                              case_491: ;
+                                {
+                                  sailgen_NonezIbzK(&z2zE500, UNIT);
+                                  goto finish_match_489;
+                                }
+                              case_490: ;
+                              finish_match_489: ;
+                                goto finish_match_486;
+                              }
+                            case_488: ;
+                              {
+                                sailgen_NonezIbzK(&z2zE500, UNIT);
+                                goto finish_match_486;
+                              }
+                            case_487: ;
+                            finish_match_486: ;
+                            }
+                            uint64_t z3zE673;
+                            {
+                              if (z2zE500.kind != Kind_zSomezIbzK) goto case_493;
+                              uint64_t zuz3270;
+                              zuz3270 = CONVERT_OF(fbits, lbits)(z2zE500.variants.zSomezIbzK, true);
+                              z3zE673 = zuz3270;
+                              goto finish_match_492;
+                            }
+                          case_493: ;
+                            sail_match_failure("ap_m_encdec_backwards_infallible");
+                          finish_match_492: ;
+                            z3zE658 = z3zE673;
+                            KILL(zoptionzIbzK)(&z2zE500);
+                            goto finish_match_484;
+                          }
+                        case_485: ;
+                        finish_match_484: ;
+                          z3zE643 = z3zE658;
+                          KILL(zoptionzIbzK)(&z2zE490);
+                          goto finish_match_476;
+                        }
+                      case_477: ;
+                      finish_match_476: ;
+                        z3zE628 = z3zE643;
+                        KILL(zoptionzIbzK)(&z2zE480);
+                        goto finish_match_468;
+                      }
+                    case_469: ;
+                    finish_match_468: ;
+                      z3zE613 = z3zE628;
+                      KILL(zoptionzIbzK)(&z2zE470);
+                      goto finish_match_460;
+                    }
+                  case_461: ;
+                  finish_match_460: ;
+                    z3zE598 = z3zE613;
+                    KILL(zoptionzIbzK)(&z2zE460);
+                    goto finish_match_452;
+                  }
+                case_453: ;
+                finish_match_452: ;
+                  z3zE583 = z3zE598;
+                  KILL(zoptionzIbzK)(&z2zE450);
+                  goto finish_match_444;
+                }
+              case_445: ;
+              finish_match_444: ;
+                z3zE568 = z3zE583;
+                KILL(zoptionzIbzK)(&z2zE440);
+                goto finish_match_436;
+              }
+            case_437: ;
+            finish_match_436: ;
+              z3zE553 = z3zE568;
+              KILL(zoptionzIbzK)(&z2zE427);
+              goto finish_match_428;
+            }
+          case_429: ;
+          finish_match_428: ;
+            z3zE538 = z3zE553;
+            KILL(zoptionzIbzK)(&z2zE414);
+            goto finish_match_420;
+          }
+        case_421: ;
+        finish_match_420: ;
+          z3zE523 = z3zE538;
+          KILL(zoptionzIbzK)(&z2zE401);
+          goto finish_match_412;
+        }
+      case_413: ;
+      finish_match_412: ;
+        z3zE508 = z3zE523;
+        KILL(zoptionzIbzK)(&z2zE388);
+        goto finish_match_404;
+      }
+    case_405: ;
+    finish_match_404: ;
+      z3zE493 = z3zE508;
+      KILL(zoptionzIbzK)(&z2zE378);
+      goto finish_match_396;
+    }
+  case_397: ;
+  finish_match_396: ;
+    z3zE478 = z3zE493;
+    KILL(zoptionzIbzK)(&z2zE368);
+    goto finish_match_388;
+  }
+case_389: ;
+finish_match_388: ;
+  z8zE48 = z3zE478;
+  KILL(zoptionzIbzK)(&z2zE358);
+end_function_507: ;
+  return z8zE48;
+end_block_exception_508: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+
+
+void finish_sailgen_ap_m_encdec_backwards_infallible(void)
+{
+  KILL(lbits)(&zghz3149);
+  KILL(lbits)(&zghz3148);
+  KILL(lbits)(&zghz3147);
+  KILL(lbits)(&zghz3146);
+  KILL(lbits)(&zghz3145);
+  KILL(lbits)(&zghz3144);
+  KILL(lbits)(&zghz3143);
+  KILL(lbits)(&zghz3142);
+  KILL(lbits)(&zghz3141);
+  KILL(lbits)(&zghz3140);
+  KILL(lbits)(&zghz3139);
+  KILL(lbits)(&zghz3138);
+  KILL(lbits)(&zghz3137);
+  KILL(lbits)(&zghz3136);
+}
+
+bool sailgen_ap_m_encdec_forwards_matches(uint64_t zargz3)
+{
+  bool z8zE49;
+  bool z3zE197;
+  {
+    uint64_t zp0z3;
+    zp0z3 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zp1z3;
+    zp1z3 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE335;
+    z2zE335 = (zp1z3 == UINT64_C(0b000));
+    bool z3zE225;
+    if (z2zE335) {  z3zE225 = (zp0z3 == UINT64_C(0b00));  } else {  z3zE225 = false;  }
+    bool z3zE226;
+    z3zE226 = z3zE225;
+    if (!(z3zE226)) {  goto case_252;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_252: ;
+  {
+    uint64_t zuz32;
+    zuz32 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz33;
+    zuz33 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE336;
+    z2zE336 = (zuz33 == UINT64_C(0b001));
+    bool z3zE223;
+    if (z2zE336) {  z3zE223 = (zuz32 == UINT64_C(0b00));  } else {  z3zE223 = false;  }
+    bool z3zE224;
+    z3zE224 = z3zE223;
+    if (!(z3zE224)) {  goto case_251;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_251: ;
+  {
+    uint64_t zuz34;
+    zuz34 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz35;
+    zuz35 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE337;
+    z2zE337 = (zuz35 == UINT64_C(0b100));
+    bool z3zE221;
+    if (z2zE337) {  z3zE221 = (zuz34 == UINT64_C(0b00));  } else {  z3zE221 = false;  }
+    bool z3zE222;
+    z3zE222 = z3zE221;
+    if (!(z3zE222)) {  goto case_250;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_250: ;
+  {
+    uint64_t zuz36;
+    zuz36 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz37;
+    zuz37 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE338;
+    z2zE338 = (zuz37 == UINT64_C(0b101));
+    bool z3zE219;
+    if (z2zE338) {  z3zE219 = (zuz36 == UINT64_C(0b00));  } else {  z3zE219 = false;  }
+    bool z3zE220;
+    z3zE220 = z3zE219;
+    if (!(z3zE220)) {  goto case_249;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_249: ;
+  {
+    uint64_t zuz38;
+    zuz38 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz39;
+    zuz39 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(1)));
+    uint64_t zm;
+    zm = (safe_rshift(UINT64_MAX, 64 - 1) & (zargz3 >> INT64_C(0)));
+    bool z2zE339;
+    z2zE339 = (zuz39 == UINT64_C(0b00));
+    bool z3zE217;
+    if (z2zE339) {  z3zE217 = (zuz38 == UINT64_C(0b01));  } else {  z3zE217 = false;  }
+    bool z3zE218;
+    z3zE218 = z3zE217;
+    if (!(z3zE218)) {  goto case_248;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_248: ;
+  {
+    uint64_t zuz310;
+    zuz310 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz311;
+    zuz311 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(1)));
+    uint64_t zuz312;
+    zuz312 = (safe_rshift(UINT64_MAX, 64 - 1) & (zargz3 >> INT64_C(0)));
+    bool z2zE340;
+    z2zE340 = (zuz311 == UINT64_C(0b01));
+    bool z3zE215;
+    if (z2zE340) {  z3zE215 = (zuz310 == UINT64_C(0b01));  } else {  z3zE215 = false;  }
+    bool z3zE216;
+    z3zE216 = z3zE215;
+    if (!(z3zE216)) {  goto case_247;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_247: ;
+  {
+    uint64_t zuz313;
+    zuz313 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz314;
+    zuz314 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(1)));
+    uint64_t zuz315;
+    zuz315 = (safe_rshift(UINT64_MAX, 64 - 1) & (zargz3 >> INT64_C(0)));
+    bool z2zE341;
+    z2zE341 = (zuz314 == UINT64_C(0b10));
+    bool z3zE213;
+    if (z2zE341) {  z3zE213 = (zuz313 == UINT64_C(0b01));  } else {  z3zE213 = false;  }
+    bool z3zE214;
+    z3zE214 = z3zE213;
+    if (!(z3zE214)) {  goto case_246;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_246: ;
+  {
+    uint64_t zuz316;
+    zuz316 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz317;
+    zuz317 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(1)));
+    uint64_t zuz318;
+    zuz318 = (safe_rshift(UINT64_MAX, 64 - 1) & (zargz3 >> INT64_C(0)));
+    bool z2zE342;
+    z2zE342 = (zuz317 == UINT64_C(0b11));
+    bool z3zE211;
+    if (z2zE342) {  z3zE211 = (zuz316 == UINT64_C(0b01));  } else {  z3zE211 = false;  }
+    bool z3zE212;
+    z3zE212 = z3zE211;
+    if (!(z3zE212)) {  goto case_245;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_245: ;
+  {
+    uint64_t zuz319;
+    zuz319 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz320;
+    zuz320 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE343;
+    z2zE343 = (zuz320 == UINT64_C(0b011));
+    bool z3zE209;
+    if (z2zE343) {  z3zE209 = (zuz319 == UINT64_C(0b10));  } else {  z3zE209 = false;  }
+    bool z3zE210;
+    z3zE210 = z3zE209;
+    if (!(z3zE210)) {  goto case_244;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_244: ;
+  {
+    uint64_t zuz321;
+    zuz321 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz322;
+    zuz322 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE344;
+    z2zE344 = (zuz322 == UINT64_C(0b110));
+    bool z3zE207;
+    if (z2zE344) {  z3zE207 = (zuz321 == UINT64_C(0b10));  } else {  z3zE207 = false;  }
+    bool z3zE208;
+    z3zE208 = z3zE207;
+    if (!(z3zE208)) {  goto case_243;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_243: ;
+  {
+    uint64_t zuz323;
+    zuz323 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz324;
+    zuz324 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE345;
+    z2zE345 = (zuz324 == UINT64_C(0b111));
+    bool z3zE205;
+    if (z2zE345) {  z3zE205 = (zuz323 == UINT64_C(0b10));  } else {  z3zE205 = false;  }
+    bool z3zE206;
+    z3zE206 = z3zE205;
+    if (!(z3zE206)) {  goto case_242;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_242: ;
+  {
+    uint64_t zuz325;
+    zuz325 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz326;
+    zuz326 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE346;
+    z2zE346 = (zuz326 == UINT64_C(0b011));
+    bool z3zE203;
+    if (z2zE346) {  z3zE203 = (zuz325 == UINT64_C(0b11));  } else {  z3zE203 = false;  }
+    bool z3zE204;
+    z3zE204 = z3zE203;
+    if (!(z3zE204)) {  goto case_241;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_241: ;
+  {
+    uint64_t zuz327;
+    zuz327 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz328;
+    zuz328 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE347;
+    z2zE347 = (zuz328 == UINT64_C(0b110));
+    bool z3zE201;
+    if (z2zE347) {  z3zE201 = (zuz327 == UINT64_C(0b11));  } else {  z3zE201 = false;  }
+    bool z3zE202;
+    z3zE202 = z3zE201;
+    if (!(z3zE202)) {  goto case_240;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_240: ;
+  {
+    uint64_t zuz329;
+    zuz329 = (safe_rshift(UINT64_MAX, 64 - 2) & (zargz3 >> INT64_C(3)));
+    uint64_t zuz330;
+    zuz330 = (safe_rshift(UINT64_MAX, 64 - 3) & (zargz3 >> INT64_C(0)));
+    bool z2zE348;
+    z2zE348 = (zuz330 == UINT64_C(0b111));
+    bool z3zE199;
+    if (z2zE348) {  z3zE199 = (zuz329 == UINT64_C(0b11));  } else {  z3zE199 = false;  }
+    bool z3zE200;
+    z3zE200 = z3zE199;
+    if (!(z3zE200)) {  goto case_239;  }
+    z3zE197 = true;
+    goto finish_match_237;
+  }
+case_239: ;
+  {
+    z3zE197 = false;
+    goto finish_match_237;
+  }
+case_238: ;
+finish_match_237: ;
+  z8zE49 = z3zE197;
+end_function_253: ;
+  return z8zE49;
+end_block_exception_254: ;
+
+  return false;
+}
+
+void create_letbind_14(void) {
+
+  uint64_t z3zE15;
+  z3zE15 = UINT64_C(0b00000);
+  znull_ap_m = z3zE15;
+let_end_58: ;
+}
+void kill_letbind_14(void) {
+}
+
+void create_letbind_15(void) {
+
+  uint64_t z3zE16;
+  z3zE16 = UINT64_C(0b01001);
+  zinfinite_ap_m = z3zE16;
+let_end_59: ;
+}
+void kill_letbind_15(void) {
+}
+
+struct zArchPerms zghz3150;
+struct zArchPerms zghz3151;
+struct zArchPerms zghz3152;
+struct zArchPerms zghz3153;
+struct zArchPerms zghz3154;
+struct zArchPerms zghz3155;
+struct zArchPerms zghz3156;
+struct zArchPerms zghz3157;
+struct zArchPerms zghz3158;
+struct zArchPerms zghz3159;
+struct zArchPerms zghz3160;
+struct zArchPerms zghz3161;
+struct zArchPerms zghz3162;
+struct zArchPerms zghz3163;
+struct zArchPerms zghz3164;
+struct zArchPerms zghz3165;
+struct zArchPerms zghz3166;
+struct zArchPerms zghz3167;
+struct zArchPerms zghz3168;
+struct zArchPerms zghz3169;
+struct zArchPerms zghz3170;
+struct zArchPerms zghz3171;
+struct zArchPerms zghz3172;
+struct zArchPerms zghz3173;
+struct zArchPerms zghz3174;
+struct zArchPerms zghz3175;
+struct zArchPerms zghz3176;
+struct zArchPerms zghz3177;
+
+void startup_sailgen_legalizzePermsAndMode(void)
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 sailgen_legalizzePermsAndMode(struct zArchPerms zperms, enum zExecutionMode zmode)
+{
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z8zE50;
+  struct zArchPerms zghz3150;
+  {
+    bool z2zE334;
+    {
+      bool z2zE333;
+      z2zE333 = zperms.zR;
+      bool z3zE171;
+      if (z2zE333) {
+        bool z2zE332;
+        z2zE332 = zperms.zW;
+        bool z3zE170;
+        if (z2zE332) {
+          bool z2zE331;
+          z2zE331 = zperms.zX;
+          bool z3zE169;
+          if (z2zE331) {
+            bool z2zE330;
+            z2zE330 = zperms.zASR;
+            bool z3zE168;
+            if (z2zE330) {
+              bool z2zE329;
+              z2zE329 = zperms.zC;
+              bool z3zE167;
+              if (z2zE329) {
+                bool z2zE328;
+                z2zE328 = zperms.zLM;
+                bool z3zE166;
+                if (z2zE328) {
+                  bool z2zE327;
+                  z2zE327 = zperms.zEL;
+                  bool z3zE165;
+                  if (z2zE327) {  z3zE165 = zperms.zSL;  } else {  z3zE165 = false;  }
+                  z3zE166 = z3zE165;
+                } else {  z3zE166 = false;  }
+                z3zE167 = z3zE166;
+              } else {  z3zE167 = false;  }
+              z3zE168 = z3zE167;
+            } else {  z3zE168 = false;  }
+            z3zE169 = z3zE168;
+          } else {  z3zE169 = false;  }
+          z3zE170 = z3zE169;
+        } else {  z3zE170 = false;  }
+        z3zE171 = z3zE170;
+      } else {  z3zE171 = false;  }
+      z2zE334 = z3zE171;
+    }
+    if (z2zE334) {  zghz3150 = zperms;  } else {
+      struct zArchPerms zghz3177;
+      zghz3177 = zperms;
+      zghz3177.zASR = false;
+      zghz3150 = zghz3177;
+    }
+  }
+  struct zArchPerms zghz3151;
+  {
+    bool z2zE326;
+    {
+      bool z2zE325;
+      z2zE325 = zghz3150.zR;
+      bool z3zE173;
+      if (z2zE325) {  z3zE173 = true;  } else {  z3zE173 = zghz3150.zW;  }
+      z2zE326 = z3zE173;
+    }
+    if (z2zE326) {  zghz3151 = zghz3150;  } else {
+      struct zArchPerms zghz3176;
+      zghz3176 = zghz3150;
+      zghz3176.zC = false;
+      zghz3151 = zghz3176;
+    }
+  }
+  struct zArchPerms zghz3152;
+  {
+    bool z2zE324;
+    z2zE324 = zghz3151.zR;
+    if (z2zE324) {  zghz3152 = zghz3151;  } else {
+      struct zArchPerms zghz3175;
+      zghz3175 = zghz3151;
+      zghz3175.zC = false;
+      zghz3152 = zghz3175;
+    }
+  }
+  struct zArchPerms zghz3153;
+  {
+    bool z2zE323;
+    z2zE323 = zghz3152.zR;
+    if (z2zE323) {  zghz3153 = zghz3152;  } else {
+      struct zArchPerms zghz3174;
+      zghz3174 = zghz3152;
+      zghz3174.zX = false;
+      zghz3153 = zghz3174;
+    }
+  }
+  struct zArchPerms zghz3154;
+  {
+    bool z2zE322;
+    {
+      bool z2zE321;
+      {
+        bool z2zE320;
+        z2zE320 = zghz3153.zC;
+        z2zE321 = sailgen_not(z2zE320);
+      }
+      bool z3zE177;
+      if (z2zE321) {  z3zE177 = true;  } else {  z3zE177 = zghz3153.zLM;  }
+      z2zE322 = z3zE177;
+    }
+    if (z2zE322) {  zghz3154 = zghz3153;  } else {
+      struct zArchPerms zghz3173;
+      zghz3173 = zghz3153;
+      zghz3173.zW = false;
+      zghz3154 = zghz3173;
+    }
+  }
+  struct zArchPerms zghz3155;
+  {
+    bool z2zE319;
+    {
+      bool z2zE318;
+      z2zE318 = zghz3154.zW;
+      bool z3zE179;
+      if (z2zE318) {  z3zE179 = true;  } else {  z3zE179 = zghz3154.zC;  }
+      z2zE319 = z3zE179;
+    }
+    if (z2zE319) {  zghz3155 = zghz3154;  } else {
+      struct zArchPerms zghz3172;
+      zghz3172 = zghz3154;
+      zghz3172.zX = false;
+      zghz3155 = zghz3172;
+    }
+  }
+  struct zArchPerms zghz3156;
+  {
+    bool z2zE317;
+    {
+      bool z2zE316;
+      z2zE316 = zghz3155.zC;
+      bool z3zE181;
+      if (z2zE316) {  z3zE181 = zghz3155.zR;  } else {  z3zE181 = false;  }
+      z2zE317 = z3zE181;
+    }
+    if (z2zE317) {  zghz3156 = zghz3155;  } else {
+      struct zArchPerms zghz3171;
+      zghz3171 = zghz3155;
+      zghz3171.zEL = false;
+      zghz3156 = zghz3171;
+    }
+  }
+  struct zArchPerms zghz3157;
+  {
+    bool z2zE315;
+    z2zE315 = zghz3156.zLM;
+    if (z2zE315) {  zghz3157 = zghz3156;  } else {
+      struct zArchPerms zghz3170;
+      zghz3170 = zghz3156;
+      zghz3170.zEL = false;
+      zghz3157 = zghz3170;
+    }
+  }
+  struct zArchPerms zghz3158;
+  {
+    bool z2zE314;
+    {
+      bool z2zE313;
+      z2zE313 = zghz3157.zC;
+      bool z3zE184;
+      if (z2zE313) {  z3zE184 = zghz3157.zR;  } else {  z3zE184 = false;  }
+      z2zE314 = z3zE184;
+    }
+    if (z2zE314) {  zghz3158 = zghz3157;  } else {
+      struct zArchPerms zghz3169;
+      zghz3169 = zghz3157;
+      zghz3169.zLM = false;
+      zghz3158 = zghz3169;
+    }
+  }
+  struct zArchPerms zghz3159;
+  {
+    bool z2zE312;
+    {
+      bool z2zE311;
+      z2zE311 = zghz3158.zW;
+      bool z3zE186;
+      if (z2zE311) {  z3zE186 = true;  } else {  z3zE186 = zghz3158.zEL;  }
+      z2zE312 = z3zE186;
+    }
+    if (z2zE312) {  zghz3159 = zghz3158;  } else {
+      struct zArchPerms zghz3168;
+      zghz3168 = zghz3158;
+      zghz3168.zLM = false;
+      zghz3159 = zghz3168;
+    }
+  }
+  struct zArchPerms zghz3160;
+  {
+    bool z2zE310;
+    z2zE310 = zghz3159.zC;
+    if (z2zE310) {  zghz3160 = zghz3159;  } else {
+      struct zArchPerms zghz3167;
+      zghz3167 = zghz3159;
+      zghz3167.zSL = false;
+      zghz3160 = zghz3167;
+    }
+  }
+  struct zArchPerms zghz3161;
+  {
+    bool z2zE309;
+    {
+      bool z2zE308;
+      z2zE308 = zghz3160.zLM;
+      bool z3zE190;
+      if (z2zE308) {
+        bool z2zE307;
+        z2zE307 = zghz3160.zX;
+        bool z3zE189;
+        if (z2zE307) {  z3zE189 = true;  } else {  z3zE189 = zghz3160.zW;  }
+        z3zE190 = z3zE189;
+      } else {  z3zE190 = false;  }
+      z2zE309 = z3zE190;
+    }
+    if (z2zE309) {  zghz3161 = zghz3160;  } else {
+      struct zArchPerms zghz3166;
+      zghz3166 = zghz3160;
+      zghz3166.zSL = false;
+      zghz3161 = zghz3166;
+    }
+  }
+  struct zArchPerms zghz3162;
+  {
+    bool z2zE306;
+    {
+      bool z2zE305;
+      {
+        bool z2zE298;
+        z2zE298 = zghz3161.zC;
+        bool z2zE299;
+        z2zE299 = zghz3161.zLM;
+        z2zE305 = eq_bool(z2zE298, z2zE299);
+      }
+      bool z3zE193;
+      if (z2zE305) {
+        bool z2zE304;
+        {
+          bool z2zE300;
+          z2zE300 = zghz3161.zC;
+          bool z2zE301;
+          z2zE301 = zghz3161.zEL;
+          z2zE304 = eq_bool(z2zE300, z2zE301);
+        }
+        bool z3zE192;
+        if (z2zE304) {
+          bool z2zE302;
+          z2zE302 = zghz3161.zC;
+          bool z2zE303;
+          z2zE303 = zghz3161.zSL;
+          z3zE192 = eq_bool(z2zE302, z2zE303);
+        } else {  z3zE192 = false;  }
+        z3zE193 = z3zE192;
+      } else {  z3zE193 = false;  }
+      z2zE306 = z3zE193;
+    }
+    if (z2zE306) {  zghz3162 = zghz3161;  } else {
+      struct zArchPerms zghz3165;
+      zghz3165 = zghz3161;
+      zghz3165.zX = false;
+      zghz3162 = zghz3165;
+    }
+  }
+  struct zArchPerms zghz3163;
+  {
+    bool z2zE297;
+    z2zE297 = zghz3162.zX;
+    if (z2zE297) {  zghz3163 = zghz3162;  } else {
+      struct zArchPerms zghz3164;
+      zghz3164 = zghz3162;
+      zghz3164.zASR = false;
+      zghz3163 = zghz3164;
+    }
+  }
+  enum zExecutionMode z1zE20;
+  {
+    bool z2zE296;
+    z2zE296 = zghz3163.zX;
+    if (z2zE296) {  z1zE20 = zmode;  } else {  z1zE20 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));  }
+  }
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE196;
+  z3zE196.ztup0 = zghz3163;
+  z3zE196.ztup1 = z1zE20;
+  z8zE50 = z3zE196;
+end_function_235: ;
+  return z8zE50;
+end_block_exception_236: ;
+  struct zArchPerms z8zE102 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
+  struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z8zE101 = { .ztup0 = z8zE102, .ztup1 = ((enum zExecutionMode)0) };
+  return z8zE101;
+}
+
+
+
+void finish_sailgen_legalizzePermsAndMode(void)
+{
+}
+
+uint64_t sailgen_getMetadataL8(struct zEncMetadata zmeta)
+{
+  uint64_t z8zE51;
+  z8zE51 = sailgen__get_EncMetadata_L8(zmeta);
+end_function_233: ;
+  return z8zE51;
+end_block_exception_234: ;
+
+  return UINT64_C(0);
+}
+
+struct zEncMetadata zghz3178;
+
+void startup_sailgen_setMetadataL8(void)
+{
+}
+
+struct zEncMetadata sailgen_setMetadataL8(struct zEncMetadata zmeta, uint64_t zL8)
+{
+  struct zEncMetadata zghz3178;
+  zghz3178 = sailgen__update_EncMetadata_L8(zmeta, zL8);
+end_function_231: ;
+  return zghz3178;
+end_block_exception_232: ;
+  struct zEncMetadata z8zE103 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE103;
+}
+
+
+
+void finish_sailgen_setMetadataL8(void)
+{
+}
+
+uint64_t sailgen_getMetadataInternalExponent(struct zEncMetadata zmeta)
+{
+  uint64_t z8zE53;
+  uint64_t z2zE294;
+  z2zE294 = sailgen__get_EncMetadata_L8(zmeta);
+  uint64_t z2zE295;
+  {
+    uint64_t z2zE292;
+    z2zE292 = sailgen__get_EncMetadata_TE(zmeta);
+    uint64_t z2zE293;
+    z2zE293 = sailgen__get_EncMetadata_BE(zmeta);
+    z2zE295 = (z2zE292 << 2) | z2zE293;
+  }
+  z8zE53 = (z2zE294 << 4) | z2zE295;
+end_function_229: ;
+  return z8zE53;
+end_block_exception_230: ;
+
+  return UINT64_C(0xdeadc0de);
+}
+
+void create_letbind_16(void) {
+
+  int64_t z3zE17;
+  z3zE17 = INT64_C(8);
+  zcap_sizze = z3zE17;
+let_end_64: ;
+}
+void kill_letbind_16(void) {
+}
+
+void create_letbind_17(void) {
+
+  int64_t z3zE18;
+  z3zE18 = INT64_C(32);
+  zcap_addr_width = z3zE18;
+let_end_65: ;
+}
+void kill_letbind_17(void) {
+}
+
+void create_letbind_18(void) {
+
+  int64_t z3zE19;
+  z3zE19 = INT64_C(33);
+  zcap_len_width = z3zE19;
+let_end_66: ;
+}
+void kill_letbind_18(void) {
+}
+
+void create_letbind_19(void) {
+
+  int64_t z3zE20;
+  {
+    sail_int z3zE946;
+    CREATE(sail_int)(&z3zE946);
+    CONVERT_OF(sail_int, mach_int)(&z3zE946, zcap_addr_width);
+    sail_int z3zE947;
+    CREATE(sail_int)(&z3zE947);
+    sailgen_MAX(&z3zE947, z3zE946);
+    z3zE20 = CONVERT_OF(mach_int, sail_int)(z3zE947);
+    KILL(sail_int)(&z3zE947);
+    KILL(sail_int)(&z3zE946);
+  }
+  zcap_max_addr = z3zE20;
+let_end_67: ;
+}
+void kill_letbind_19(void) {
+}
+
+void create_letbind_20(void) {
+
+  int64_t z3zE21;
+  z3zE21 = INT64_C(2);
+  zcap_xe_width = z3zE21;
+let_end_68: ;
+}
+void kill_letbind_20(void) {
+}
+
+void create_letbind_21(void) {
+
+  int64_t z3zE22;
+  z3zE22 = INT64_C(24);
+  zcap_max_E = z3zE22;
+let_end_69: ;
+}
+void kill_letbind_21(void) {
+}
+
+void create_letbind_22(void) {
+
+  int64_t z3zE23;
+  z3zE23 = INT64_C(-7);
+  zcap_min_E = z3zE23;
+let_end_70: ;
+}
+void kill_letbind_22(void) {
+}
+
+void create_letbind_23(void) {
+
+  int64_t z3zE24;
+  z3zE24 = INT64_C(1);
+  zlvlbits = z3zE24;
+let_end_71: ;
+}
+void kill_letbind_23(void) {
+}
+
+uint64_t sailgen_internal_exponent_encdec_forwards(bool zargz3)
+{
+  uint64_t z8zE54;
+  uint64_t z3zE159;
+  {
+    bool zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE161;
+    z3zE161 = eq_bool(zp0z3, false);
+    if (!(z3zE161)) {  goto case_221;  }
+    z3zE159 = UINT64_C(0b1);
+    goto finish_match_219;
+  }
+case_221: ;
+  {
+    bool zuz30;
+    zuz30 = zargz3;
+    bool z3zE160;
+    z3zE160 = eq_bool(zuz30, true);
+    if (!(z3zE160)) {  goto case_220;  }
+    z3zE159 = UINT64_C(0b0);
+    goto finish_match_219;
+  }
+case_220: ;
+finish_match_219: ;
+  z8zE54 = z3zE159;
+end_function_222: ;
+  return z8zE54;
+end_block_exception_223: ;
+
+  return UINT64_C(0);
+}
+
+uint64_t sailgen_internal_exponent_encdec_forwards_infallible(bool zargz3)
+{
+  uint64_t z8zE55;
+  uint64_t z3zE162;
+  {
+    bool zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE164;
+    z3zE164 = eq_bool(zp0z3, false);
+    if (!(z3zE164)) {  goto case_226;  }
+    z3zE162 = UINT64_C(0b1);
+    goto finish_match_224;
+  }
+case_226: ;
+  {
+    bool zuz31;
+    zuz31 = zargz3;
+    bool z3zE163;
+    z3zE163 = eq_bool(zuz31, true);
+    if (!(z3zE163)) {  goto case_225;  }
+    z3zE162 = UINT64_C(0b0);
+    goto finish_match_224;
+  }
+case_225: ;
+finish_match_224: ;
+  z8zE55 = z3zE162;
+end_function_227: ;
+  return z8zE55;
+end_block_exception_228: ;
+
+  return UINT64_C(0);
+}
+
+bool sailgen_internal_exponent_encdec_backwards(uint64_t zargz3)
+{
+  bool z8zE56;
+  bool z3zE153;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE155;
+    z3zE155 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE155)) {  goto case_211;  }
+    z3zE153 = false;
+    goto finish_match_209;
+  }
+case_211: ;
+  {
+    z3zE153 = true;
+    goto finish_match_209;
+  }
+case_210: ;
+finish_match_209: ;
+  z8zE56 = z3zE153;
+end_function_212: ;
+  return z8zE56;
+end_block_exception_213: ;
+
+  return false;
+}
+
+bool sailgen_internal_exponent_encdec_backwards_infallible(uint64_t zargz3)
+{
+  bool z8zE57;
+  bool z3zE156;
+  {
+    uint64_t zp0z3;
+    zp0z3 = zargz3;
+    bool z3zE158;
+    z3zE158 = (zp0z3 == UINT64_C(0b1));
+    if (!(z3zE158)) {  goto case_216;  }
+    z3zE156 = false;
+    goto finish_match_214;
+  }
+case_216: ;
+  {
+    z3zE156 = true;
+    goto finish_match_214;
+  }
+case_215: ;
+finish_match_214: ;
+  z8zE57 = z3zE156;
+end_function_217: ;
+  return z8zE57;
+end_block_exception_218: ;
+
+  return false;
+}
+
+struct zCapability zghz3179;
+struct zCapability zghz3180;
+sail_int zghz3181;
+
+void startup_sailgen_undefined_Capability(void)
+{
+
+
+  CREATE(sail_int)(&zghz3181);
+}
+
+struct zCapability sailgen_undefined_Capability(unit z3zE150)
+{
+  struct zCapability zghz3179;
+  struct zCapability zghz3180;
+  zghz3180.zB = UINT64_C(0b0000000000);
+  RECREATE(sail_int)(&zghz3181);
+  CONVERT_OF(sail_int, mach_int)(&zghz3181, INT64_C(-7));
+  zghz3180.zE = CONVERT_OF(mach_int, sail_int)(zghz3181);
+  zghz3180.zT = UINT64_C(0b0000000000);
+  zghz3180.zaddress = UINT64_C(0x00000000);
+  zghz3180.zap_m = UINT64_C(0b00000);
+  zghz3180.zcl = UINT64_C(0b0);
+  zghz3180.zinternal_exponent = false;
+  zghz3180.zreserved_0 = UINT64_C(0b00);
+  zghz3180.zreserved_1 = UINT64_C(0b0);
+  zghz3180.zsd_perms = UINT64_C(0b00);
+  zghz3180.zsealed = false;
+  zghz3180.ztag = false;
+  zghz3179 = zghz3180;
+end_function_207: ;
+  return zghz3179;
+end_block_exception_208: ;
+  struct zCapability z8zE104 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  return z8zE104;
+}
+
+
+
+void finish_sailgen_undefined_Capability(void)
+{    KILL(sail_int)(&zghz3181);
+}
+
+struct zCapability zghz3182;
+struct zEncMetadata zghz3183;
+struct zCapability zghz3184;
+struct zCapability zghz3185;
+lbits zghz3186;
+lbits zghz3187;
+lbits zghz3188;
+lbits zghz3189;
+lbits zghz3190;
+lbits zghz3191;
+lbits zghz3192;
+sail_int zghz3193;
+sail_int zghz3194;
+lbits zghz3195;
+lbits zghz3196;
+lbits zghz3197;
+lbits zghz3198;
+sail_int zghz3199;
+sail_int zghz3200;
+lbits zghz3201;
+sail_int zghz3202;
+sail_int zghz3203;
+sail_int zghz3204;
+lbits zghz3205;
+sail_int zghz3206;
+sail_int zghz3207;
+sail_int zghz3208;
+sail_int zghz3209;
+
+void startup_sailgen_bitsToCap(void)
+{
+
+
+
+
+  CREATE(lbits)(&zghz3186);
+  CREATE(lbits)(&zghz3187);
+  CREATE(lbits)(&zghz3188);
+  CREATE(lbits)(&zghz3189);
+  CREATE(lbits)(&zghz3190);
+  CREATE(lbits)(&zghz3191);
+  CREATE(lbits)(&zghz3192);
+  CREATE(sail_int)(&zghz3193);
+  CREATE(sail_int)(&zghz3194);
+  CREATE(lbits)(&zghz3195);
+  CREATE(lbits)(&zghz3196);
+  CREATE(lbits)(&zghz3197);
+  CREATE(lbits)(&zghz3198);
+  CREATE(sail_int)(&zghz3199);
+  CREATE(sail_int)(&zghz3200);
+  CREATE(lbits)(&zghz3201);
+  CREATE(sail_int)(&zghz3202);
+  CREATE(sail_int)(&zghz3203);
+  CREATE(sail_int)(&zghz3204);
+  CREATE(lbits)(&zghz3205);
+  CREATE(sail_int)(&zghz3206);
+  CREATE(sail_int)(&zghz3207);
+  CREATE(sail_int)(&zghz3208);
+  CREATE(sail_int)(&zghz3209);
+}
+
+struct zCapability sailgen_bitsToCap(bool ztag, uint64_t zcap_bits)
+{
+  struct zCapability zghz3182;
+  struct zEncMetadata zghz3183;
+  {
+    uint64_t z2zE291;
+    {
+      int64_t z2zE290;
+      {
+        int64_t z2zE289;
+        {
+          RECREATE(sail_int)(&zghz3207);
+          CONVERT_OF(sail_int, mach_int)(&zghz3207, zxlen);
+          RECREATE(sail_int)(&zghz3208);
+          CONVERT_OF(sail_int, mach_int)(&zghz3208, INT64_C(2));
+          RECREATE(sail_int)(&zghz3209);
+          mult_int(&zghz3209, zghz3207, zghz3208);
+          z2zE289 = CONVERT_OF(mach_int, sail_int)(zghz3209);
+        }
+        z2zE290 = (z2zE289 - INT64_C(1));
+      }
+      z2zE291 = (safe_rshift(UINT64_MAX, 64 - 32) & (zcap_bits >> zxlen));
+    }
+    zghz3183 = sailgen_Mk_EncMetadata(z2zE291);
+  }
+  bool zinternal_exponent;
+  {
+    uint64_t z2zE288;
+    z2zE288 = sailgen__get_EncMetadata_EF(zghz3183);
+    zinternal_exponent = sailgen_internal_exponent_encdec_backwards(z2zE288);
+  }
+  struct zCapability zghz3184;
+  {
+    int64_t zMW;
+    zMW = zcap_mantissa_width;
+    int64_t zE;
+    if (zinternal_exponent) {
+      int64_t z2zE287;
+      {
+        uint64_t z2zE286;
+        z2zE286 = sailgen_getMetadataInternalExponent(zghz3183);
+        {
+          RECREATE(lbits)(&zghz3205);
+          CONVERT_OF(lbits, fbits)(&zghz3205, z2zE286, UINT64_C(5) , true);
+          RECREATE(sail_int)(&zghz3206);
+          sail_unsigned(&zghz3206, zghz3205);
+          z2zE287 = CONVERT_OF(mach_int, sail_int)(zghz3206);
+        }
+      }
+      {
+        RECREATE(sail_int)(&zghz3202);
+        CONVERT_OF(sail_int, mach_int)(&zghz3202, zcap_max_E);
+        RECREATE(sail_int)(&zghz3203);
+        CONVERT_OF(sail_int, mach_int)(&zghz3203, z2zE287);
+        RECREATE(sail_int)(&zghz3204);
+        sub_int(&zghz3204, zghz3202, zghz3203);
+        zE = CONVERT_OF(mach_int, sail_int)(zghz3204);
+      }
+    } else {  zE = INT64_C(0);  }
+    uint64_t zLMSB;
+    if (zinternal_exponent) {  zLMSB = UINT64_C(0b01);  } else {
+      uint64_t z2zE285;
+      z2zE285 = sailgen_getMetadataL8(zghz3183);
+      zLMSB = (UINT64_C(0b0) << 1) | z2zE285;
+    }
+    uint64_t zT_low;
+    {
+      bool z2zE284;
+      z2zE284 = sailgen_not(zinternal_exponent);
+      if (z2zE284) {  zT_low = sailgen__get_EncMetadata_TE(zghz3183);  } else {  zT_low = UINT64_C(0b00);  }
+    }
+    uint64_t zB_low;
+    {
+      bool z2zE283;
+      z2zE283 = sailgen_not(zinternal_exponent);
+      if (z2zE283) {  zB_low = sailgen__get_EncMetadata_BE(zghz3183);  } else {  zB_low = UINT64_C(0b00);  }
+    }
+    sbits zT;
+    {
+      uint64_t z2zE282;
+      z2zE282 = sailgen__get_EncMetadata_Tm(zghz3183);
+      zT = CONVERT_OF(sbits, fbits)((z2zE282 << 2) | zT_low, UINT64_C(8) , true);
+    }
+    sbits zB;
+    {
+      uint64_t z2zE281;
+      z2zE281 = sailgen__get_EncMetadata_Bm(zghz3183);
+      zB = CONVERT_OF(sbits, fbits)((z2zE281 << 2) | zB_low, UINT64_C(10) , true);
+    }
+    uint64_t zLCout;
+    {
+      bool z2zE280;
+      {
+        sbits z2zE279;
+        {
+          int64_t z2zE278;
+          z2zE278 = (zMW - INT64_C(3));
+          {
+            RECREATE(lbits)(&zghz3198);
+            CONVERT_OF(lbits, sbits)(&zghz3198, zB, true);
+            RECREATE(sail_int)(&zghz3199);
+            CONVERT_OF(sail_int, mach_int)(&zghz3199, z2zE278);
+            RECREATE(sail_int)(&zghz3200);
+            CONVERT_OF(sail_int, mach_int)(&zghz3200, INT64_C(0));
+            RECREATE(lbits)(&zghz3201);
+            vector_subrange_lbits(&zghz3201, zghz3198, zghz3199, zghz3200);
+            z2zE279 = CONVERT_OF(sbits, lbits)(zghz3201, true);
           }
         }
         {
-          RECREATE(sail_int)(&zghz3440);
-          CONVERT_OF(sail_int, mach_int)(&zghz3440, INT64_C(32));
-          RECREATE(lbits)(&zghz3441);
-          CONVERT_OF(lbits, sbits)(&zghz3441, zgaz3533, true);
-          RECREATE(lbits)(&zghz3442);
-          sailgen_zzero_extend(&zghz3442, zghz3440, zghz3441);
-          zgaz3534 = CONVERT_OF(fbits, lbits)(zghz3442, true);
+          RECREATE(lbits)(&zghz3196);
+          CONVERT_OF(lbits, sbits)(&zghz3196, zT, true);
+          RECREATE(lbits)(&zghz3197);
+          CONVERT_OF(lbits, sbits)(&zghz3197, z2zE279, true);
+          z2zE280 = sailgen_z8operatorz0zI_uz9(zghz3196, zghz3197);
         }
       }
-      zcbz381 = (~(zgaz3534) & UINT64_C(0xFFFFFFFF));
-    } else {  zcbz381 = UINT64_C(0xFFFFFFFF);  }
-    goto finish_match_643;
+      if (z2zE280) {  zLCout = UINT64_C(0b01);  } else {  zLCout = UINT64_C(0b00);  }
+    }
+    sbits z1zE5;
+    {
+      sbits z2zE277;
+      {
+        sbits z2zE276;
+        {
+          sbits z2zE275;
+          {
+            int64_t z2zE273;
+            z2zE273 = (zMW - INT64_C(1));
+            int64_t z2zE274;
+            z2zE274 = (zMW - INT64_C(2));
+            {
+              RECREATE(lbits)(&zghz3192);
+              CONVERT_OF(lbits, sbits)(&zghz3192, zB, true);
+              RECREATE(sail_int)(&zghz3193);
+              CONVERT_OF(sail_int, mach_int)(&zghz3193, z2zE273);
+              RECREATE(sail_int)(&zghz3194);
+              CONVERT_OF(sail_int, mach_int)(&zghz3194, z2zE274);
+              RECREATE(lbits)(&zghz3195);
+              vector_subrange_lbits(&zghz3195, zghz3192, zghz3193, zghz3194);
+              z2zE275 = CONVERT_OF(sbits, lbits)(zghz3195, true);
+            }
+          }
+          {
+            RECREATE(lbits)(&zghz3189);
+            CONVERT_OF(lbits, sbits)(&zghz3189, z2zE275, true);
+            RECREATE(lbits)(&zghz3190);
+            CONVERT_OF(lbits, fbits)(&zghz3190, zLCout, UINT64_C(2) , true);
+            RECREATE(lbits)(&zghz3191);
+            add_bits(&zghz3191, zghz3189, zghz3190);
+            z2zE276 = CONVERT_OF(sbits, lbits)(zghz3191, true);
+          }
+        }
+        {
+          RECREATE(lbits)(&zghz3186);
+          CONVERT_OF(lbits, sbits)(&zghz3186, z2zE276, true);
+          RECREATE(lbits)(&zghz3187);
+          CONVERT_OF(lbits, fbits)(&zghz3187, zLMSB, UINT64_C(2) , true);
+          RECREATE(lbits)(&zghz3188);
+          add_bits(&zghz3188, zghz3186, zghz3187);
+          z2zE277 = CONVERT_OF(sbits, lbits)(zghz3188, true);
+        }
+      }
+      z1zE5 = append_ss(z2zE277, zT);
+    }
+    uint64_t z2zE264;
+    z2zE264 = sailgen__get_EncMetadata_SDP(zghz3183);
+    uint64_t z2zE265;
+    z2zE265 = sailgen__get_EncMetadata_AP_M(zghz3183);
+    uint64_t z2zE266;
+    z2zE266 = sailgen__get_EncMetadata_CL(zghz3183);
+    bool z2zE268;
+    {
+      uint64_t z2zE267;
+      z2zE267 = sailgen__get_EncMetadata_CT(zghz3183);
+      z2zE268 = sailgen_bool_bits_backwards(z2zE267);
+    }
+    uint64_t z2zE269;
+    z2zE269 = sailgen__get_EncMetadata_reserved_0(zghz3183);
+    uint64_t z2zE270;
+    z2zE270 = sailgen__get_EncMetadata_reserved_1(zghz3183);
+    uint64_t z2zE272;
+    {
+      int64_t z2zE271;
+      z2zE271 = (zxlen - INT64_C(1));
+      z2zE272 = (safe_rshift(UINT64_MAX, 64 - 32) & (zcap_bits >> INT64_C(0)));
+    }
+    struct zCapability zghz3185;
+    zghz3185.zB = CONVERT_OF(fbits, sbits)(zB, true);
+    zghz3185.zE = zE;
+    zghz3185.zT = CONVERT_OF(fbits, sbits)(z1zE5, true);
+    zghz3185.zaddress = z2zE272;
+    zghz3185.zap_m = z2zE265;
+    zghz3185.zcl = z2zE266;
+    zghz3185.zinternal_exponent = zinternal_exponent;
+    zghz3185.zreserved_0 = z2zE269;
+    zghz3185.zreserved_1 = z2zE270;
+    zghz3185.zsd_perms = z2zE264;
+    zghz3185.zsealed = z2zE268;
+    zghz3185.ztag = ztag;
+    zghz3184 = zghz3185;
+    goto finish_match_203;
   }
-case_644: ;
+case_204: ;
+  sail_match_failure("bitsToCap");
+finish_match_203: ;
+  zghz3182 = zghz3184;
+end_function_205: ;
+  return zghz3182;
+end_block_exception_206: ;
+  struct zCapability z8zE105 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  return z8zE105;
+}
+
+
+
+void finish_sailgen_bitsToCap(void)
+{
+  KILL(sail_int)(&zghz3209);
+  KILL(sail_int)(&zghz3208);
+  KILL(sail_int)(&zghz3207);
+  KILL(sail_int)(&zghz3206);
+  KILL(lbits)(&zghz3205);
+  KILL(sail_int)(&zghz3204);
+  KILL(sail_int)(&zghz3203);
+  KILL(sail_int)(&zghz3202);
+  KILL(lbits)(&zghz3201);
+  KILL(sail_int)(&zghz3200);
+  KILL(sail_int)(&zghz3199);
+  KILL(lbits)(&zghz3198);
+  KILL(lbits)(&zghz3197);
+  KILL(lbits)(&zghz3196);
+  KILL(lbits)(&zghz3195);
+  KILL(sail_int)(&zghz3194);
+  KILL(sail_int)(&zghz3193);
+  KILL(lbits)(&zghz3192);
+  KILL(lbits)(&zghz3191);
+  KILL(lbits)(&zghz3190);
+  KILL(lbits)(&zghz3189);
+  KILL(lbits)(&zghz3188);
+  KILL(lbits)(&zghz3187);
+  KILL(lbits)(&zghz3186);
+}
+
+struct zEncMetadata zghz3210;
+struct zEncMetadata zghz3211;
+struct zEncMetadata zghz3212;
+struct zEncMetadata zghz3213;
+struct zEncMetadata zghz3214;
+struct zEncMetadata zghz3215;
+struct zEncMetadata zghz3216;
+struct zEncMetadata zghz3217;
+struct zEncMetadata zghz3218;
+struct zEncMetadata zghz3219;
+struct zEncMetadata zghz3220;
+struct zEncMetadata zghz3221;
+struct zEncMetadata zghz3222;
+struct zEncMetadata zghz3223;
+sail_int zghz3224;
+sail_int zghz3225;
+sail_int zghz3226;
+sail_int zghz3227;
+sail_int zghz3228;
+lbits zghz3229;
+sail_int zghz3230;
+sail_int zghz3231;
+sail_int zghz3232;
+
+void startup_sailgen_capToMetadataBits(void)
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  CREATE(sail_int)(&zghz3224);
+  CREATE(sail_int)(&zghz3225);
+  CREATE(sail_int)(&zghz3226);
+  CREATE(sail_int)(&zghz3227);
+  CREATE(sail_int)(&zghz3228);
+  CREATE(lbits)(&zghz3229);
+  CREATE(sail_int)(&zghz3230);
+  CREATE(sail_int)(&zghz3231);
+  CREATE(sail_int)(&zghz3232);
+}
+
+struct zEncMetadata sailgen_capToMetadataBits(struct zCapability zcap)
+{
+  struct zEncMetadata zghz3210;
+  uint64_t zE;
+  {
+    int64_t z2zE263;
+    {
+      int64_t z2zE262;
+      z2zE262 = zcap.zE;
+      {
+        RECREATE(sail_int)(&zghz3230);
+        CONVERT_OF(sail_int, mach_int)(&zghz3230, zcap_max_E);
+        RECREATE(sail_int)(&zghz3231);
+        CONVERT_OF(sail_int, mach_int)(&zghz3231, z2zE262);
+        RECREATE(sail_int)(&zghz3232);
+        sub_int(&zghz3232, zghz3230, zghz3231);
+        z2zE263 = CONVERT_OF(mach_int, sail_int)(zghz3232);
+      }
+    }
+    {
+      RECREATE(sail_int)(&zghz3227);
+      CONVERT_OF(sail_int, mach_int)(&zghz3227, zcap_E_width);
+      RECREATE(sail_int)(&zghz3228);
+      CONVERT_OF(sail_int, mach_int)(&zghz3228, z2zE263);
+      RECREATE(lbits)(&zghz3229);
+      sailgen_to_bits(&zghz3229, zghz3227, zghz3228);
+      zE = CONVERT_OF(fbits, lbits)(zghz3229, true);
+    }
+  }
+  struct ztuple_z8z5bv1zCz0z5bv2zCz0z5bv2z9 z2zE236;
+  {
+    bool z2zE218;
+    z2zE218 = zcap.zinternal_exponent;
+    if (z2zE218) {
+      uint64_t z2zE223;
+      {
+        int64_t z2zE219;
+        z2zE219 = (zcap_E_width - INT64_C(1));
+        z2zE223 = (UINT64_C(1) & (zE >> z2zE219));
+      }
+      uint64_t z2zE224;
+      {
+        int64_t z2zE221;
+        {
+          int64_t z2zE220;
+          {
+            RECREATE(sail_int)(&zghz3224);
+            CONVERT_OF(sail_int, mach_int)(&zghz3224, zcap_xe_width);
+            RECREATE(sail_int)(&zghz3225);
+            CONVERT_OF(sail_int, mach_int)(&zghz3225, INT64_C(2));
+            RECREATE(sail_int)(&zghz3226);
+            mult_int(&zghz3226, zghz3224, zghz3225);
+            z2zE220 = CONVERT_OF(mach_int, sail_int)(zghz3226);
+          }
+          z2zE221 = (z2zE220 - INT64_C(1));
+        }
+        z2zE224 = (safe_rshift(UINT64_MAX, 64 - 2) & (zE >> zcap_xe_width));
+      }
+      uint64_t z2zE225;
+      {
+        int64_t z2zE222;
+        z2zE222 = (zcap_xe_width - INT64_C(1));
+        z2zE225 = (safe_rshift(UINT64_MAX, 64 - 2) & (zE >> INT64_C(0)));
+      }
+      struct ztuple_z8z5bv1zCz0z5bv2zCz0z5bv2z9 z3zE142;
+      z3zE142.ztup0 = z2zE223;
+      z3zE142.ztup1 = z2zE224;
+      z3zE142.ztup2 = z2zE225;
+      z2zE236 = z3zE142;
+    } else {
+      uint64_t z2zE233;
+      {
+        uint64_t z2zE228;
+        {
+          uint64_t z2zE226;
+          z2zE226 = zcap.zT;
+          uint64_t z2zE227;
+          z2zE227 = zcap.zB;
+          z2zE228 = ((z2zE226 - z2zE227) & UINT64_C(0b1111111111));
+        }
+        z2zE233 = (UINT64_C(1) & (z2zE228 >> INT64_C(8)));
+      }
+      uint64_t z2zE234;
+      {
+        uint64_t z2zE229;
+        z2zE229 = zcap.zT;
+        int64_t z2zE230;
+        z2zE230 = (zcap_xe_width - INT64_C(1));
+        z2zE234 = (safe_rshift(UINT64_MAX, 64 - 2) & (z2zE229 >> INT64_C(0)));
+      }
+      uint64_t z2zE235;
+      {
+        uint64_t z2zE231;
+        z2zE231 = zcap.zB;
+        int64_t z2zE232;
+        z2zE232 = (zcap_xe_width - INT64_C(1));
+        z2zE235 = (safe_rshift(UINT64_MAX, 64 - 2) & (z2zE231 >> INT64_C(0)));
+      }
+      struct ztuple_z8z5bv1zCz0z5bv2zCz0z5bv2z9 z3zE141;
+      z3zE141.ztup0 = z2zE233;
+      z3zE141.ztup1 = z2zE234;
+      z3zE141.ztup2 = z2zE235;
+      z2zE236 = z3zE141;
+    }
+  }
+  struct zEncMetadata zghz3211;
+  {
+    uint64_t zL8;
+    zL8 = z2zE236.ztup0;
+    uint64_t zTE;
+    zTE = z2zE236.ztup1;
+    uint64_t zBE;
+    zBE = z2zE236.ztup2;
+    int64_t zMW;
+    zMW = zcap_mantissa_width;
+    struct zEncMetadata zghz3212;
+    {
+      struct zEncMetadata zghz3213;
+      {
+        struct zEncMetadata zghz3214;
+        {
+          struct zEncMetadata zghz3215;
+          {
+            struct zEncMetadata zghz3216;
+            {
+              struct zEncMetadata zghz3217;
+              {
+                struct zEncMetadata zghz3218;
+                {
+                  struct zEncMetadata zghz3219;
+                  {
+                    struct zEncMetadata zghz3220;
+                    {
+                      struct zEncMetadata zghz3221;
+                      {
+                        struct zEncMetadata zghz3222;
+                        {
+                          uint64_t z2zE237;
+                          z2zE237 = zcap.zsd_perms;
+                          struct zEncMetadata zghz3223;
+                          zghz3223.zbits = UINT64_C(0x00000000);
+                          zghz3222 = sailgen__update_EncMetadata_SDP(zghz3223, z2zE237);
+                        }
+                        uint64_t z2zE239;
+                        z2zE239 = zcap.zap_m;
+                        zghz3221 = sailgen__update_EncMetadata_AP_M(zghz3222, z2zE239);
+                      }
+                      uint64_t z2zE241;
+                      z2zE241 = zcap.zcl;
+                      zghz3220 = sailgen__update_EncMetadata_CL(zghz3221, z2zE241);
+                    }
+                    uint64_t z2zE244;
+                    {
+                      bool z2zE242;
+                      z2zE242 = zcap.zsealed;
+                      z2zE244 = sailgen_bool_bits_forwards(z2zE242);
+                    }
+                    zghz3219 = sailgen__update_EncMetadata_CT(zghz3220, z2zE244);
+                  }
+                  uint64_t z2zE247;
+                  {
+                    bool z2zE245;
+                    z2zE245 = zcap.zinternal_exponent;
+                    z2zE247 = sailgen_internal_exponent_encdec_forwards(z2zE245);
+                  }
+                  zghz3218 = sailgen__update_EncMetadata_EF(zghz3219, z2zE247);
+                }
+                uint64_t z2zE251;
+                {
+                  uint64_t z2zE248;
+                  z2zE248 = zcap.zT;
+                  int64_t z2zE249;
+                  z2zE249 = (zMW - INT64_C(3));
+                  z2zE251 = (safe_rshift(UINT64_MAX, 64 - 6) & (z2zE248 >> zcap_xe_width));
+                }
+                zghz3217 = sailgen__update_EncMetadata_Tm(zghz3218, z2zE251);
+              }
+              uint64_t z2zE255;
+              {
+                uint64_t z2zE252;
+                z2zE252 = zcap.zB;
+                int64_t z2zE253;
+                z2zE253 = (zMW - INT64_C(1));
+                z2zE255 = (safe_rshift(UINT64_MAX, 64 - 8) & (z2zE252 >> zcap_xe_width));
+              }
+              zghz3216 = sailgen__update_EncMetadata_Bm(zghz3217, z2zE255);
+            }
+            zghz3215 = sailgen__update_EncMetadata_TE(zghz3216, zTE);
+          }
+          zghz3214 = sailgen__update_EncMetadata_BE(zghz3215, zBE);
+        }
+        uint64_t z2zE259;
+        z2zE259 = zcap.zreserved_1;
+        zghz3213 = sailgen__update_EncMetadata_reserved_1(zghz3214, z2zE259);
+      }
+      uint64_t z2zE261;
+      z2zE261 = zcap.zreserved_0;
+      zghz3212 = sailgen__update_EncMetadata_reserved_0(zghz3213, z2zE261);
+    }
+    uint64_t z3zE145;
+    z3zE145 = UINT64_C(0b0);
+    z3zE145 = update_fbits(z3zE145, INT64_C(0), zL8);
+    zghz3211 = sailgen_setMetadataL8(zghz3212, z3zE145);
+    goto finish_match_199;
+  }
+case_200: ;
+  sail_match_failure("capToMetadataBits");
+finish_match_199: ;
+  zghz3210 = zghz3211;
+end_function_201: ;
+  return zghz3210;
+end_block_exception_202: ;
+  struct zEncMetadata z8zE106 = { .zbits = UINT64_C(0xdeadc0de) };
+  return z8zE106;
+}
+
+
+
+void finish_sailgen_capToMetadataBits(void)
+{
+  KILL(sail_int)(&zghz3232);
+  KILL(sail_int)(&zghz3231);
+  KILL(sail_int)(&zghz3230);
+  KILL(lbits)(&zghz3229);
+  KILL(sail_int)(&zghz3228);
+  KILL(sail_int)(&zghz3227);
+  KILL(sail_int)(&zghz3226);
+  KILL(sail_int)(&zghz3225);
+  KILL(sail_int)(&zghz3224);
+}
+
+void create_letbind_24(void) {
+
+  struct zCapability z3zE26;
+  uint64_t z2zE2;
+  {
+    uint64_t z2zE1;
+    {
+      int64_t z2zE0;
+      z2zE0 = (zcap_mantissa_width - INT64_C(2));
+      {
+        sail_int z3zE981;
+        CREATE(sail_int)(&z3zE981);
+        CONVERT_OF(sail_int, mach_int)(&z3zE981, z2zE0);
+        lbits z3zE982;
+        CREATE(lbits)(&z3zE982);
+        sailgen_zzeros_implicit(&z3zE982, z3zE981);
+        z2zE1 = CONVERT_OF(fbits, lbits)(z3zE982, true);
+        KILL(lbits)(&z3zE982);
+        KILL(sail_int)(&z3zE981);
+      }
+    }
+    z2zE2 = (UINT64_C(0b01) << 8) | z2zE1;
+  }
+  struct zCapability z3zE25;
+  z3zE25.zB = UINT64_C(0b0000000000);
+  z3zE25.zE = zcap_max_E;
+  z3zE25.zT = z2zE2;
+  z3zE25.zaddress = UINT64_C(0x00000000);
+  z3zE25.zap_m = znull_ap_m;
+  z3zE25.zcl = UINT64_C(0b0);
+  z3zE25.zinternal_exponent = true;
+  z3zE25.zreserved_0 = UINT64_C(0b00);
+  z3zE25.zreserved_1 = UINT64_C(0b0);
+  z3zE25.zsd_perms = UINT64_C(0b00);
+  z3zE25.zsealed = false;
+  z3zE25.ztag = false;
+  z3zE26 = z3zE25;
+  znull_cap = z3zE26;
+let_end_77: ;
+}
+void kill_letbind_24(void) {
+}
+
+void create_letbind_25(void) {
+
+  struct zCapability z3zE28;
+  struct zCapability z3zE27;
+  z3zE27 = znull_cap;
+  z3zE27.zap_m = zinfinite_ap_m;
+  z3zE27.zcl = UINT64_C(0b1);
+  z3zE27.zsd_perms = UINT64_C(0b11);
+  z3zE27.ztag = true;
+  z3zE28 = z3zE27;
+  zinfinite_cap = z3zE28;
+let_end_78: ;
+}
+void kill_letbind_25(void) {
+}
+
+sail_int zghz3233;
+lbits zghz3234;
+
+void startup_sailgen_boundsMalformed(void)
+{
+  CREATE(sail_int)(&zghz3233);
+  CREATE(lbits)(&zghz3234);
+}
+
+bool sailgen_boundsMalformed(struct zCapability zcap)
+{
+  bool z8zE61;
+  bool z2zE217;
+  z2zE217 = zcap.zinternal_exponent;
+  bool z3zE140;
+  if (z2zE217) {
+    int64_t zMW;
+    zMW = zcap_mantissa_width;
+    bool zmalformedMSB;
+    {
+      bool z2zE216;
+      {
+        bool z2zE209;
+        {
+          int64_t z2zE206;
+          z2zE206 = zcap.zE;
+          z2zE209 = (z2zE206 == zcap_max_E);
+        }
+        bool z3zE134;
+        if (z2zE209) {
+          uint64_t z2zE207;
+          z2zE207 = zcap.zB;
+          uint64_t z2zE208;
+          {
+            RECREATE(sail_int)(&zghz3233);
+            CONVERT_OF(sail_int, mach_int)(&zghz3233, zMW);
+            RECREATE(lbits)(&zghz3234);
+            sailgen_zzeros_implicit(&zghz3234, zghz3233);
+            z2zE208 = CONVERT_OF(fbits, lbits)(zghz3234, true);
+          }
+          z3zE134 = (z2zE207 != z2zE208);
+        } else {  z3zE134 = false;  }
+        z2zE216 = z3zE134;
+      }
+      bool z3zE136;
+      if (z2zE216) {  z3zE136 = true;  } else {
+        bool z2zE215;
+        {
+          int64_t z2zE210;
+          z2zE210 = zcap.zE;
+          int64_t z2zE211;
+          z2zE211 = (zcap_max_E - INT64_C(1));
+          z2zE215 = (z2zE210 == z2zE211);
+        }
+        bool z3zE135;
+        if (z2zE215) {
+          uint64_t z2zE214;
+          {
+            uint64_t z2zE212;
+            z2zE212 = zcap.zB;
+            int64_t z2zE213;
+            z2zE213 = (zMW - INT64_C(1));
+            z2zE214 = (UINT64_C(1) & (z2zE212 >> z2zE213));
+          }
+          z3zE135 = (z2zE214 != UINT64_C(0b0));
+        } else {  z3zE135 = false;  }
+        z3zE136 = z3zE135;
+      }
+      zmalformedMSB = z3zE136;
+    }
+    bool zmalformedLSB;
+    {
+      bool z2zE205;
+      {
+        int64_t z2zE203;
+        z2zE203 = zcap.zE;
+        z2zE205 = (z2zE203 < INT64_C(0));
+      }
+      bool z3zE138;
+      if (z2zE205) {  z3zE138 = true;  } else {
+        bool z3zE137;
+        if (zcap_use_L8) {
+          int64_t z2zE204;
+          z2zE204 = zcap.zE;
+          z3zE137 = (z2zE204 == INT64_C(0));
+        } else {  z3zE137 = false;  }
+        z3zE138 = z3zE137;
+      }
+      zmalformedLSB = z3zE138;
+    }
+    bool z3zE139;
+    if (zmalformedMSB) {  z3zE139 = true;  } else {  z3zE139 = zmalformedLSB;  }
+    z3zE140 = z3zE139;
+  } else {  z3zE140 = false;  }
+  z8zE61 = z3zE140;
+end_function_197: ;
+  return z8zE61;
+end_block_exception_198: ;
+
+  return false;
+}
+
+
+
+void finish_sailgen_boundsMalformed(void)
+{
+  KILL(lbits)(&zghz3234);
+  KILL(sail_int)(&zghz3233);
+}
+
+lbits zghz3235;
+sail_int zghz3236;
+lbits zghz3237;
+lbits zghz3238;
+lbits zghz3239;
+lbits zghz3240;
+sail_int zghz3241;
+lbits zghz3242;
+lbits zghz3243;
+lbits zghz3244;
+sail_int zghz3245;
+lbits zghz3246;
+lbits zghz3247;
+sail_int zghz3248;
+lbits zghz3249;
+lbits zghz3250;
+sail_int zghz3251;
+lbits zghz3252;
+lbits zghz3253;
+lbits zghz3254;
+sail_int zghz3255;
+lbits zghz3256;
+lbits zghz3257;
+sail_int zghz3258;
+lbits zghz3259;
+lbits zghz3260;
+sail_int zghz3261;
+lbits zghz3262;
+lbits zghz3263;
+lbits zghz3264;
+lbits zghz3265;
+lbits zghz3266;
+lbits zghz3267;
+lbits zghz3268;
+sail_int zghz3269;
+lbits zghz3270;
+lbits zghz3271;
+sail_int zghz3272;
+lbits zghz3273;
+lbits zghz3274;
+sail_int zghz3275;
+lbits zghz3276;
+
+void startup_sailgen_getCapBoundsBits(void)
+{
+  CREATE(lbits)(&zghz3235);
+  CREATE(sail_int)(&zghz3236);
+  CREATE(lbits)(&zghz3237);
+  CREATE(lbits)(&zghz3238);
+  CREATE(lbits)(&zghz3239);
+  CREATE(lbits)(&zghz3240);
+  CREATE(sail_int)(&zghz3241);
+  CREATE(lbits)(&zghz3242);
+  CREATE(lbits)(&zghz3243);
+  CREATE(lbits)(&zghz3244);
+  CREATE(sail_int)(&zghz3245);
+  CREATE(lbits)(&zghz3246);
+  CREATE(lbits)(&zghz3247);
+  CREATE(sail_int)(&zghz3248);
+  CREATE(lbits)(&zghz3249);
+  CREATE(lbits)(&zghz3250);
+  CREATE(sail_int)(&zghz3251);
+  CREATE(lbits)(&zghz3252);
+  CREATE(lbits)(&zghz3253);
+  CREATE(lbits)(&zghz3254);
+  CREATE(sail_int)(&zghz3255);
+  CREATE(lbits)(&zghz3256);
+  CREATE(lbits)(&zghz3257);
+  CREATE(sail_int)(&zghz3258);
+  CREATE(lbits)(&zghz3259);
+  CREATE(lbits)(&zghz3260);
+  CREATE(sail_int)(&zghz3261);
+  CREATE(lbits)(&zghz3262);
+  CREATE(lbits)(&zghz3263);
+  CREATE(lbits)(&zghz3264);
+  CREATE(lbits)(&zghz3265);
+  CREATE(lbits)(&zghz3266);
+  CREATE(lbits)(&zghz3267);
+  CREATE(lbits)(&zghz3268);
+  CREATE(sail_int)(&zghz3269);
+  CREATE(lbits)(&zghz3270);
+  CREATE(lbits)(&zghz3271);
+  CREATE(sail_int)(&zghz3272);
+  CREATE(lbits)(&zghz3273);
+  CREATE(lbits)(&zghz3274);
+  CREATE(sail_int)(&zghz3275);
+  CREATE(lbits)(&zghz3276);
+}
+
+void sailgen_getCapBoundsBits(struct zoptionzIz8bzCbz9zK *z8zE62, struct zCapability zc)
+{
+  bool z2zE168;
+  z2zE168 = sailgen_boundsMalformed(zc);
+  unit z3zE128;
+  if (z2zE168) {
+    struct zoptionzIz8bzCbz9zK z2zE169;
+    CREATE(zoptionzIz8bzCbz9zK)(&z2zE169);
+    sailgen_NonezIz8bzCbz9zK(&z2zE169, UNIT);
+    COPY(zoptionzIz8bzCbz9zK)((*(&z8zE62)), z2zE169);
+    goto cleanup_194;
+    /* unreachable after return */
+    KILL(zoptionzIz8bzCbz9zK)(&z2zE169);
+    goto end_cleanup_195;
+  cleanup_194: ;
+    KILL(zoptionzIz8bzCbz9zK)(&z2zE169);
+    goto end_function_193;
+  end_cleanup_195: ;
+  } else {  z3zE128 = UNIT;  }
+  int64_t zE;
+  zE = zc.zE;
+  bool z2zE170;
+  z2zE170 = (zE >= INT64_C(0));
+  unit z3zE129;
+  z3zE129 = sail_assert(z2zE170, "Cap is malformed if E<0");
+  uint64_t za;
+  za = zc.zaddress;
+  uint64_t za_mid;
+  {
+    uint64_t z2zE202;
+    {
+      RECREATE(lbits)(&zghz3274);
+      CONVERT_OF(lbits, fbits)(&zghz3274, za, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz3275);
+      CONVERT_OF(sail_int, mach_int)(&zghz3275, zE);
+      RECREATE(lbits)(&zghz3276);
+      shiftr(&zghz3276, zghz3274, zghz3275);
+      z2zE202 = CONVERT_OF(fbits, lbits)(zghz3276, true);
+    }
+    {
+      RECREATE(lbits)(&zghz3271);
+      CONVERT_OF(lbits, fbits)(&zghz3271, z2zE202, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz3272);
+      CONVERT_OF(sail_int, mach_int)(&zghz3272, zcap_mantissa_width);
+      RECREATE(lbits)(&zghz3273);
+      sail_truncate(&zghz3273, zghz3271, zghz3272);
+      za_mid = CONVERT_OF(fbits, lbits)(zghz3273, true);
+    }
+  }
+  uint64_t zR;
+  {
+    uint64_t z2zE200;
+    z2zE200 = zc.zB;
+    uint64_t z2zE201;
+    {
+      uint64_t z2zE199;
+      {
+        int64_t z2zE198;
+        z2zE198 = (zcap_mantissa_width - INT64_C(2));
+        {
+          RECREATE(sail_int)(&zghz3269);
+          CONVERT_OF(sail_int, mach_int)(&zghz3269, z2zE198);
+          RECREATE(lbits)(&zghz3270);
+          sailgen_zzeros_implicit(&zghz3270, zghz3269);
+          z2zE199 = CONVERT_OF(fbits, lbits)(zghz3270, true);
+        }
+      }
+      z2zE201 = (UINT64_C(0b01) << 8) | z2zE199;
+    }
+    zR = ((z2zE200 - z2zE201) & UINT64_C(0b1111111111));
+  }
+  int64_t zaHi;
+  {
+    bool z2zE197;
+    {
+      RECREATE(lbits)(&zghz3267);
+      CONVERT_OF(lbits, fbits)(&zghz3267, za_mid, UINT64_C(10) , true);
+      RECREATE(lbits)(&zghz3268);
+      CONVERT_OF(lbits, fbits)(&zghz3268, zR, UINT64_C(10) , true);
+      z2zE197 = sailgen_z8operatorz0zI_uz9(zghz3267, zghz3268);
+    }
+    if (z2zE197) {  zaHi = INT64_C(1);  } else {  zaHi = INT64_C(0);  }
+  }
+  int64_t zbHi;
+  {
+    bool z2zE196;
+    {
+      uint64_t z2zE195;
+      z2zE195 = zc.zB;
+      {
+        RECREATE(lbits)(&zghz3265);
+        CONVERT_OF(lbits, fbits)(&zghz3265, z2zE195, UINT64_C(10) , true);
+        RECREATE(lbits)(&zghz3266);
+        CONVERT_OF(lbits, fbits)(&zghz3266, zR, UINT64_C(10) , true);
+        z2zE196 = sailgen_z8operatorz0zI_uz9(zghz3265, zghz3266);
+      }
+    }
+    if (z2zE196) {  zbHi = INT64_C(1);  } else {  zbHi = INT64_C(0);  }
+  }
+  int64_t ztHi;
+  {
+    bool z2zE194;
+    {
+      uint64_t z2zE193;
+      z2zE193 = zc.zT;
+      {
+        RECREATE(lbits)(&zghz3263);
+        CONVERT_OF(lbits, fbits)(&zghz3263, z2zE193, UINT64_C(10) , true);
+        RECREATE(lbits)(&zghz3264);
+        CONVERT_OF(lbits, fbits)(&zghz3264, zR, UINT64_C(10) , true);
+        z2zE194 = sailgen_z8operatorz0zI_uz9(zghz3263, zghz3264);
+      }
+    }
+    if (z2zE194) {  ztHi = INT64_C(1);  } else {  ztHi = INT64_C(0);  }
+  }
+  int64_t zcorrection_base;
+  zcorrection_base = (zbHi - zaHi);
+  int64_t zcorrection_top;
+  zcorrection_top = (ztHi - zaHi);
+  uint64_t za_top;
+  {
+    int64_t z2zE192;
+    z2zE192 = (zE + zcap_mantissa_width);
+    {
+      RECREATE(lbits)(&zghz3260);
+      CONVERT_OF(lbits, fbits)(&zghz3260, za, UINT64_C(32) , true);
+      RECREATE(sail_int)(&zghz3261);
+      CONVERT_OF(sail_int, mach_int)(&zghz3261, z2zE192);
+      RECREATE(lbits)(&zghz3262);
+      shiftr(&zghz3262, zghz3260, zghz3261);
+      za_top = CONVERT_OF(fbits, lbits)(zghz3262, true);
+    }
+  }
+  uint64_t zbase;
+  {
+    RECREATE(lbits)(&zghz3250);
+    {
+      uint64_t z2zE189;
+      {
+        RECREATE(lbits)(&zghz3257);
+        CONVERT_OF(lbits, fbits)(&zghz3257, za_top, UINT64_C(32) , true);
+        RECREATE(sail_int)(&zghz3258);
+        CONVERT_OF(sail_int, mach_int)(&zghz3258, zcorrection_base);
+        RECREATE(lbits)(&zghz3259);
+        add_bits_int(&zghz3259, zghz3257, zghz3258);
+        z2zE189 = CONVERT_OF(fbits, lbits)(zghz3259, true);
+      }
+      sbits z2zE190;
+      {
+        uint64_t z2zE187;
+        z2zE187 = zc.zB;
+        sbits z2zE188;
+        {
+          RECREATE(sail_int)(&zghz3255);
+          CONVERT_OF(sail_int, mach_int)(&zghz3255, zE);
+          RECREATE(lbits)(&zghz3256);
+          sailgen_zzeros_implicit(&zghz3256, zghz3255);
+          z2zE188 = CONVERT_OF(sbits, lbits)(zghz3256, true);
+        }
+        z2zE190 = append_fs(z2zE187, 10, z2zE188);
+      }
+      {
+        RECREATE(lbits)(&zghz3253);
+        CONVERT_OF(lbits, fbits)(&zghz3253, z2zE189, UINT64_C(32) , true);
+        RECREATE(lbits)(&zghz3254);
+        CONVERT_OF(lbits, sbits)(&zghz3254, z2zE190, true);
+        append(&zghz3250, zghz3253, zghz3254);
+      }
+    }
+    {
+      RECREATE(sail_int)(&zghz3251);
+      CONVERT_OF(sail_int, mach_int)(&zghz3251, zcap_len_width);
+      RECREATE(lbits)(&zghz3252);
+      sail_truncate(&zghz3252, zghz3250, zghz3251);
+      zbase = CONVERT_OF(fbits, lbits)(zghz3252, true);
+    }
+  }
+  uint64_t ztop;
+  {
+    RECREATE(lbits)(&zghz3240);
+    {
+      uint64_t z2zE184;
+      {
+        RECREATE(lbits)(&zghz3247);
+        CONVERT_OF(lbits, fbits)(&zghz3247, za_top, UINT64_C(32) , true);
+        RECREATE(sail_int)(&zghz3248);
+        CONVERT_OF(sail_int, mach_int)(&zghz3248, zcorrection_top);
+        RECREATE(lbits)(&zghz3249);
+        add_bits_int(&zghz3249, zghz3247, zghz3248);
+        z2zE184 = CONVERT_OF(fbits, lbits)(zghz3249, true);
+      }
+      sbits z2zE185;
+      {
+        uint64_t z2zE182;
+        z2zE182 = zc.zT;
+        sbits z2zE183;
+        {
+          RECREATE(sail_int)(&zghz3245);
+          CONVERT_OF(sail_int, mach_int)(&zghz3245, zE);
+          RECREATE(lbits)(&zghz3246);
+          sailgen_zzeros_implicit(&zghz3246, zghz3245);
+          z2zE183 = CONVERT_OF(sbits, lbits)(zghz3246, true);
+        }
+        z2zE185 = append_fs(z2zE182, 10, z2zE183);
+      }
+      {
+        RECREATE(lbits)(&zghz3243);
+        CONVERT_OF(lbits, fbits)(&zghz3243, z2zE184, UINT64_C(32) , true);
+        RECREATE(lbits)(&zghz3244);
+        CONVERT_OF(lbits, sbits)(&zghz3244, z2zE185, true);
+        append(&zghz3240, zghz3243, zghz3244);
+      }
+    }
+    {
+      RECREATE(sail_int)(&zghz3241);
+      CONVERT_OF(sail_int, mach_int)(&zghz3241, zcap_len_width);
+      RECREATE(lbits)(&zghz3242);
+      sail_truncate(&zghz3242, zghz3240, zghz3241);
+      ztop = CONVERT_OF(fbits, lbits)(zghz3242, true);
+    }
+  }
+  uint64_t zbase2;
+  {
+    uint64_t z2zE181;
+    {
+      uint64_t z2zE180;
+      {
+        int64_t z2zE179;
+        z2zE179 = (zcap_addr_width - INT64_C(1));
+        z2zE180 = (UINT64_C(1) & (zbase >> z2zE179));
+      }
+      uint64_t z3zE130;
+      z3zE130 = UINT64_C(0b0);
+      z3zE130 = update_fbits(z3zE130, INT64_C(0), z2zE180);
+      z2zE181 = z3zE130;
+    }
+    zbase2 = (UINT64_C(0b0) << 1) | z2zE181;
+  }
+  uint64_t ztop2;
+  {
+    int64_t z2zE178;
+    z2zE178 = (zcap_addr_width - INT64_C(1));
+    ztop2 = (safe_rshift(UINT64_MAX, 64 - 2) & (ztop >> z2zE178));
+  }
+  bool z2zE174;
+  {
+    bool z2zE173;
+    {
+      int64_t z2zE171;
+      z2zE171 = (zcap_max_E - INT64_C(1));
+      z2zE173 = (zE < z2zE171);
+    }
+    bool z3zE131;
+    if (z2zE173) {
+      uint64_t z2zE172;
+      z2zE172 = ((ztop2 - zbase2) & UINT64_C(0b11));
+      {
+        RECREATE(lbits)(&zghz3238);
+        CONVERT_OF(lbits, fbits)(&zghz3238, z2zE172, UINT64_C(2) , true);
+        RECREATE(lbits)(&zghz3239);
+        CONVERT_OF(lbits, fbits)(&zghz3239, UINT64_C(0b01), UINT64_C(2) , true);
+        z3zE131 = sailgen_z8operatorz0zK_uz9(zghz3238, zghz3239);
+      }
+    } else {  z3zE131 = false;  }
+    z2zE174 = z3zE131;
+  }
+  unit z3zE132;
+  if (z2zE174) {
+    uint64_t z2zE176;
+    {
+      uint64_t z2zE175;
+      z2zE175 = (UINT64_C(1) & (ztop >> zcap_addr_width));
+      z2zE176 = (~(z2zE175) & UINT64_C(0b1));
+    }
+    {
+      RECREATE(lbits)(&zghz3235);
+      CONVERT_OF(lbits, fbits)(&zghz3235, ztop, UINT64_C(33) , true);
+      RECREATE(sail_int)(&zghz3236);
+      CONVERT_OF(sail_int, mach_int)(&zghz3236, zcap_addr_width);
+      RECREATE(lbits)(&zghz3237);
+      update_lbits(&zghz3237, zghz3235, zghz3236, z2zE176);
+      ztop = CONVERT_OF(fbits, lbits)(zghz3237, true);
+    }
+    z3zE132 = UNIT;
+  } else {  z3zE132 = UNIT;  }
+  uint64_t z1zE4;
+  {
+    int64_t z2zE177;
+    z2zE177 = (zcap_addr_width - INT64_C(1));
+    z1zE4 = (safe_rshift(UINT64_MAX, 64 - 32) & (zbase >> INT64_C(0)));
+  }
+  struct ztuple_z8z5bv32zCz0z5bv33z9 z3zE133;
+  z3zE133.ztup0 = z1zE4;
+  z3zE133.ztup1 = ztop;
+  {
+    struct ztuple_z8z5bvzCz0z5bvz9 z3zE1025;
+    CREATE(ztuple_z8z5bvzCz0z5bvz9)(&z3zE1025);
+    /* conversions */
+    CONVERT_OF(lbits, fbits)(&((&z3zE1025)->ztup0), z3zE133.ztup0, UINT64_C(32) , true);
+    CONVERT_OF(lbits, fbits)(&((&z3zE1025)->ztup1), z3zE133.ztup1, UINT64_C(33) , true);
+    /* end conversions */
+    sailgen_SomezIz8bzCbz9zK((*(&z8zE62)), z3zE1025);
+    KILL(ztuple_z8z5bvzCz0z5bvz9)(&z3zE1025);
+  }
+end_function_193: ;
+  goto end_function_665;
+end_block_exception_196: ;
+  goto end_function_665;
+end_function_665: ;
+}
+
+
+
+void finish_sailgen_getCapBoundsBits(void)
+{
+  KILL(lbits)(&zghz3276);
+  KILL(sail_int)(&zghz3275);
+  KILL(lbits)(&zghz3274);
+  KILL(lbits)(&zghz3273);
+  KILL(sail_int)(&zghz3272);
+  KILL(lbits)(&zghz3271);
+  KILL(lbits)(&zghz3270);
+  KILL(sail_int)(&zghz3269);
+  KILL(lbits)(&zghz3268);
+  KILL(lbits)(&zghz3267);
+  KILL(lbits)(&zghz3266);
+  KILL(lbits)(&zghz3265);
+  KILL(lbits)(&zghz3264);
+  KILL(lbits)(&zghz3263);
+  KILL(lbits)(&zghz3262);
+  KILL(sail_int)(&zghz3261);
+  KILL(lbits)(&zghz3260);
+  KILL(lbits)(&zghz3259);
+  KILL(sail_int)(&zghz3258);
+  KILL(lbits)(&zghz3257);
+  KILL(lbits)(&zghz3256);
+  KILL(sail_int)(&zghz3255);
+  KILL(lbits)(&zghz3254);
+  KILL(lbits)(&zghz3253);
+  KILL(lbits)(&zghz3252);
+  KILL(sail_int)(&zghz3251);
+  KILL(lbits)(&zghz3250);
+  KILL(lbits)(&zghz3249);
+  KILL(sail_int)(&zghz3248);
+  KILL(lbits)(&zghz3247);
+  KILL(lbits)(&zghz3246);
+  KILL(sail_int)(&zghz3245);
+  KILL(lbits)(&zghz3244);
+  KILL(lbits)(&zghz3243);
+  KILL(lbits)(&zghz3242);
+  KILL(sail_int)(&zghz3241);
+  KILL(lbits)(&zghz3240);
+  KILL(lbits)(&zghz3239);
+  KILL(lbits)(&zghz3238);
+  KILL(lbits)(&zghz3237);
+  KILL(sail_int)(&zghz3236);
+  KILL(lbits)(&zghz3235);
+}
+
+lbits zghz3277;
+sail_int zghz3278;
+lbits zghz3279;
+sail_int zghz3280;
+
+void startup_sailgen_getCapBounds(void)
+{
+  CREATE(lbits)(&zghz3277);
+  CREATE(sail_int)(&zghz3278);
+  CREATE(lbits)(&zghz3279);
+  CREATE(sail_int)(&zghz3280);
+}
+
+void sailgen_getCapBounds(struct zoptionzIz8izCiz9zK *z8zE63, struct zCapability zcap)
+{
+  struct zoptionzIz8bzCbz9zK z2zE164;
+  CREATE(zoptionzIz8bzCbz9zK)(&z2zE164);
+  sailgen_getCapBoundsBits(&z2zE164, zcap);
+  struct zoptionzIz8izCiz9zK z3zE124;
+  CREATE(zoptionzIz8izCiz9zK)(&z3zE124);
+  {
+    if (z2zE164.kind != Kind_zNonezIz8bzCbz9zK) goto case_190;
+    sailgen_NonezIz8izCiz9zK(&z3zE124, UNIT);
+    goto finish_match_188;
+  }
+case_190: ;
+  {
+    /* complete */
+    uint64_t zbase;
+    zbase = CONVERT_OF(fbits, lbits)(z2zE164.variants.zSomezIz8bzCbz9zK.ztup0, true);
+    uint64_t ztop;
+    ztop = CONVERT_OF(fbits, lbits)(z2zE164.variants.zSomezIz8bzCbz9zK.ztup1, true);
+    struct ztuple_z8z5i64zCz0z5i64z9 z2zE167;
+    {
+      int64_t z2zE165;
+      {
+        RECREATE(lbits)(&zghz3279);
+        CONVERT_OF(lbits, fbits)(&zghz3279, zbase, UINT64_C(32) , true);
+        RECREATE(sail_int)(&zghz3280);
+        sail_unsigned(&zghz3280, zghz3279);
+        z2zE165 = CONVERT_OF(mach_int, sail_int)(zghz3280);
+      }
+      int64_t z2zE166;
+      {
+        RECREATE(lbits)(&zghz3277);
+        CONVERT_OF(lbits, fbits)(&zghz3277, ztop, UINT64_C(33) , true);
+        RECREATE(sail_int)(&zghz3278);
+        sail_unsigned(&zghz3278, zghz3277);
+        z2zE166 = CONVERT_OF(mach_int, sail_int)(zghz3278);
+      }
+      struct ztuple_z8z5i64zCz0z5i64z9 z3zE125;
+      z3zE125.ztup0 = z2zE165;
+      z3zE125.ztup1 = z2zE166;
+      z2zE167 = z3zE125;
+    }
+    {
+      struct ztuple_z8z5izCz0z5iz9 z3zE1030;
+      CREATE(ztuple_z8z5izCz0z5iz9)(&z3zE1030);
+      /* conversions */
+      CONVERT_OF(sail_int, mach_int)(&((&z3zE1030)->ztup0), z2zE167.ztup0);
+      CONVERT_OF(sail_int, mach_int)(&((&z3zE1030)->ztup1), z2zE167.ztup1);
+      /* end conversions */
+      sailgen_SomezIz8izCiz9zK(&z3zE124, z3zE1030);
+      KILL(ztuple_z8z5izCz0z5iz9)(&z3zE1030);
+    }
+    goto finish_match_188;
+  }
+case_189: ;
+finish_match_188: ;
+  COPY(zoptionzIz8izCiz9zK)((*(&z8zE63)), z3zE124);
+  KILL(zoptionzIz8izCiz9zK)(&z3zE124);
+  KILL(zoptionzIz8bzCbz9zK)(&z2zE164);
+end_function_191: ;
+  goto end_function_664;
+end_block_exception_192: ;
+  goto end_function_664;
+end_function_664: ;
+}
+
+
+
+void finish_sailgen_getCapBounds(void)
+{
+  KILL(sail_int)(&zghz3280);
+  KILL(lbits)(&zghz3279);
+  KILL(sail_int)(&zghz3278);
+  KILL(lbits)(&zghz3277);
+}
+
+struct zCapability zghz3281;
+struct zCapability zghz3282;
+sail_int zghz3283;
+lbits zghz3284;
+sail_int zghz3285;
+lbits zghz3286;
+lbits zghz3287;
+sail_int zghz3288;
+lbits zghz3289;
+lbits zghz3290;
+sail_int zghz3291;
+lbits zghz3292;
+lbits zghz3293;
+sail_int zghz3294;
+lbits zghz3295;
+lbits zghz3296;
+sail_int zghz3297;
+lbits zghz3298;
+lbits zghz3299;
+sail_int zghz3300;
+lbits zghz3301;
+lbits zghz3302;
+sail_int zghz3303;
+lbits zghz3304;
+sail_int zghz3305;
+lbits zghz3306;
+lbits zghz3307;
+sail_int zghz3308;
+lbits zghz3309;
+lbits zghz3310;
+sail_int zghz3311;
+lbits zghz3312;
+lbits zghz3313;
+sail_int zghz3314;
+lbits zghz3315;
+lbits zghz3316;
+sail_int zghz3317;
+lbits zghz3318;
+lbits zghz3319;
+sail_int zghz3320;
+lbits zghz3321;
+lbits zghz3322;
+sail_int zghz3323;
+lbits zghz3324;
+lbits zghz3325;
+sail_int zghz3326;
+lbits zghz3327;
+sail_int zghz3328;
+sail_int zghz3329;
+sail_int zghz3330;
+sail_int zghz3331;
+sail_int zghz3332;
+lbits zghz3333;
+sail_int zghz3334;
+
+void startup_sailgen_setCapBounds(void)
+{
+
+
+  CREATE(sail_int)(&zghz3283);
+  CREATE(lbits)(&zghz3284);
+  CREATE(sail_int)(&zghz3285);
+  CREATE(lbits)(&zghz3286);
+  CREATE(lbits)(&zghz3287);
+  CREATE(sail_int)(&zghz3288);
+  CREATE(lbits)(&zghz3289);
+  CREATE(lbits)(&zghz3290);
+  CREATE(sail_int)(&zghz3291);
+  CREATE(lbits)(&zghz3292);
+  CREATE(lbits)(&zghz3293);
+  CREATE(sail_int)(&zghz3294);
+  CREATE(lbits)(&zghz3295);
+  CREATE(lbits)(&zghz3296);
+  CREATE(sail_int)(&zghz3297);
+  CREATE(lbits)(&zghz3298);
+  CREATE(lbits)(&zghz3299);
+  CREATE(sail_int)(&zghz3300);
+  CREATE(lbits)(&zghz3301);
+  CREATE(lbits)(&zghz3302);
+  CREATE(sail_int)(&zghz3303);
+  CREATE(lbits)(&zghz3304);
+  CREATE(sail_int)(&zghz3305);
+  CREATE(lbits)(&zghz3306);
+  CREATE(lbits)(&zghz3307);
+  CREATE(sail_int)(&zghz3308);
+  CREATE(lbits)(&zghz3309);
+  CREATE(lbits)(&zghz3310);
+  CREATE(sail_int)(&zghz3311);
+  CREATE(lbits)(&zghz3312);
+  CREATE(lbits)(&zghz3313);
+  CREATE(sail_int)(&zghz3314);
+  CREATE(lbits)(&zghz3315);
+  CREATE(lbits)(&zghz3316);
+  CREATE(sail_int)(&zghz3317);
+  CREATE(lbits)(&zghz3318);
+  CREATE(lbits)(&zghz3319);
+  CREATE(sail_int)(&zghz3320);
+  CREATE(lbits)(&zghz3321);
+  CREATE(lbits)(&zghz3322);
+  CREATE(sail_int)(&zghz3323);
+  CREATE(lbits)(&zghz3324);
+  CREATE(lbits)(&zghz3325);
+  CREATE(sail_int)(&zghz3326);
+  CREATE(lbits)(&zghz3327);
+  CREATE(sail_int)(&zghz3328);
+  CREATE(sail_int)(&zghz3329);
+  CREATE(sail_int)(&zghz3330);
+  CREATE(sail_int)(&zghz3331);
+  CREATE(sail_int)(&zghz3332);
+  CREATE(lbits)(&zghz3333);
+  CREATE(sail_int)(&zghz3334);
+}
+
+struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_setCapBounds(struct zCapability zcap, uint64_t zbase, uint64_t ztop)
+{
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z8zE64;
+  uint64_t zext_base;
+  zext_base = (UINT64_C(0b0) << 32) | zbase;
+  uint64_t zlength;
+  zlength = ((ztop - zext_base) & UINT64_C(0b111111111111111111111111111111111));
+  int64_t ze;
+  {
+    int64_t z2zE163;
+    {
+      uint64_t z2zE162;
+      {
+        int64_t z2zE161;
+        z2zE161 = (zcap_mantissa_width - INT64_C(1));
+        z2zE162 = (safe_rshift(UINT64_MAX, 64 - 24) & (zlength >> z2zE161));
+      }
+      {
+        RECREATE(lbits)(&zghz3333);
+        CONVERT_OF(lbits, fbits)(&zghz3333, z2zE162, UINT64_C(24) , true);
+        RECREATE(sail_int)(&zghz3334);
+        count_leading_zeros(&zghz3334, zghz3333);
+        z2zE163 = CONVERT_OF(mach_int, sail_int)(zghz3334);
+      }
+    }
+    {
+      RECREATE(sail_int)(&zghz3330);
+      CONVERT_OF(sail_int, mach_int)(&zghz3330, zcap_max_E);
+      RECREATE(sail_int)(&zghz3331);
+      CONVERT_OF(sail_int, mach_int)(&zghz3331, z2zE163);
+      RECREATE(sail_int)(&zghz3332);
+      sub_int(&zghz3332, zghz3330, zghz3331);
+      ze = CONVERT_OF(mach_int, sail_int)(zghz3332);
+    }
+  }
+  bool zie;
+  {
+    bool z2zE160;
+    {
+      RECREATE(sail_int)(&zghz3328);
+      CONVERT_OF(sail_int, mach_int)(&zghz3328, ze);
+      RECREATE(sail_int)(&zghz3329);
+      CONVERT_OF(sail_int, mach_int)(&zghz3329, INT64_C(0));
+      z2zE160 = sailgen_neq_int(zghz3328, zghz3329);
+    }
+    bool z3zE108;
+    if (z2zE160) {  z3zE108 = true;  } else {
+      bool z2zE159;
+      z2zE159 = sailgen_not(zcap_use_L8);
+      bool z3zE107;
+      if (z2zE159) {
+        uint64_t z2zE158;
+        {
+          int64_t z2zE157;
+          z2zE157 = (zcap_mantissa_width - INT64_C(2));
+          z2zE158 = (UINT64_C(1) & (zlength >> z2zE157));
+        }
+        z3zE107 = (z2zE158 == UINT64_C(0b1));
+      } else {  z3zE107 = false;  }
+      z3zE108 = z3zE107;
+    }
+    zie = z3zE108;
+  }
+  uint64_t zBbits;
+  {
+    RECREATE(lbits)(&zghz3325);
+    CONVERT_OF(lbits, fbits)(&zghz3325, zbase, UINT64_C(32) , true);
+    RECREATE(sail_int)(&zghz3326);
+    CONVERT_OF(sail_int, mach_int)(&zghz3326, zcap_mantissa_width);
+    RECREATE(lbits)(&zghz3327);
+    sail_truncate(&zghz3327, zghz3325, zghz3326);
+    zBbits = CONVERT_OF(fbits, lbits)(zghz3327, true);
+  }
+  uint64_t zTbits;
+  {
+    RECREATE(lbits)(&zghz3322);
+    CONVERT_OF(lbits, fbits)(&zghz3322, ztop, UINT64_C(33) , true);
+    RECREATE(sail_int)(&zghz3323);
+    CONVERT_OF(sail_int, mach_int)(&zghz3323, zcap_mantissa_width);
+    RECREATE(lbits)(&zghz3324);
+    sail_truncate(&zghz3324, zghz3322, zghz3323);
+    zTbits = CONVERT_OF(fbits, lbits)(zghz3324, true);
+  }
+  bool zlostSignificantTop;
+  zlostSignificantTop = false;
+  bool zlostSignificantBase;
+  zlostSignificantBase = false;
+  bool zincE;
+  zincE = false;
+  unit z3zE109;
+  if (zie) {
+    uint64_t zB_ie;
+    {
+      uint64_t z2zE151;
+      {
+        int64_t z2zE150;
+        z2zE150 = (ze + zcap_xe_width);
+        {
+          RECREATE(lbits)(&zghz3319);
+          CONVERT_OF(lbits, fbits)(&zghz3319, zbase, UINT64_C(32) , true);
+          RECREATE(sail_int)(&zghz3320);
+          CONVERT_OF(sail_int, mach_int)(&zghz3320, z2zE150);
+          RECREATE(lbits)(&zghz3321);
+          shiftr(&zghz3321, zghz3319, zghz3320);
+          z2zE151 = CONVERT_OF(fbits, lbits)(zghz3321, true);
+        }
+      }
+      int64_t z2zE152;
+      z2zE152 = (zcap_mantissa_width - zcap_xe_width);
+      {
+        RECREATE(lbits)(&zghz3316);
+        CONVERT_OF(lbits, fbits)(&zghz3316, z2zE151, UINT64_C(32) , true);
+        RECREATE(sail_int)(&zghz3317);
+        CONVERT_OF(sail_int, mach_int)(&zghz3317, z2zE152);
+        RECREATE(lbits)(&zghz3318);
+        sail_truncate(&zghz3318, zghz3316, zghz3317);
+        zB_ie = CONVERT_OF(fbits, lbits)(zghz3318, true);
+      }
+    }
+    uint64_t zT_ie;
+    {
+      uint64_t z2zE148;
+      {
+        int64_t z2zE147;
+        z2zE147 = (ze + zcap_xe_width);
+        {
+          RECREATE(lbits)(&zghz3313);
+          CONVERT_OF(lbits, fbits)(&zghz3313, ztop, UINT64_C(33) , true);
+          RECREATE(sail_int)(&zghz3314);
+          CONVERT_OF(sail_int, mach_int)(&zghz3314, z2zE147);
+          RECREATE(lbits)(&zghz3315);
+          shiftr(&zghz3315, zghz3313, zghz3314);
+          z2zE148 = CONVERT_OF(fbits, lbits)(zghz3315, true);
+        }
+      }
+      int64_t z2zE149;
+      z2zE149 = (zcap_mantissa_width - zcap_xe_width);
+      {
+        RECREATE(lbits)(&zghz3310);
+        CONVERT_OF(lbits, fbits)(&zghz3310, z2zE148, UINT64_C(33) , true);
+        RECREATE(sail_int)(&zghz3311);
+        CONVERT_OF(sail_int, mach_int)(&zghz3311, z2zE149);
+        RECREATE(lbits)(&zghz3312);
+        sail_truncate(&zghz3312, zghz3310, zghz3311);
+        zT_ie = CONVERT_OF(fbits, lbits)(zghz3312, true);
+      }
+    }
+    uint64_t zmaskLo;
+    {
+      sbits z2zE146;
+      {
+        int64_t z2zE145;
+        z2zE145 = (ze + zcap_xe_width);
+        {
+          RECREATE(sail_int)(&zghz3308);
+          CONVERT_OF(sail_int, mach_int)(&zghz3308, z2zE145);
+          RECREATE(lbits)(&zghz3309);
+          sailgen_ones(&zghz3309, zghz3308);
+          z2zE146 = CONVERT_OF(sbits, lbits)(zghz3309, true);
+        }
+      }
+      {
+        RECREATE(sail_int)(&zghz3305);
+        CONVERT_OF(sail_int, mach_int)(&zghz3305, INT64_C(33));
+        RECREATE(lbits)(&zghz3306);
+        CONVERT_OF(lbits, sbits)(&zghz3306, z2zE146, true);
+        RECREATE(lbits)(&zghz3307);
+        sailgen_zzero_extend(&zghz3307, zghz3305, zghz3306);
+        zmaskLo = CONVERT_OF(fbits, lbits)(zghz3307, true);
+      }
+    }
+    uint64_t z2zE126;
+    z2zE126 = (zext_base & zmaskLo);
+    zlostSignificantBase = (z2zE126 != UINT64_C(0b000000000000000000000000000000000));
+    unit z3zE112;
+    z3zE112 = UNIT;
+    uint64_t z2zE127;
+    z2zE127 = (ztop & zmaskLo);
+    zlostSignificantTop = (z2zE127 != UINT64_C(0b000000000000000000000000000000000));
+    unit z3zE111;
+    z3zE111 = UNIT;
+    unit z3zE110;
+    if (zlostSignificantTop) {
+      {
+        RECREATE(lbits)(&zghz3302);
+        CONVERT_OF(lbits, fbits)(&zghz3302, zT_ie, UINT64_C(8) , true);
+        RECREATE(sail_int)(&zghz3303);
+        CONVERT_OF(sail_int, mach_int)(&zghz3303, INT64_C(1));
+        RECREATE(lbits)(&zghz3304);
+        add_bits_int(&zghz3304, zghz3302, zghz3303);
+        zT_ie = CONVERT_OF(fbits, lbits)(zghz3304, true);
+      }
+      z3zE110 = UNIT;
+    } else {  z3zE110 = UNIT;  }
+    uint64_t zlen_ie;
+    zlen_ie = ((zT_ie - zB_ie) & UINT64_C(0xFF));
+    bool z2zE131;
+    {
+      uint64_t z2zE130;
+      {
+        int64_t z2zE129;
+        {
+          int64_t z2zE128;
+          z2zE128 = (zcap_xe_width + INT64_C(1));
+          z2zE129 = (zcap_mantissa_width - z2zE128);
+        }
+        z2zE130 = (UINT64_C(1) & (zlen_ie >> z2zE129));
+      }
+      z2zE131 = (z2zE130 == UINT64_C(0b1));
+    }
+    unit z3zE114;
+    if (z2zE131) {
+      zincE = true;
+      unit z3zE120;
+      z3zE120 = UNIT;
+      bool z3zE115;
+      if (zlostSignificantBase) {  z3zE115 = true;  } else {
+        uint64_t z2zE132;
+        z2zE132 = (UINT64_C(1) & (zB_ie >> INT64_C(0)));
+        z3zE115 = (z2zE132 == UINT64_C(0b1));
+      }
+      zlostSignificantBase = z3zE115;
+      unit z3zE119;
+      z3zE119 = UNIT;
+      bool z3zE116;
+      if (zlostSignificantTop) {  z3zE116 = true;  } else {
+        uint64_t z2zE133;
+        z2zE133 = (UINT64_C(1) & (zT_ie >> INT64_C(0)));
+        z3zE116 = (z2zE133 == UINT64_C(0b1));
+      }
+      zlostSignificantTop = z3zE116;
+      unit z3zE118;
+      z3zE118 = UNIT;
+      uint64_t z2zE136;
+      {
+        int64_t z2zE135;
+        {
+          int64_t z2zE134;
+          z2zE134 = (ze + zcap_xe_width);
+          z2zE135 = (z2zE134 + INT64_C(1));
+        }
+        {
+          RECREATE(lbits)(&zghz3299);
+          CONVERT_OF(lbits, fbits)(&zghz3299, zbase, UINT64_C(32) , true);
+          RECREATE(sail_int)(&zghz3300);
+          CONVERT_OF(sail_int, mach_int)(&zghz3300, z2zE135);
+          RECREATE(lbits)(&zghz3301);
+          shiftr(&zghz3301, zghz3299, zghz3300);
+          z2zE136 = CONVERT_OF(fbits, lbits)(zghz3301, true);
+        }
+      }
+      int64_t z2zE137;
+      z2zE137 = (zcap_mantissa_width - zcap_xe_width);
+      {
+        RECREATE(lbits)(&zghz3296);
+        CONVERT_OF(lbits, fbits)(&zghz3296, z2zE136, UINT64_C(32) , true);
+        RECREATE(sail_int)(&zghz3297);
+        CONVERT_OF(sail_int, mach_int)(&zghz3297, z2zE137);
+        RECREATE(lbits)(&zghz3298);
+        sail_truncate(&zghz3298, zghz3296, zghz3297);
+        zB_ie = CONVERT_OF(fbits, lbits)(zghz3298, true);
+      }
+      unit z3zE117;
+      z3zE117 = UNIT;
+      int64_t zincT;
+      if (zlostSignificantTop) {  zincT = INT64_C(1);  } else {  zincT = INT64_C(0);  }
+      uint64_t z2zE142;
+      {
+        uint64_t z2zE140;
+        {
+          int64_t z2zE139;
+          {
+            int64_t z2zE138;
+            z2zE138 = (ze + zcap_xe_width);
+            z2zE139 = (z2zE138 + INT64_C(1));
+          }
+          {
+            RECREATE(lbits)(&zghz3293);
+            CONVERT_OF(lbits, fbits)(&zghz3293, ztop, UINT64_C(33) , true);
+            RECREATE(sail_int)(&zghz3294);
+            CONVERT_OF(sail_int, mach_int)(&zghz3294, z2zE139);
+            RECREATE(lbits)(&zghz3295);
+            shiftr(&zghz3295, zghz3293, zghz3294);
+            z2zE140 = CONVERT_OF(fbits, lbits)(zghz3295, true);
+          }
+        }
+        int64_t z2zE141;
+        z2zE141 = (zcap_mantissa_width - zcap_xe_width);
+        {
+          RECREATE(lbits)(&zghz3290);
+          CONVERT_OF(lbits, fbits)(&zghz3290, z2zE140, UINT64_C(33) , true);
+          RECREATE(sail_int)(&zghz3291);
+          CONVERT_OF(sail_int, mach_int)(&zghz3291, z2zE141);
+          RECREATE(lbits)(&zghz3292);
+          sail_truncate(&zghz3292, zghz3290, zghz3291);
+          z2zE142 = CONVERT_OF(fbits, lbits)(zghz3292, true);
+        }
+      }
+      {
+        RECREATE(lbits)(&zghz3287);
+        CONVERT_OF(lbits, fbits)(&zghz3287, z2zE142, UINT64_C(8) , true);
+        RECREATE(sail_int)(&zghz3288);
+        CONVERT_OF(sail_int, mach_int)(&zghz3288, zincT);
+        RECREATE(lbits)(&zghz3289);
+        add_bits_int(&zghz3289, zghz3287, zghz3288);
+        zT_ie = CONVERT_OF(fbits, lbits)(zghz3289, true);
+      }
+      z3zE114 = UNIT;
+    } else {  z3zE114 = UNIT;  }
+    uint64_t z2zE143;
+    {
+      RECREATE(sail_int)(&zghz3285);
+      CONVERT_OF(sail_int, mach_int)(&zghz3285, zcap_xe_width);
+      RECREATE(lbits)(&zghz3286);
+      sailgen_zzeros_implicit(&zghz3286, zghz3285);
+      z2zE143 = CONVERT_OF(fbits, lbits)(zghz3286, true);
+    }
+    zBbits = (zB_ie << 2) | z2zE143;
+    unit z3zE113;
+    z3zE113 = UNIT;
+    uint64_t z2zE144;
+    {
+      RECREATE(sail_int)(&zghz3283);
+      CONVERT_OF(sail_int, mach_int)(&zghz3283, zcap_xe_width);
+      RECREATE(lbits)(&zghz3284);
+      sailgen_zzeros_implicit(&zghz3284, zghz3283);
+      z2zE144 = CONVERT_OF(fbits, lbits)(zghz3284, true);
+    }
+    zTbits = (zT_ie << 2) | z2zE144;
+    z3zE109 = UNIT;
+  } else {  z3zE109 = UNIT;  }
+  struct zCapability zghz3281;
+  {
+    int64_t z2zE156;
+    if (zincE) {
+      bool z2zE155;
+      {
+        int64_t z2zE154;
+        z2zE154 = (ze + INT64_C(1));
+        z2zE155 = (z2zE154 <= zcap_max_E);
+      }
+      if (z2zE155) {  z2zE156 = (ze + INT64_C(1));  } else {  z2zE156 = zcap_min_E;  }
+    } else {  z2zE156 = ze;  }
+    struct zCapability zghz3282;
+    zghz3282 = zcap;
+    zghz3282.zB = zBbits;
+    zghz3282.zE = z2zE156;
+    zghz3282.zT = zTbits;
+    zghz3282.zaddress = zbase;
+    zghz3282.zinternal_exponent = zie;
+    zghz3281 = zghz3282;
+  }
+  bool zexact;
+  {
+    bool z2zE153;
+    {
+      bool z3zE122;
+      if (zlostSignificantBase) {  z3zE122 = true;  } else {  z3zE122 = zlostSignificantTop;  }
+      z2zE153 = z3zE122;
+    }
+    zexact = sailgen_not(z2zE153);
+  }
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z3zE123;
+  z3zE123.ztup0 = zexact;
+  z3zE123.ztup1 = zghz3281;
+  z8zE64 = z3zE123;
+end_function_186: ;
+  return z8zE64;
+end_block_exception_187: ;
+  struct zCapability z8zE108 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z8zE107 = { .ztup0 = false, .ztup1 = z8zE108 };
+  return z8zE107;
+}
+
+
+
+void finish_sailgen_setCapBounds(void)
+{
+  KILL(sail_int)(&zghz3334);
+  KILL(lbits)(&zghz3333);
+  KILL(sail_int)(&zghz3332);
+  KILL(sail_int)(&zghz3331);
+  KILL(sail_int)(&zghz3330);
+  KILL(sail_int)(&zghz3329);
+  KILL(sail_int)(&zghz3328);
+  KILL(lbits)(&zghz3327);
+  KILL(sail_int)(&zghz3326);
+  KILL(lbits)(&zghz3325);
+  KILL(lbits)(&zghz3324);
+  KILL(sail_int)(&zghz3323);
+  KILL(lbits)(&zghz3322);
+  KILL(lbits)(&zghz3321);
+  KILL(sail_int)(&zghz3320);
+  KILL(lbits)(&zghz3319);
+  KILL(lbits)(&zghz3318);
+  KILL(sail_int)(&zghz3317);
+  KILL(lbits)(&zghz3316);
+  KILL(lbits)(&zghz3315);
+  KILL(sail_int)(&zghz3314);
+  KILL(lbits)(&zghz3313);
+  KILL(lbits)(&zghz3312);
+  KILL(sail_int)(&zghz3311);
+  KILL(lbits)(&zghz3310);
+  KILL(lbits)(&zghz3309);
+  KILL(sail_int)(&zghz3308);
+  KILL(lbits)(&zghz3307);
+  KILL(lbits)(&zghz3306);
+  KILL(sail_int)(&zghz3305);
+  KILL(lbits)(&zghz3304);
+  KILL(sail_int)(&zghz3303);
+  KILL(lbits)(&zghz3302);
+  KILL(lbits)(&zghz3301);
+  KILL(sail_int)(&zghz3300);
+  KILL(lbits)(&zghz3299);
+  KILL(lbits)(&zghz3298);
+  KILL(sail_int)(&zghz3297);
+  KILL(lbits)(&zghz3296);
+  KILL(lbits)(&zghz3295);
+  KILL(sail_int)(&zghz3294);
+  KILL(lbits)(&zghz3293);
+  KILL(lbits)(&zghz3292);
+  KILL(sail_int)(&zghz3291);
+  KILL(lbits)(&zghz3290);
+  KILL(lbits)(&zghz3289);
+  KILL(sail_int)(&zghz3288);
+  KILL(lbits)(&zghz3287);
+  KILL(lbits)(&zghz3286);
+  KILL(sail_int)(&zghz3285);
+  KILL(lbits)(&zghz3284);
+  KILL(sail_int)(&zghz3283);
+}
+
+bool sailgen_capIsSealed(struct zCapability zcap)
+{
+  bool z8zE65;
+  z8zE65 = zcap.zsealed;
+end_function_184: ;
+  return z8zE65;
+end_block_exception_185: ;
+
+  return false;
+}
+
+bool sailgen_permsMalformed(struct zCapability zcap)
+{
+  bool z8zE66;
+  bool z2zE125;
+  {
+    uint64_t z2zE124;
+    z2zE124 = zcap.zap_m;
+    z2zE125 = sailgen_ap_m_encdec_forwards_matches(z2zE124);
+  }
+  z8zE66 = sailgen_not(z2zE125);
+end_function_182: ;
+  return z8zE66;
+end_block_exception_183: ;
+
+  return false;
+}
+
+void sailgen_getCapPermsAndMode(struct zoptionzIz8RArchPermszCEExecutionModez5z9zK *z8zE67, struct zCapability zcap)
+{
+  bool z2zE121;
+  z2zE121 = sailgen_permsMalformed(zcap);
+  if (z2zE121) {  sailgen_NonezIz8RArchPermszCEExecutionModez5z9zK((*(&z8zE67)), UNIT);  } else {
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z2zE123;
+    {
+      uint64_t z2zE122;
+      z2zE122 = zcap.zap_m;
+      z2zE123 = sailgen_ap_m_encdec_forwards(z2zE122);
+    }
+    sailgen_SomezIz8RArchPermszCEExecutionModez5z9zK((*(&z8zE67)), z2zE123);
+  }
+end_function_180: ;
+  goto end_function_663;
+end_block_exception_181: ;
+  goto end_function_663;
+end_function_663: ;
+}
+
+struct zCapability zghz3335;
+struct zArchPerms zghz3336;
+struct zCapability zghz3337;
+
+void startup_sailgen_setCapPermsAndMode(void)
+{
+
+
+
+}
+
+struct zCapability sailgen_setCapPermsAndMode(struct zCapability zcap, struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE105)
+{
+  struct zCapability zghz3335;
+  struct zArchPerms zghz3336;
+  zghz3336 = z3zE105.ztup0;
+  enum zExecutionMode zmode;
+  zmode = z3zE105.ztup1;
+  goto fundef_body_177;
+fundef_fail_86: ;
+  sail_match_failure("setCapPermsAndMode");
+fundef_body_177: ;
+  uint64_t z2zE120;
+  {
+    struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z2zE119;
+    z2zE119 = sailgen_legalizzePermsAndMode(zghz3336, zmode);
+    z2zE120 = sailgen_ap_m_encdec_backwards(z2zE119);
+  }
+  struct zCapability zghz3337;
+  zghz3337 = zcap;
+  zghz3337.zap_m = z2zE120;
+  zghz3335 = zghz3337;
+end_function_178: ;
+  return zghz3335;
+end_block_exception_179: ;
+  struct zCapability z8zE109 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  return z8zE109;
+}
+
+
+
+void finish_sailgen_setCapPermsAndMode(void)
+{
+}
+
+struct zArchPerms zghz3338;
+
+void startup_sailgen_getArchPerms(void)
+{
+}
+
+void sailgen_getArchPerms(struct zoptionzIRArchPermszK *z8zE69, struct zCapability zcap)
+{
+  struct zoptionzIz8RArchPermszCEExecutionModez5z9zK z2zE118;
+  CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&z2zE118);
+  sailgen_getCapPermsAndMode(&z2zE118, zcap);
+  struct zoptionzIRArchPermszK z3zE102;
+  CREATE(zoptionzIRArchPermszK)(&z3zE102);
+  {
+    if (z2zE118.kind != Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK) goto case_174;
+    sailgen_NonezIRArchPermszK(&z3zE102, UNIT);
+    goto finish_match_172;
+  }
+case_174: ;
+  {
+    /* complete */
+    struct zArchPerms zghz3338;
+    zghz3338 = z2zE118.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK.ztup0;
+    sailgen_SomezIRArchPermszK(&z3zE102, zghz3338);
+    goto finish_match_172;
+  }
+case_173: ;
+finish_match_172: ;
+  COPY(zoptionzIRArchPermszK)((*(&z8zE69)), z3zE102);
+  KILL(zoptionzIRArchPermszK)(&z3zE102);
+  KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&z2zE118);
+end_function_175: ;
+  goto end_function_662;
+end_block_exception_176: ;
+  goto end_function_662;
+end_function_662: ;
+}
+
+
+
+void finish_sailgen_getArchPerms(void)
+{
+}
+
+struct zArchPerms zghz3339;
+struct zArchPerms zghz3340;
+struct zArchPerms zghz3341;
+
+void startup_sailgen_getArchPermsLegalizzed(void)
+{
+
+
+
+}
+
+struct zArchPerms sailgen_getArchPermsLegalizzed(struct zCapability zcap)
+{
+  struct zArchPerms zghz3339;
+  struct zoptionzIRArchPermszK z2zE117;
+  CREATE(zoptionzIRArchPermszK)(&z2zE117);
+  sailgen_getArchPerms(&z2zE117, zcap);
+  struct zArchPerms zghz3340;
+  {
+    if (z2zE117.kind != Kind_zNonezIRArchPermszK) goto case_169;
+    zghz3340 = znull_perms;
+    goto finish_match_167;
+  }
+case_169: ;
+  {
+    /* complete */
+    struct zArchPerms zghz3341;
+    zghz3341 = z2zE117.variants.zSomezIRArchPermszK;
+    zghz3340 = zghz3341;
+    goto finish_match_167;
+  }
+case_168: ;
+finish_match_167: ;
+  zghz3339 = zghz3340;
+  KILL(zoptionzIRArchPermszK)(&z2zE117);
+end_function_170: ;
+  return zghz3339;
+end_block_exception_171: ;
+  struct zArchPerms z8zE110 = { .zASR = false, .zC = false, .zEL = false, .zLM = false, .zR = false, .zSL = false, .zW = false, .zX = false };
+  return z8zE110;
+}
+
+
+
+void finish_sailgen_getArchPermsLegalizzed(void)
+{
+}
+
+enum zExecutionMode sailgen_getCapMode(struct zCapability zcap)
+{
+  enum zExecutionMode z8zE71;
+  struct zoptionzIz8RArchPermszCEExecutionModez5z9zK z2zE116;
+  CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&z2zE116);
+  sailgen_getCapPermsAndMode(&z2zE116, zcap);
+  enum zExecutionMode z3zE96;
+  {
+    if (z2zE116.kind != Kind_zNonezIz8RArchPermszCEExecutionModez5z9zK) goto case_164;
+    z3zE96 = sailgen_execution_mode_encdec_backwards(UINT64_C(0b0));
+    goto finish_match_162;
+  }
+case_164: ;
+  {
+    /* complete */
+    enum zExecutionMode zmode;
+    zmode = z2zE116.variants.zSomezIz8RArchPermszCEExecutionModez5z9zK.ztup1;
+    z3zE96 = zmode;
+    goto finish_match_162;
+  }
+case_163: ;
+finish_match_162: ;
+  z8zE71 = z3zE96;
+  KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&z2zE116);
+end_function_165: ;
+  return z8zE71;
+end_block_exception_166: ;
+
+  return ((enum zExecutionMode)0);
+}
+
+sail_int zghz3342;
+sail_int zghz3343;
+sail_int zghz3344;
+sail_int zghz3345;
+sail_int zghz3346;
+
+void startup_sailgen_getCapLength(void)
+{
+  CREATE(sail_int)(&zghz3342);
+  CREATE(sail_int)(&zghz3343);
+  CREATE(sail_int)(&zghz3344);
+  CREATE(sail_int)(&zghz3345);
+  CREATE(sail_int)(&zghz3346);
+}
+
+int64_t sailgen_getCapLength(struct zCapability zc)
+{
+  int64_t z8zE72;
+  struct zoptionzIz8izCiz9zK z2zE114;
+  CREATE(zoptionzIz8izCiz9zK)(&z2zE114);
+  sailgen_getCapBounds(&z2zE114, zc);
+  int64_t z3zE92;
+  {
+    if (z2zE114.kind != Kind_zNonezIz8izCiz9zK) goto case_159;
+    z3zE92 = INT64_C(0);
+    goto finish_match_157;
+  }
+case_159: ;
+  {
+    /* complete */
+    int64_t zbase;
+    zbase = CONVERT_OF(mach_int, sail_int)(z2zE114.variants.zSomezIz8izCiz9zK.ztup0);
+    int64_t ztop;
+    ztop = CONVERT_OF(mach_int, sail_int)(z2zE114.variants.zSomezIz8izCiz9zK.ztup1);
+    bool z2zE115;
+    {
+      RECREATE(sail_int)(&zghz3345);
+      CONVERT_OF(sail_int, mach_int)(&zghz3345, ztop);
+      RECREATE(sail_int)(&zghz3346);
+      CONVERT_OF(sail_int, mach_int)(&zghz3346, zbase);
+      z2zE115 = gteq(zghz3345, zghz3346);
+    }
+    unit z3zE93;
+    z3zE93 = sail_assert(z2zE115, "src/cheri_cap_common.sail:448.42-448.43");
+    {
+      RECREATE(sail_int)(&zghz3342);
+      CONVERT_OF(sail_int, mach_int)(&zghz3342, ztop);
+      RECREATE(sail_int)(&zghz3343);
+      CONVERT_OF(sail_int, mach_int)(&zghz3343, zbase);
+      RECREATE(sail_int)(&zghz3344);
+      sub_int(&zghz3344, zghz3342, zghz3343);
+      z3zE92 = CONVERT_OF(mach_int, sail_int)(zghz3344);
+    }
+    goto finish_match_157;
+  }
+case_158: ;
+finish_match_157: ;
+  z8zE72 = z3zE92;
+  KILL(zoptionzIz8izCiz9zK)(&z2zE114);
+end_function_160: ;
+  return z8zE72;
+end_block_exception_161: ;
+
+  return INT64_C(0xdeadc0de);
+}
+
+
+
+void finish_sailgen_getCapLength(void)
+{
+  KILL(sail_int)(&zghz3346);
+  KILL(sail_int)(&zghz3345);
+  KILL(sail_int)(&zghz3344);
+  KILL(sail_int)(&zghz3343);
+  KILL(sail_int)(&zghz3342);
+}
+
+sail_int zghz3347;
+sail_int zghz3348;
+sail_int zghz3349;
+sail_int zghz3350;
+lbits zghz3351;
+sail_int zghz3352;
+
+void startup_sailgen_inCapBoundsNoWrap(void)
+{
+  CREATE(sail_int)(&zghz3347);
+  CREATE(sail_int)(&zghz3348);
+  CREATE(sail_int)(&zghz3349);
+  CREATE(sail_int)(&zghz3350);
+  CREATE(lbits)(&zghz3351);
+  CREATE(sail_int)(&zghz3352);
+}
+
+bool sailgen_inCapBoundsNoWrap(struct zCapability zcap, uint64_t zaddr, int64_t zsizze)
+{
+  bool z8zE73;
+  int64_t za;
+  {
+    RECREATE(lbits)(&zghz3351);
+    CONVERT_OF(lbits, fbits)(&zghz3351, zaddr, UINT64_C(32) , true);
+    RECREATE(sail_int)(&zghz3352);
+    sail_unsigned(&zghz3352, zghz3351);
+    za = CONVERT_OF(mach_int, sail_int)(zghz3352);
+  }
+  struct zoptionzIz8izCiz9zK z2zE111;
+  CREATE(zoptionzIz8izCiz9zK)(&z2zE111);
+  sailgen_getCapBounds(&z2zE111, zcap);
+  bool z3zE88;
+  {
+    if (z2zE111.kind != Kind_zNonezIz8izCiz9zK) goto case_154;
+    z3zE88 = false;
+    goto finish_match_152;
+  }
+case_154: ;
+  {
+    /* complete */
+    int64_t zbase;
+    zbase = CONVERT_OF(mach_int, sail_int)(z2zE111.variants.zSomezIz8izCiz9zK.ztup0);
+    int64_t ztop;
+    ztop = CONVERT_OF(mach_int, sail_int)(z2zE111.variants.zSomezIz8izCiz9zK.ztup1);
+    bool z2zE113;
+    {
+      RECREATE(sail_int)(&zghz3349);
+      CONVERT_OF(sail_int, mach_int)(&zghz3349, za);
+      RECREATE(sail_int)(&zghz3350);
+      CONVERT_OF(sail_int, mach_int)(&zghz3350, zbase);
+      z2zE113 = gteq(zghz3349, zghz3350);
+    }
+    bool z3zE89;
+    if (z2zE113) {
+      int64_t z2zE112;
+      z2zE112 = (za + zsizze);
+      {
+        RECREATE(sail_int)(&zghz3347);
+        CONVERT_OF(sail_int, mach_int)(&zghz3347, z2zE112);
+        RECREATE(sail_int)(&zghz3348);
+        CONVERT_OF(sail_int, mach_int)(&zghz3348, ztop);
+        z3zE89 = lteq(zghz3347, zghz3348);
+      }
+    } else {  z3zE89 = false;  }
+    z3zE88 = z3zE89;
+    goto finish_match_152;
+  }
+case_153: ;
+finish_match_152: ;
+  z8zE73 = z3zE88;
+  KILL(zoptionzIz8izCiz9zK)(&z2zE111);
+end_function_155: ;
+  return z8zE73;
+end_block_exception_156: ;
+
+  return false;
+}
+
+
+
+void finish_sailgen_inCapBoundsNoWrap(void)
+{
+  KILL(sail_int)(&zghz3352);
+  KILL(lbits)(&zghz3351);
+  KILL(sail_int)(&zghz3350);
+  KILL(sail_int)(&zghz3349);
+  KILL(sail_int)(&zghz3348);
+  KILL(sail_int)(&zghz3347);
+}
+
+bool sailgen_capReservedValid(struct zCapability zcap)
+{
+  bool z8zE74;
+  bool z2zE110;
+  {
+    uint64_t z2zE108;
+    z2zE108 = zcap.zreserved_0;
+    z2zE110 = (z2zE108 == UINT64_C(0b00));
+  }
+  bool z3zE87;
+  if (z2zE110) {
+    uint64_t z2zE109;
+    z2zE109 = zcap.zreserved_1;
+    z3zE87 = (z2zE109 == UINT64_C(0b0));
+  } else {  z3zE87 = false;  }
+  z8zE74 = z3zE87;
+end_function_150: ;
+  return z8zE74;
+end_block_exception_151: ;
+
+  return false;
+}
+
+struct zCapability zghz3353;
+struct zCapability zghz3354;
+
+void startup_sailgen_clearTagIf(void)
+{
+
+
+}
+
+struct zCapability sailgen_clearTagIf(struct zCapability zcap, bool zcond)
+{
+  struct zCapability zghz3353;
+  bool z2zE107;
+  {
+    bool z2zE106;
+    z2zE106 = zcap.ztag;
+    bool z3zE85;
+    if (z2zE106) {  z3zE85 = sailgen_not(zcond);  } else {  z3zE85 = false;  }
+    z2zE107 = z3zE85;
+  }
+  struct zCapability zghz3354;
+  zghz3354 = zcap;
+  zghz3354.ztag = z2zE107;
+  zghz3353 = zghz3354;
+end_function_148: ;
+  return zghz3353;
+end_block_exception_149: ;
+  struct zCapability z8zE111 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  return z8zE111;
+}
+
+
+
+void finish_sailgen_clearTagIf(void)
+{
+}
+
+void create_letbind_26(void) {
+
+  bool z3zE29;
+  z3zE29 = false;
+  zsys_legalizze_malformed_permission_on_load = z3zE29;
+let_end_94: ;
+}
+void kill_letbind_26(void) {
+}
+
+sail_int zghz3355;
+sail_int zghz3356;
+sail_int zghz3357;
+sail_int zghz3358;
+
+void startup_sailgen_capBoundsEqual(void)
+{
+  CREATE(sail_int)(&zghz3355);
+  CREATE(sail_int)(&zghz3356);
+  CREATE(sail_int)(&zghz3357);
+  CREATE(sail_int)(&zghz3358);
+}
+
+bool sailgen_capBoundsEqual(struct zCapability zc1, struct zCapability zc2)
+{
+  bool z8zE76;
+  struct ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9 z2zE104;
+  CREATE(ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9)(&z2zE104);
+  {
+    struct zoptionzIz8izCiz9zK z2zE102;
+    CREATE(zoptionzIz8izCiz9zK)(&z2zE102);
+    sailgen_getCapBounds(&z2zE102, zc1);
+    struct zoptionzIz8izCiz9zK z2zE103;
+    CREATE(zoptionzIz8izCiz9zK)(&z2zE103);
+    sailgen_getCapBounds(&z2zE103, zc2);
+    COPY(zoptionzIz8izCiz9zK)(&((&z2zE104)->ztup0), z2zE102);
+    COPY(zoptionzIz8izCiz9zK)(&((&z2zE104)->ztup1), z2zE103);
+    KILL(zoptionzIz8izCiz9zK)(&z2zE103);
+    KILL(zoptionzIz8izCiz9zK)(&z2zE102);
+  }
+  bool z3zE80;
+  {
+    if (z2zE104.ztup0.kind != Kind_zNonezIz8izCiz9zK) goto case_145;
+    z3zE80 = false;
+    goto finish_match_142;
+  }
+case_145: ;
+  {
+    if (z2zE104.ztup1.kind != Kind_zNonezIz8izCiz9zK) goto case_144;
+    z3zE80 = false;
+    goto finish_match_142;
+  }
+case_144: ;
+  {
+    /* complete */
+    /* complete */
+    int64_t zbase1;
+    zbase1 = CONVERT_OF(mach_int, sail_int)(z2zE104.ztup0.variants.zSomezIz8izCiz9zK.ztup0);
+    int64_t ztop1;
+    ztop1 = CONVERT_OF(mach_int, sail_int)(z2zE104.ztup0.variants.zSomezIz8izCiz9zK.ztup1);
+    int64_t zbase2;
+    zbase2 = CONVERT_OF(mach_int, sail_int)(z2zE104.ztup1.variants.zSomezIz8izCiz9zK.ztup0);
+    int64_t ztop2;
+    ztop2 = CONVERT_OF(mach_int, sail_int)(z2zE104.ztup1.variants.zSomezIz8izCiz9zK.ztup1);
+    bool z2zE105;
+    {
+      RECREATE(sail_int)(&zghz3357);
+      CONVERT_OF(sail_int, mach_int)(&zghz3357, zbase1);
+      RECREATE(sail_int)(&zghz3358);
+      CONVERT_OF(sail_int, mach_int)(&zghz3358, zbase2);
+      z2zE105 = eq_int(zghz3357, zghz3358);
+    }
+    bool z3zE81;
+    if (z2zE105) {
+      {
+        RECREATE(sail_int)(&zghz3355);
+        CONVERT_OF(sail_int, mach_int)(&zghz3355, ztop1);
+        RECREATE(sail_int)(&zghz3356);
+        CONVERT_OF(sail_int, mach_int)(&zghz3356, ztop2);
+        z3zE81 = eq_int(zghz3355, zghz3356);
+      }
+    } else {  z3zE81 = false;  }
+    z3zE80 = z3zE81;
+    goto finish_match_142;
+  }
+case_143: ;
+finish_match_142: ;
+  z8zE76 = z3zE80;
+  KILL(ztuple_z8z5unionz0zzoptionzzIzz8izzCizz9zzKzCz0z5unionz0zzoptionzzIzz8izzCizz9zzKz9)(&z2zE104);
+end_function_146: ;
+  return z8zE76;
+end_block_exception_147: ;
+
+  return false;
+}
+
+
+
+void finish_sailgen_capBoundsEqual(void)
+{
+  KILL(sail_int)(&zghz3358);
+  KILL(sail_int)(&zghz3357);
+  KILL(sail_int)(&zghz3356);
+  KILL(sail_int)(&zghz3355);
+}
+
+struct zCapability zghz3359;
+struct zCapability zghz3360;
+
+void startup_sailgen_setCapAddr(void)
+{
+
+
+}
+
+struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_setCapAddr(struct zCapability zc, uint64_t zaddr)
+{
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z8zE77;
+  struct zCapability zghz3359;
+  {
+    struct zCapability zghz3360;
+    zghz3360 = zc;
+    zghz3360.zaddress = zaddr;
+    zghz3359 = zghz3360;
+  }
+  bool zrepresentable;
+  zrepresentable = sailgen_capBoundsEqual(zc, zghz3359);
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z3zE78;
+  z3zE78.ztup0 = zrepresentable;
+  z3zE78.ztup1 = zghz3359;
+  z8zE77 = z3zE78;
+end_function_140: ;
+  return z8zE77;
+end_block_exception_141: ;
+  struct zCapability z8zE113 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z8zE112 = { .ztup0 = false, .ztup1 = z8zE113 };
+  return z8zE112;
+}
+
+
+
+void finish_sailgen_setCapAddr(void)
+{
+}
+
+lbits zghz3361;
+lbits zghz3362;
+lbits zghz3363;
+lbits zghz3364;
+struct zEncMetadata zghz3365;
+struct zArchPerms zghz3366;
+lbits zghz3367;
+sail_int zghz3368;
+sail_int zghz3369;
+lbits zghz3370;
+lbits zghz3371;
+sail_int zghz3372;
+lbits zghz3373;
+lbits zghz3374;
+lbits zghz3375;
+
+void startup_sailgen_capToString(void)
+{
+  CREATE(lbits)(&zghz3361);
+  CREATE(lbits)(&zghz3362);
+  CREATE(lbits)(&zghz3363);
+  CREATE(lbits)(&zghz3364);
+
+
+  CREATE(lbits)(&zghz3367);
+  CREATE(sail_int)(&zghz3368);
+  CREATE(sail_int)(&zghz3369);
+  CREATE(lbits)(&zghz3370);
+  CREATE(lbits)(&zghz3371);
+  CREATE(sail_int)(&zghz3372);
+  CREATE(lbits)(&zghz3373);
+  CREATE(lbits)(&zghz3374);
+  CREATE(lbits)(&zghz3375);
+}
+
+void sailgen_capToString(sail_string *z8zE78, struct zCapability zcap)
+{
+  struct ztuple_z8z5stringzCz0z5stringzCz0z5boolz9 z2zE35;
+  CREATE(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&z2zE35);
+  {
+    struct zoptionzIz8bzCbz9zK z2zE30;
+    CREATE(zoptionzIz8bzCbz9zK)(&z2zE30);
+    sailgen_getCapBoundsBits(&z2zE30, zcap);
+    {
+      if (z2zE30.kind != Kind_zNonezIz8bzCbz9zK) goto case_125;
+      COPY(sail_string)(&((&z2zE35)->ztup0), "0 (malformed)");
+      COPY(sail_string)(&((&z2zE35)->ztup1), "0 (malformed)");
+      z2zE35.ztup2 = true;
+      goto finish_match_123;
+    }
+  case_125: ;
+    {
+      /* complete */
+      uint64_t zbase;
+      zbase = CONVERT_OF(fbits, lbits)(z2zE30.variants.zSomezIz8bzCbz9zK.ztup0, true);
+      uint64_t ztop;
+      ztop = CONVERT_OF(fbits, lbits)(z2zE30.variants.zSomezIz8bzCbz9zK.ztup1, true);
+      sail_string z2zE33;
+      CREATE(sail_string)(&z2zE33);
+      {
+        RECREATE(lbits)(&zghz3375);
+        CONVERT_OF(lbits, fbits)(&zghz3375, zbase, UINT64_C(32) , true);
+        string_of_lbits(&z2zE33, zghz3375);
+      }
+      sail_string z2zE34;
+      CREATE(sail_string)(&z2zE34);
+      {
+        uint64_t z2zE32;
+        {
+          int64_t z2zE31;
+          z2zE31 = (zcap_len_width + INT64_C(3));
+          {
+            RECREATE(sail_int)(&zghz3372);
+            CONVERT_OF(sail_int, mach_int)(&zghz3372, z2zE31);
+            RECREATE(lbits)(&zghz3373);
+            CONVERT_OF(lbits, fbits)(&zghz3373, ztop, UINT64_C(33) , true);
+            RECREATE(lbits)(&zghz3374);
+            sailgen_zzero_extend(&zghz3374, zghz3372, zghz3373);
+            z2zE32 = CONVERT_OF(fbits, lbits)(zghz3374, true);
+          }
+        }
+        {
+          RECREATE(lbits)(&zghz3371);
+          CONVERT_OF(lbits, fbits)(&zghz3371, z2zE32, UINT64_C(36) , true);
+          string_of_lbits(&z2zE34, zghz3371);
+        }
+      }
+      COPY(sail_string)(&((&z2zE35)->ztup0), z2zE33);
+      COPY(sail_string)(&((&z2zE35)->ztup1), z2zE34);
+      z2zE35.ztup2 = false;
+      KILL(sail_string)(&z2zE34);
+      KILL(sail_string)(&z2zE33);
+      goto finish_match_123;
+    }
+  case_124: ;
+  finish_match_123: ;
+    KILL(zoptionzIz8bzCbz9zK)(&z2zE30);
+  }
+  sail_string z3zE59;
+  CREATE(sail_string)(&z3zE59);
+  {
+    sail_string zbase_str;
+    CREATE(sail_string)(&zbase_str);
+    COPY(sail_string)(&zbase_str, z2zE35.ztup0);
+    sail_string ztop_str;
+    CREATE(sail_string)(&ztop_str);
+    COPY(sail_string)(&ztop_str, z2zE35.ztup1);
+    bool zbounds_malformed;
+    zbounds_malformed = z2zE35.ztup2;
+    sail_string zlen_str;
+    CREATE(sail_string)(&zlen_str);
+    {
+      uint64_t z2zE101;
+      {
+        int64_t z2zE99;
+        z2zE99 = (zcap_len_width + INT64_C(3));
+        int64_t z2zE100;
+        z2zE100 = sailgen_getCapLength(zcap);
+        {
+          RECREATE(sail_int)(&zghz3368);
+          CONVERT_OF(sail_int, mach_int)(&zghz3368, z2zE99);
+          RECREATE(sail_int)(&zghz3369);
+          CONVERT_OF(sail_int, mach_int)(&zghz3369, z2zE100);
+          RECREATE(lbits)(&zghz3370);
+          sailgen_to_bits(&zghz3370, zghz3368, zghz3369);
+          z2zE101 = CONVERT_OF(fbits, lbits)(zghz3370, true);
+        }
+      }
+      {
+        RECREATE(lbits)(&zghz3367);
+        CONVERT_OF(lbits, fbits)(&zghz3367, z2zE101, UINT64_C(36) , true);
+        string_of_lbits(&zlen_str, zghz3367);
+      }
+    }
+    struct ztuple_z8z5stringzCz0z5boolz9 z2zE60;
+    CREATE(ztuple_z8z5stringzCz0z5boolz9)(&z2zE60);
+    {
+      struct zoptionzIRArchPermszK z2zE36;
+      CREATE(zoptionzIRArchPermszK)(&z2zE36);
+      sailgen_getArchPerms(&z2zE36, zcap);
+      {
+        if (z2zE36.kind != Kind_zNonezIRArchPermszK) goto case_130;
+        COPY(sail_string)(&((&z2zE60)->ztup0), "(malformed)");
+        z2zE60.ztup1 = true;
+        goto finish_match_128;
+      }
+    case_130: ;
+      {
+        /* complete */
+        struct zArchPerms zghz3366;
+        zghz3366 = z2zE36.variants.zSomezIRArchPermszK;
+        sail_string z2zE59;
+        CREATE(sail_string)(&z2zE59);
+        {
+          sail_string z2zE57;
+          CREATE(sail_string)(&z2zE57);
+          {
+            bool z2zE37;
+            z2zE37 = zghz3366.zR;
+            if (z2zE37) {  COPY(sail_string)(&z2zE57, "R");  } else {  COPY(sail_string)(&z2zE57, "");  }
+          }
+          sail_string z2zE58;
+          CREATE(sail_string)(&z2zE58);
+          {
+            sail_string z2zE55;
+            CREATE(sail_string)(&z2zE55);
+            {
+              bool z2zE38;
+              z2zE38 = zghz3366.zW;
+              if (z2zE38) {  COPY(sail_string)(&z2zE55, "W");  } else {  COPY(sail_string)(&z2zE55, "");  }
+            }
+            sail_string z2zE56;
+            CREATE(sail_string)(&z2zE56);
+            {
+              sail_string z2zE53;
+              CREATE(sail_string)(&z2zE53);
+              {
+                bool z2zE39;
+                z2zE39 = zghz3366.zC;
+                if (z2zE39) {  COPY(sail_string)(&z2zE53, "C");  } else {  COPY(sail_string)(&z2zE53, "");  }
+              }
+              sail_string z2zE54;
+              CREATE(sail_string)(&z2zE54);
+              {
+                sail_string z2zE51;
+                CREATE(sail_string)(&z2zE51);
+                {
+                  bool z2zE40;
+                  z2zE40 = zghz3366.zX;
+                  if (z2zE40) {  COPY(sail_string)(&z2zE51, "X");  } else {  COPY(sail_string)(&z2zE51, "");  }
+                }
+                sail_string z2zE52;
+                CREATE(sail_string)(&z2zE52);
+                {
+                  sail_string z2zE49;
+                  CREATE(sail_string)(&z2zE49);
+                  {
+                    bool z2zE41;
+                    z2zE41 = zghz3366.zLM;
+                    if (z2zE41) {  COPY(sail_string)(&z2zE49, "Lm");  } else {  COPY(sail_string)(&z2zE49, "");  }
+                  }
+                  sail_string z2zE50;
+                  CREATE(sail_string)(&z2zE50);
+                  {
+                    sail_string z2zE47;
+                    CREATE(sail_string)(&z2zE47);
+                    {
+                      bool z2zE42;
+                      z2zE42 = zghz3366.zASR;
+                      if (z2zE42) {  COPY(sail_string)(&z2zE47, "Asr");  } else {  COPY(sail_string)(&z2zE47, "");  }
+                    }
+                    sail_string z2zE48;
+                    CREATE(sail_string)(&z2zE48);
+                    {
+                      sail_string z2zE45;
+                      CREATE(sail_string)(&z2zE45);
+                      {
+                        bool z2zE43;
+                        z2zE43 = zghz3366.zSL;
+                        if (z2zE43) {  COPY(sail_string)(&z2zE45, "Sl");  } else {  COPY(sail_string)(&z2zE45, "");  }
+                      }
+                      sail_string z2zE46;
+                      CREATE(sail_string)(&z2zE46);
+                      {
+                        bool z2zE44;
+                        z2zE44 = zghz3366.zEL;
+                        if (z2zE44) {  COPY(sail_string)(&z2zE46, "El");  } else {  COPY(sail_string)(&z2zE46, "");  }
+                      }
+                      concat_str(&z2zE48, z2zE45, z2zE46);
+                      KILL(sail_string)(&z2zE46);
+                      KILL(sail_string)(&z2zE45);
+                    }
+                    concat_str(&z2zE50, z2zE47, z2zE48);
+                    KILL(sail_string)(&z2zE48);
+                    KILL(sail_string)(&z2zE47);
+                  }
+                  concat_str(&z2zE52, z2zE49, z2zE50);
+                  KILL(sail_string)(&z2zE50);
+                  KILL(sail_string)(&z2zE49);
+                }
+                concat_str(&z2zE54, z2zE51, z2zE52);
+                KILL(sail_string)(&z2zE52);
+                KILL(sail_string)(&z2zE51);
+              }
+              concat_str(&z2zE56, z2zE53, z2zE54);
+              KILL(sail_string)(&z2zE54);
+              KILL(sail_string)(&z2zE53);
+            }
+            concat_str(&z2zE58, z2zE55, z2zE56);
+            KILL(sail_string)(&z2zE56);
+            KILL(sail_string)(&z2zE55);
+          }
+          concat_str(&z2zE59, z2zE57, z2zE58);
+          KILL(sail_string)(&z2zE58);
+          KILL(sail_string)(&z2zE57);
+        }
+        COPY(sail_string)(&((&z2zE60)->ztup0), z2zE59);
+        z2zE60.ztup1 = false;
+        KILL(sail_string)(&z2zE59);
+        goto finish_match_128;
+      }
+    case_129: ;
+    finish_match_128: ;
+      KILL(zoptionzIRArchPermszK)(&z2zE36);
+    }
+    sail_string z3zE65;
+    CREATE(sail_string)(&z3zE65);
+    {
+      sail_string zarch_perms_str;
+      CREATE(sail_string)(&zarch_perms_str);
+      COPY(sail_string)(&zarch_perms_str, z2zE60.ztup0);
+      bool zperms_malformed;
+      zperms_malformed = z2zE60.ztup1;
+      struct ztuple_z8z5stringzCz0z5boolz9 z2zE63;
+      CREATE(ztuple_z8z5stringzCz0z5boolz9)(&z2zE63);
+      {
+        bool z2zE62;
+        {
+          bool z2zE61;
+          z2zE61 = sailgen_capReservedValid(zcap);
+          z2zE62 = sailgen_not(z2zE61);
+        }
+        if (z2zE62) {
+          struct ztuple_z8z5stringzCz0z5boolz9 z3zE67;
+          CREATE(ztuple_z8z5stringzCz0z5boolz9)(&z3zE67);
+          COPY(sail_string)(&((&z3zE67)->ztup0), " (has non-zero reserved bits)");
+          z3zE67.ztup1 = true;
+          COPY(ztuple_z8z5stringzCz0z5boolz9)(&z2zE63, z3zE67);
+          KILL(ztuple_z8z5stringzCz0z5boolz9)(&z3zE67);
+        } else {
+          struct ztuple_z8z5stringzCz0z5boolz9 z3zE66;
+          CREATE(ztuple_z8z5stringzCz0z5boolz9)(&z3zE66);
+          COPY(sail_string)(&((&z3zE66)->ztup0), "");
+          z3zE66.ztup1 = false;
+          COPY(ztuple_z8z5stringzCz0z5boolz9)(&z2zE63, z3zE66);
+          KILL(ztuple_z8z5stringzCz0z5boolz9)(&z3zE66);
+        }
+      }
+      sail_string z3zE68;
+      CREATE(sail_string)(&z3zE68);
+      {
+        sail_string zres_str;
+        CREATE(sail_string)(&zres_str);
+        COPY(sail_string)(&zres_str, z2zE63.ztup0);
+        bool zreserved_malformed;
+        zreserved_malformed = z2zE63.ztup1;
+        sail_string zraw_str;
+        CREATE(sail_string)(&zraw_str);
+        {
+          bool z2zE95;
+          {
+            bool z3zE70;
+            if (zbounds_malformed) {  z3zE70 = true;  } else {
+              bool z3zE69;
+              if (zperms_malformed) {  z3zE69 = true;  } else {  z3zE69 = zreserved_malformed;  }
+              z3zE70 = z3zE69;
+            }
+            z2zE95 = z3zE70;
+          }
+          if (z2zE95) {
+            sail_string z2zE98;
+            CREATE(sail_string)(&z2zE98);
+            {
+              uint64_t z2zE97;
+              {
+                struct zEncMetadata zghz3365;
+                zghz3365 = sailgen_capToMetadataBits(zcap);
+                z2zE97 = zghz3365.zbits;
+              }
+              {
+                RECREATE(lbits)(&zghz3364);
+                CONVERT_OF(lbits, fbits)(&zghz3364, z2zE97, UINT64_C(32) , true);
+                string_of_lbits(&z2zE98, zghz3364);
+              }
+            }
+            concat_str(&zraw_str, " raw:", z2zE98);
+            KILL(sail_string)(&z2zE98);
+          } else {  COPY(sail_string)(&zraw_str, "");  }
+        }
+        sail_string zcheri_mode;
+        CREATE(sail_string)(&zcheri_mode);
+        {
+          enum zExecutionMode z2zE94;
+          z2zE94 = sailgen_getCapMode(zcap);
+          {
+            if ((zCapPtrMode != z2zE94)) goto case_137;
+            COPY(sail_string)(&zcheri_mode, "CapPtrMode");
+            goto finish_match_135;
+          }
+        case_137: ;
+          {
+            /* complete */
+            COPY(sail_string)(&zcheri_mode, "Integer");
+            goto finish_match_135;
+          }
+        case_136: ;
+        finish_match_135: ;
+        }
+        sail_string z2zE93;
+        CREATE(sail_string)(&z2zE93);
+        {
+          sail_string z2zE91;
+          CREATE(sail_string)(&z2zE91);
+          {
+            bool z2zE64;
+            z2zE64 = zcap.ztag;
+            if (z2zE64) {  COPY(sail_string)(&z2zE91, "1");  } else {  COPY(sail_string)(&z2zE91, "0");  }
+          }
+          sail_string z2zE92;
+          CREATE(sail_string)(&z2zE92);
+          {
+            sail_string z2zE90;
+            CREATE(sail_string)(&z2zE90);
+            {
+              sail_string z2zE88;
+              CREATE(sail_string)(&z2zE88);
+              {
+                uint64_t z2zE65;
+                z2zE65 = zcap.zaddress;
+                {
+                  RECREATE(lbits)(&zghz3363);
+                  CONVERT_OF(lbits, fbits)(&zghz3363, z2zE65, UINT64_C(32) , true);
+                  string_of_lbits(&z2zE88, zghz3363);
+                }
+              }
+              sail_string z2zE89;
+              CREATE(sail_string)(&z2zE89);
+              {
+                sail_string z2zE87;
+                CREATE(sail_string)(&z2zE87);
+                {
+                  sail_string z2zE86;
+                  CREATE(sail_string)(&z2zE86);
+                  {
+                    sail_string z2zE85;
+                    CREATE(sail_string)(&z2zE85);
+                    {
+                      sail_string z2zE84;
+                      CREATE(sail_string)(&z2zE84);
+                      {
+                        sail_string z2zE83;
+                        CREATE(sail_string)(&z2zE83);
+                        {
+                          sail_string z2zE82;
+                          CREATE(sail_string)(&z2zE82);
+                          {
+                            sail_string z2zE81;
+                            CREATE(sail_string)(&z2zE81);
+                            {
+                              sail_string z2zE79;
+                              CREATE(sail_string)(&z2zE79);
+                              {
+                                bool z2zE66;
+                                z2zE66 = zcap.zsealed;
+                                if (z2zE66) {  COPY(sail_string)(&z2zE79, "1");  } else {
+                                  COPY(sail_string)(&z2zE79, "0");
+                                }
+                              }
+                              sail_string z2zE80;
+                              CREATE(sail_string)(&z2zE80);
+                              {
+                                sail_string z2zE78;
+                                CREATE(sail_string)(&z2zE78);
+                                {
+                                  sail_string z2zE77;
+                                  CREATE(sail_string)(&z2zE77);
+                                  {
+                                    sail_string z2zE76;
+                                    CREATE(sail_string)(&z2zE76);
+                                    {
+                                      sail_string z2zE74;
+                                      CREATE(sail_string)(&z2zE74);
+                                      {
+                                        uint64_t z2zE67;
+                                        z2zE67 = zcap.zsd_perms;
+                                        {
+                                          RECREATE(lbits)(&zghz3362);
+                                          CONVERT_OF(lbits, fbits)(&zghz3362, z2zE67, UINT64_C(2) , true);
+                                          string_of_lbits(&z2zE74, zghz3362);
+                                        }
+                                      }
+                                      sail_string z2zE75;
+                                      CREATE(sail_string)(&z2zE75);
+                                      {
+                                        sail_string z2zE73;
+                                        CREATE(sail_string)(&z2zE73);
+                                        {
+                                          sail_string z2zE71;
+                                          CREATE(sail_string)(&z2zE71);
+                                          {
+                                            uint64_t z2zE68;
+                                            z2zE68 = zcap.zcl;
+                                            {
+                                              RECREATE(lbits)(&zghz3361);
+                                              CONVERT_OF(lbits, fbits)(&zghz3361, z2zE68, UINT64_C(1) , true);
+                                              string_of_lbits(&z2zE71, zghz3361);
+                                            }
+                                          }
+                                          sail_string z2zE72;
+                                          CREATE(sail_string)(&z2zE72);
+                                          {
+                                            sail_string z2zE70;
+                                            CREATE(sail_string)(&z2zE70);
+                                            {
+                                              sail_string z2zE69;
+                                              CREATE(sail_string)(&z2zE69);
+                                              concat_str(&z2zE69, zraw_str, zres_str);
+                                              concat_str(&z2zE70, zcheri_mode, z2zE69);
+                                              KILL(sail_string)(&z2zE69);
+                                            }
+                                            concat_str(&z2zE72, " mode:", z2zE70);
+                                            KILL(sail_string)(&z2zE70);
+                                          }
+                                          concat_str(&z2zE73, z2zE71, z2zE72);
+                                          KILL(sail_string)(&z2zE72);
+                                          KILL(sail_string)(&z2zE71);
+                                        }
+                                        concat_str(&z2zE75, " level:", z2zE73);
+                                        KILL(sail_string)(&z2zE73);
+                                      }
+                                      concat_str(&z2zE76, z2zE74, z2zE75);
+                                      KILL(sail_string)(&z2zE75);
+                                      KILL(sail_string)(&z2zE74);
+                                    }
+                                    concat_str(&z2zE77, " sdperms:", z2zE76);
+                                    KILL(sail_string)(&z2zE76);
+                                  }
+                                  concat_str(&z2zE78, zarch_perms_str, z2zE77);
+                                  KILL(sail_string)(&z2zE77);
+                                }
+                                concat_str(&z2zE80, " perms:", z2zE78);
+                                KILL(sail_string)(&z2zE78);
+                              }
+                              concat_str(&z2zE81, z2zE79, z2zE80);
+                              KILL(sail_string)(&z2zE80);
+                              KILL(sail_string)(&z2zE79);
+                            }
+                            concat_str(&z2zE82, " sealed:", z2zE81);
+                            KILL(sail_string)(&z2zE81);
+                          }
+                          concat_str(&z2zE83, zlen_str, z2zE82);
+                          KILL(sail_string)(&z2zE82);
+                        }
+                        concat_str(&z2zE84, " length:", z2zE83);
+                        KILL(sail_string)(&z2zE83);
+                      }
+                      concat_str(&z2zE85, ztop_str, z2zE84);
+                      KILL(sail_string)(&z2zE84);
+                    }
+                    concat_str(&z2zE86, " top:", z2zE85);
+                    KILL(sail_string)(&z2zE85);
+                  }
+                  concat_str(&z2zE87, zbase_str, z2zE86);
+                  KILL(sail_string)(&z2zE86);
+                }
+                concat_str(&z2zE89, " base:", z2zE87);
+                KILL(sail_string)(&z2zE87);
+              }
+              concat_str(&z2zE90, z2zE88, z2zE89);
+              KILL(sail_string)(&z2zE89);
+              KILL(sail_string)(&z2zE88);
+            }
+            concat_str(&z2zE92, " address:", z2zE90);
+            KILL(sail_string)(&z2zE90);
+          }
+          concat_str(&z2zE93, z2zE91, z2zE92);
+          KILL(sail_string)(&z2zE92);
+          KILL(sail_string)(&z2zE91);
+        }
+        concat_str(&z3zE68, "t:", z2zE93);
+        KILL(sail_string)(&z2zE93);
+        KILL(sail_string)(&zcheri_mode);
+        KILL(sail_string)(&zraw_str);
+        KILL(sail_string)(&zres_str);
+        goto finish_match_133;
+      }
+    case_134: ;
+      sail_match_failure("capToString");
+    finish_match_133: ;
+      COPY(sail_string)(&z3zE65, z3zE68);
+      KILL(sail_string)(&z3zE68);
+      KILL(ztuple_z8z5stringzCz0z5boolz9)(&z2zE63);
+      KILL(sail_string)(&zarch_perms_str);
+      goto finish_match_131;
+    }
+  case_132: ;
+    sail_match_failure("capToString");
+  finish_match_131: ;
+    COPY(sail_string)(&z3zE59, z3zE65);
+    KILL(sail_string)(&z3zE65);
+    KILL(ztuple_z8z5stringzCz0z5boolz9)(&z2zE60);
+    KILL(sail_string)(&zlen_str);
+    KILL(sail_string)(&ztop_str);
+    KILL(sail_string)(&zbase_str);
+    goto finish_match_126;
+  }
+case_127: ;
+  sail_match_failure("capToString");
+finish_match_126: ;
+  COPY(sail_string)((*(&z8zE78)), z3zE59);
+  KILL(sail_string)(&z3zE59);
+  KILL(ztuple_z8z5stringzCz0z5stringzCz0z5boolz9)(&z2zE35);
+end_function_138: ;
+  goto end_function_661;
+end_block_exception_139: ;
+  goto end_function_661;
+end_function_661: ;
+}
+
+
+
+void finish_sailgen_capToString(void)
+{
+  KILL(lbits)(&zghz3375);
+  KILL(lbits)(&zghz3374);
+  KILL(lbits)(&zghz3373);
+  KILL(sail_int)(&zghz3372);
+  KILL(lbits)(&zghz3371);
+  KILL(lbits)(&zghz3370);
+  KILL(sail_int)(&zghz3369);
+  KILL(sail_int)(&zghz3368);
+  KILL(lbits)(&zghz3367);
+  KILL(lbits)(&zghz3364);
+  KILL(lbits)(&zghz3363);
+  KILL(lbits)(&zghz3362);
+  KILL(lbits)(&zghz3361);
+}
+
+struct zCapability zghz3376;
+sail_int zghz3377;
+lbits zghz3378;
+lbits zghz3379;
+sail_int zghz3380;
+lbits zghz3381;
+
+void startup_sailgen_getRepresentableAlignmentMask(void)
+{
+
+  CREATE(sail_int)(&zghz3377);
+  CREATE(lbits)(&zghz3378);
+  CREATE(lbits)(&zghz3379);
+  CREATE(sail_int)(&zghz3380);
+  CREATE(lbits)(&zghz3381);
+}
+
+uint64_t sailgen_getRepresentableAlignmentMask(uint64_t zlen)
+{
+  uint64_t z8zE79;
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z2zE24;
+  {
+    uint64_t z2zE23;
+    z2zE23 = (UINT64_C(0b0) << 32) | zlen;
+    z2zE24 = sailgen_setCapBounds(zinfinite_cap, UINT64_C(0x00000000), z2zE23);
+  }
+  uint64_t z3zE51;
+  {
+    bool z_exact;
+    z_exact = z2zE24.ztup0;
+    struct zCapability zghz3376;
+    zghz3376 = z2zE24.ztup1;
+    bool z2zE25;
+    z2zE25 = zghz3376.zinternal_exponent;
+    if (z2zE25) {
+      int64_t ze;
+      ze = zghz3376.zE;
+      bool z2zE26;
+      z2zE26 = (ze >= INT64_C(0));
+      unit z3zE53;
+      z3zE53 = sail_assert(z2zE26, "src/cheri_cap_common.sail:688.17-688.18");
+      uint64_t z2zE29;
+      {
+        sbits z2zE28;
+        {
+          int64_t z2zE27;
+          z2zE27 = (ze + zcap_xe_width);
+          {
+            RECREATE(sail_int)(&zghz3380);
+            CONVERT_OF(sail_int, mach_int)(&zghz3380, z2zE27);
+            RECREATE(lbits)(&zghz3381);
+            sailgen_ones(&zghz3381, zghz3380);
+            z2zE28 = CONVERT_OF(sbits, lbits)(zghz3381, true);
+          }
+        }
+        {
+          RECREATE(sail_int)(&zghz3377);
+          CONVERT_OF(sail_int, mach_int)(&zghz3377, INT64_C(32));
+          RECREATE(lbits)(&zghz3378);
+          CONVERT_OF(lbits, sbits)(&zghz3378, z2zE28, true);
+          RECREATE(lbits)(&zghz3379);
+          sailgen_zzero_extend(&zghz3379, zghz3377, zghz3378);
+          z2zE29 = CONVERT_OF(fbits, lbits)(zghz3379, true);
+        }
+      }
+      z3zE51 = (~(z2zE29) & UINT64_C(0xFFFFFFFF));
+    } else {  z3zE51 = UINT64_C(0xFFFFFFFF);  }
+    goto finish_match_119;
+  }
+case_120: ;
   sail_match_failure("getRepresentableAlignmentMask");
-finish_match_643: ;
-end_function_645: ;
-  return zcbz381;
-end_block_exception_646: ;
+finish_match_119: ;
+  z8zE79 = z3zE51;
+end_function_121: ;
+  return z8zE79;
+end_block_exception_122: ;
 
   return UINT64_C(0xdeadc0de);
 }
 
 
 
-static void finish_sailgen_getRepresentableAlignmentMask(void)
+void finish_sailgen_getRepresentableAlignmentMask(void)
 {
-  KILL(lbits)(&zghz3444);
-  KILL(sail_int)(&zghz3443);
-  KILL(lbits)(&zghz3442);
-  KILL(lbits)(&zghz3441);
-  KILL(sail_int)(&zghz3440);
+  KILL(lbits)(&zghz3381);
+  KILL(sail_int)(&zghz3380);
+  KILL(lbits)(&zghz3379);
+  KILL(lbits)(&zghz3378);
+  KILL(sail_int)(&zghz3377);
 }
 
-static uint64_t sailgen_getRepresentableLength(uint64_t);
-
-static uint64_t sailgen_getRepresentableLength(uint64_t zlen)
+uint64_t sailgen_getRepresentableLength(uint64_t zlen)
 {
-  __label__ end_function_648, end_block_exception_649;
-
-  uint64_t zcbz382;
+  uint64_t z8zE80;
   uint64_t zm;
   zm = sailgen_getRepresentableAlignmentMask(zlen);
-  uint64_t zgaz3536;
+  uint64_t z2zE22;
   {
-    uint64_t zgaz3535;
-    zgaz3535 = (~(zm) & UINT64_C(0xFFFFFFFF));
-    zgaz3536 = ((zlen + zgaz3535) & UINT64_C(0xFFFFFFFF));
+    uint64_t z2zE21;
+    z2zE21 = (~(zm) & UINT64_C(0xFFFFFFFF));
+    z2zE22 = ((zlen + z2zE21) & UINT64_C(0xFFFFFFFF));
   }
-  zcbz382 = (zgaz3536 & zm);
-end_function_648: ;
-  return zcbz382;
-end_block_exception_649: ;
+  z8zE80 = (z2zE22 & zm);
+end_function_117: ;
+  return z8zE80;
+end_block_exception_118: ;
 
   return UINT64_C(0xdeadc0de);
 }
 
-static struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_doCSetBounds(struct zCapability, uint64_t);
+struct zCapability zghz3382;
+struct zCapability zghz3383;
+struct zCapability zghz3384;
+lbits zghz3385;
+sail_int zghz3386;
+sail_int zghz3387;
+lbits zghz3388;
+lbits zghz3389;
 
-struct zCapability zghz3445;
-struct zCapability zghz3446;
-struct zCapability zghz3447;
-lbits zghz3448;
-sail_int zghz3449;
-sail_int zghz3450;
-lbits zghz3451;
-lbits zghz3452;
-
-static void startup_sailgen_doCSetBounds(void)
+void startup_sailgen_doCSetBounds(void)
 {
 
 
 
-  CREATE(lbits)(&zghz3448);
-  CREATE(sail_int)(&zghz3449);
-  CREATE(sail_int)(&zghz3450);
-  CREATE(lbits)(&zghz3451);
-  CREATE(lbits)(&zghz3452);
+  CREATE(lbits)(&zghz3385);
+  CREATE(sail_int)(&zghz3386);
+  CREATE(sail_int)(&zghz3387);
+  CREATE(lbits)(&zghz3388);
+  CREATE(lbits)(&zghz3389);
 }
 
-static struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_doCSetBounds(struct zCapability zinput, uint64_t zreq_len)
+struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 sailgen_doCSetBounds(struct zCapability zinput, uint64_t zreq_len)
 {
-  __label__ case_652, finish_match_651, end_function_655, end_block_exception_656;
-
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zcbz383;
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z8zE81;
   uint64_t znewBase;
   znewBase = zinput.zaddress;
   uint64_t znewTop;
   {
-    uint64_t zgaz3546;
+    uint64_t z2zE20;
     {
-      RECREATE(sail_int)(&zghz3450);
-      CONVERT_OF(sail_int, mach_int)(&zghz3450, INT64_C(33));
-      RECREATE(lbits)(&zghz3451);
-      CONVERT_OF(lbits, fbits)(&zghz3451, znewBase, UINT64_C(32) , true);
-      RECREATE(lbits)(&zghz3452);
-      sailgen_zzero_extend(&zghz3452, zghz3450, zghz3451);
-      zgaz3546 = CONVERT_OF(fbits, lbits)(zghz3452, true);
+      RECREATE(sail_int)(&zghz3387);
+      CONVERT_OF(sail_int, mach_int)(&zghz3387, INT64_C(33));
+      RECREATE(lbits)(&zghz3388);
+      CONVERT_OF(lbits, fbits)(&zghz3388, znewBase, UINT64_C(32) , true);
+      RECREATE(lbits)(&zghz3389);
+      sailgen_zzero_extend(&zghz3389, zghz3387, zghz3388);
+      z2zE20 = CONVERT_OF(fbits, lbits)(zghz3389, true);
     }
-    znewTop = ((zgaz3546 + zreq_len) & UINT64_C(0b111111111111111111111111111111111));
+    znewTop = ((z2zE20 + zreq_len) & UINT64_C(0b111111111111111111111111111111111));
   }
   bool zinBounds;
   {
-    int64_t zgaz3545;
+    int64_t z2zE19;
     {
-      RECREATE(lbits)(&zghz3448);
-      CONVERT_OF(lbits, fbits)(&zghz3448, zreq_len, UINT64_C(33) , true);
-      RECREATE(sail_int)(&zghz3449);
-      sail_unsigned(&zghz3449, zghz3448);
-      zgaz3545 = CONVERT_OF(mach_int, sail_int)(zghz3449);
+      RECREATE(lbits)(&zghz3385);
+      CONVERT_OF(lbits, fbits)(&zghz3385, zreq_len, UINT64_C(33) , true);
+      RECREATE(sail_int)(&zghz3386);
+      sail_unsigned(&zghz3386, zghz3385);
+      z2zE19 = CONVERT_OF(mach_int, sail_int)(zghz3386);
     }
-    zinBounds = sailgen_inCapBoundsNoWrap(zinput, znewBase, zgaz3545);
+    zinBounds = sailgen_inCapBoundsNoWrap(zinput, znewBase, z2zE19);
   }
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgaz3537;
-  zgaz3537 = sailgen_setCapBounds(zinput, znewBase, znewTop);
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgsz3793;
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z2zE11;
+  z2zE11 = sailgen_setCapBounds(zinput, znewBase, znewTop);
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z3zE42;
   {
-    __label__ case_654, finish_match_653;
-
     bool zexact;
-    zexact = zgaz3537.ztup0;
-    struct zCapability zghz3445;
-    zghz3445 = zgaz3537.ztup1;
+    zexact = z2zE11.ztup0;
+    struct zCapability zghz3382;
+    zghz3382 = z2zE11.ztup1;
     bool zcond;
     {
-      bool zgaz3544;
+      bool z2zE18;
       {
-        bool zgaz3540;
-        {    if (zinBounds) {  zgaz3540 = zexact;  } else {  zgaz3540 = false;  }
+        bool z2zE14;
+        {
+          bool z3zE43;
+          if (zinBounds) {  z3zE43 = zexact;  } else {  z3zE43 = false;  }
+          z2zE14 = z3zE43;
         }
-        zgaz3544 = sailgen_not(zgaz3540);
+        z2zE18 = sailgen_not(z2zE14);
       }
-      bool zgsz3797;
-      if (zgaz3544) {  zgsz3797 = true;  } else {
-        bool zgaz3543;
-        zgaz3543 = sailgen_boundsMalformed(zghz3445);
-        bool zgsz3796;
-        if (zgaz3543) {  zgsz3796 = true;  } else {
-          bool zgaz3542;
+      bool z3zE46;
+      if (z2zE18) {  z3zE46 = true;  } else {
+        bool z2zE17;
+        z2zE17 = sailgen_boundsMalformed(zghz3382);
+        bool z3zE45;
+        if (z2zE17) {  z3zE45 = true;  } else {
+          bool z2zE16;
           {
-            bool zgaz3541;
-            zgaz3541 = sailgen_capReservedValid(zghz3445);
-            zgaz3542 = sailgen_not(zgaz3541);
+            bool z2zE15;
+            z2zE15 = sailgen_capReservedValid(zghz3382);
+            z2zE16 = sailgen_not(z2zE15);
           }
-          bool zgsz3795;
-          if (zgaz3542) {  zgsz3795 = true;  } else {  zgsz3795 = sailgen_capIsSealed(zghz3445);  }
-          zgsz3796 = zgsz3795;
+          bool z3zE44;
+          if (z2zE16) {  z3zE44 = true;  } else {  z3zE44 = sailgen_capIsSealed(zghz3382);  }
+          z3zE45 = z3zE44;
         }
-        zgsz3797 = zgsz3796;
+        z3zE46 = z3zE45;
       }
-      zcond = zgsz3797;
+      zcond = z3zE46;
     }
-    struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgaz3538;
-    zgaz3538 = sailgen_setCapBounds(zinput, znewBase, znewTop);
-    struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgsz3798;
+    struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z2zE12;
+    z2zE12 = sailgen_setCapBounds(zinput, znewBase, znewTop);
+    struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z3zE47;
     {
-      bool zexactshadowz317;
-      zexactshadowz317 = zgaz3538.ztup0;
-      struct zCapability zghz3446;
-      zghz3446 = zgaz3538.ztup1;
-      struct zCapability zghz3447;
-      zghz3447 = sailgen_clearTagIf(zghz3446, zcond);
-      zgsz3798.ztup0 = zexactshadowz317;
-      zgsz3798.ztup1 = zghz3447;
-      goto finish_match_653;
+      bool z1zE2;
+      z1zE2 = z2zE12.ztup0;
+      struct zCapability zghz3383;
+      zghz3383 = z2zE12.ztup1;
+      struct zCapability zghz3384;
+      zghz3384 = sailgen_clearTagIf(zghz3383, zcond);
+      struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z3zE48;
+      z3zE48.ztup0 = z1zE2;
+      z3zE48.ztup1 = zghz3384;
+      z3zE47 = z3zE48;
+      goto finish_match_113;
     }
-  case_654: ;
+  case_114: ;
     sail_match_failure("doCSetBounds");
-  finish_match_653: ;
-    zgsz3793 = zgsz3798;
-    goto finish_match_651;
+  finish_match_113: ;
+    z3zE42 = z3zE47;
+    goto finish_match_111;
   }
-case_652: ;
+case_112: ;
   sail_match_failure("doCSetBounds");
-finish_match_651: ;
-  zcbz383 = zgsz3793;
-end_function_655: ;
-  return zcbz383;
-end_block_exception_656: ;
-  struct zCapability zcbz3117 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0xdeadc0de), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0xdeadc0de), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zcbz3116 = { .ztup0 = false, .ztup1 = zcbz3117 };
-  return zcbz3116;
+finish_match_111: ;
+  z8zE81 = z3zE42;
+end_function_115: ;
+  return z8zE81;
+end_block_exception_116: ;
+  struct zCapability z8zE115 = { .zB = UINT64_C(0xdeadc0de), .zE = INT64_C(0xdeadc0de), .zT = UINT64_C(0xdeadc0de), .zaddress = UINT64_C(0xdeadc0de), .zap_m = UINT64_C(0xdeadc0de), .zcl = UINT64_C(0), .zinternal_exponent = false, .zreserved_0 = UINT64_C(0xdeadc0de), .zreserved_1 = UINT64_C(0), .zsd_perms = UINT64_C(0xdeadc0de), .zsealed = false, .ztag = false };
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z8zE114 = { .ztup0 = false, .ztup1 = z8zE115 };
+  return z8zE114;
 }
 
 
 
-static void finish_sailgen_doCSetBounds(void)
+void finish_sailgen_doCSetBounds(void)
 {
-  KILL(lbits)(&zghz3452);
-  KILL(lbits)(&zghz3451);
-  KILL(sail_int)(&zghz3450);
-  KILL(sail_int)(&zghz3449);
-  KILL(lbits)(&zghz3448);
+  KILL(lbits)(&zghz3389);
+  KILL(lbits)(&zghz3388);
+  KILL(sail_int)(&zghz3387);
+  KILL(sail_int)(&zghz3386);
+  KILL(lbits)(&zghz3385);
 }
 
-// register TestCap
-static struct zCapability zTestCap;
+struct zCapability zghz3390;
+struct zCapability zghz3391;
+struct zCapability zghz3392;
+struct zCapability zghz3393;
+struct zArchPerms zghz3394;
+struct zEncMetadata zghz3395;
 
-// register TestAddr
-static uint64_t zTestAddr;
-
-// register TestLen
-static uint64_t zTestLen;
-
-static unit sailgen_main(unit);
-
-struct zCapability zghz3453;
-struct zCapability zghz3454;
-struct zCapability zghz3455;
-struct zCapability zghz3456;
-struct zArchPerms zghz3457;
-struct zEncMetadata zghz3458;
-
-static void startup_sailgen_main(void)
+void startup_sailgen_main(void)
 {
 
 
@@ -11859,47 +11038,42 @@ static void startup_sailgen_main(void)
 
 }
 
-static unit sailgen_main(unit zgsz3802)
+unit sailgen_main(unit z3zE35)
 {
-  __label__ case_659, finish_match_658, end_function_662, end_block_exception_663;
-
-  unit zcbz384;
+  unit z8zE82;
+  zTestCap = znull_cap;
+  unit z3zE36;
+  z3zE36 = UNIT;
+  struct zCapability zghz3390;
   {
-    zTestCap = znull_cap;
-    unit zgsz3803;
-    zgsz3803 = UNIT;
-  }
-  struct zCapability zghz3453;
-  {
-    bool zgaz3553;
-    zgaz3553 = zTestCap.ztag;
-    uint64_t zgaz3554;
-    zgaz3554 = (zTestAddr << 32) | zTestAddr;
-    zghz3453 = sailgen_bitsToCap(zgaz3553, zgaz3554);
+    bool z2zE9;
+    z2zE9 = zTestCap.ztag;
+    uint64_t z2zE10;
+    z2zE10 = (zTestAddr << 32) | zTestAddr;
+    zghz3390 = sailgen_bitsToCap(z2zE9, z2zE10);
   }
   uint64_t zcap_bits;
   {
-    struct zEncMetadata zghz3458;
-    zghz3458 = sailgen_capToMetadataBits(zghz3453);
-    zcap_bits = zghz3458.zbits;
+    struct zEncMetadata zghz3395;
+    zghz3395 = sailgen_capToMetadataBits(zghz3390);
+    zcap_bits = zghz3395.zbits;
   }
-  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgaz3547;
-  zgaz3547 = sailgen_doCSetBounds(zTestCap, zTestLen);
-  unit zgsz3804;
+  struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z2zE3;
+  z2zE3 = sailgen_doCSetBounds(zTestCap, zTestLen);
+  unit z3zE37;
   {
-    __label__ case_661, finish_match_660;
-
     bool zexact;
-    zexact = zgaz3547.ztup0;
-    struct zCapability zghz3454;
-    zghz3454 = zgaz3547.ztup1;
-    struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 zgaz3548;
-    zgaz3548 = sailgen_setCapAddr(zTestCap, zTestAddr);
+    zexact = z2zE3.ztup0;
+    struct zCapability zghz3391;
+    zghz3391 = z2zE3.ztup1;
+    struct ztuple_z8z5boolzCz0z5structz0zzCapabilityz9 z2zE4;
+    z2zE4 = sailgen_setCapAddr(zTestCap, zTestAddr);
+    unit z3zE38;
     {
       bool zrepresentable;
-      zrepresentable = zgaz3548.ztup0;
-      struct zCapability zghz3455;
-      zghz3455 = zgaz3548.ztup1;
+      zrepresentable = z2zE4.ztup0;
+      struct zCapability zghz3392;
+      zghz3392 = z2zE4.ztup1;
       struct zoptionzIz8izCiz9zK zbounds;
       CREATE(zoptionzIz8izCiz9zK)(&zbounds);
       sailgen_getCapBounds(&zbounds, zTestCap);
@@ -11908,18 +11082,20 @@ static unit sailgen_main(unit zgsz3802)
       sail_string zcap_str;
       CREATE(sail_string)(&zcap_str);
       sailgen_capToString(&zcap_str, zTestCap);
-      struct zCapability zghz3456;
+      struct zCapability zghz3393;
       {
-        struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 zgaz3551;
+        struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z2zE7;
         {
-          struct zArchPerms zghz3457;
-          zghz3457 = sailgen_getArchPermsLegalizzed(zTestCap);
-          enum zExecutionMode zgaz3550;
-          zgaz3550 = sailgen_getCapMode(zTestCap);
-          zgaz3551.ztup0 = zghz3457;
-          zgaz3551.ztup1 = zgaz3550;
+          struct zArchPerms zghz3394;
+          zghz3394 = sailgen_getArchPermsLegalizzed(zTestCap);
+          enum zExecutionMode z2zE6;
+          z2zE6 = sailgen_getCapMode(zTestCap);
+          struct ztuple_z8z5structz0zzArchPermszCz0z5enumz0zzExecutionModez9 z3zE39;
+          z3zE39.ztup0 = zghz3394;
+          z3zE39.ztup1 = z2zE6;
+          z2zE7 = z3zE39;
         }
-        zghz3456 = sailgen_setCapPermsAndMode(zTestCap, zgaz3551);
+        zghz3393 = sailgen_setCapPermsAndMode(zTestCap, z2zE7);
       }
       struct zoptionzIz8RArchPermszCEExecutionModez5z9zK zperms_mode;
       CREATE(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zperms_mode);
@@ -11928,93 +11104,84 @@ static unit sailgen_main(unit zgsz3802)
       zlen = sailgen_getRepresentableLength(zTestAddr);
       uint64_t zmask;
       zmask = sailgen_getRepresentableAlignmentMask(zTestAddr);
-      zgsz3804 = UNIT;
+      z3zE38 = UNIT;
       KILL(zoptionzIz8RArchPermszCEExecutionModez5z9zK)(&zperms_mode);
       KILL(sail_string)(&zcap_str);
       KILL(zoptionzIz8izCiz9zK)(&zbounds);
-      goto finish_match_660;
+      goto finish_match_107;
     }
-  case_661: ;
+  case_108: ;
     sail_match_failure("main");
-  finish_match_660: ;
-    goto finish_match_658;
+  finish_match_107: ;
+    z3zE37 = z3zE38;
+    goto finish_match_105;
   }
-case_659: ;
+case_106: ;
   sail_match_failure("main");
-finish_match_658: ;
-  zcbz384 = zgsz3804;
-end_function_662: ;
-  return zcbz384;
-end_block_exception_663: ;
+finish_match_105: ;
+  z8zE82 = z3zE37;
+end_function_109: ;
+  return z8zE82;
+end_block_exception_110: ;
 
   return UNIT;
 }
 
 
 
-static void finish_sailgen_main(void)
+void finish_sailgen_main(void)
 {
 }
 
-static unit sailgen_initializze_registers(unit);
+struct zCapability zghz3396;
+sail_int zghz3397;
 
-struct zCapability zghz3459;
-sail_int zghz3460;
-
-static void startup_sailgen_initializze_registers(void)
+void startup_sailgen_initializze_registers(void)
 {
 
-  CREATE(sail_int)(&zghz3460);
+  CREATE(sail_int)(&zghz3397);
 }
 
-static unit sailgen_initializze_registers(unit zgsz3809)
+unit sailgen_initializze_registers(unit z3zE30)
 {
-  __label__ end_function_665, end_block_exception_666;
-
-  unit zcbz385;
-  {
-    struct zCapability zghz3459;
-    zghz3459.zB = UINT64_C(0b0000000000);
-    RECREATE(sail_int)(&zghz3460);
-    CONVERT_OF(sail_int, mach_int)(&zghz3460, INT64_C(-7));
-    zghz3459.zE = CONVERT_OF(mach_int, sail_int)(zghz3460);
-    zghz3459.zT = UINT64_C(0b0000000000);
-    zghz3459.zaddress = UINT64_C(0x00000000);
-    zghz3459.zap_m = UINT64_C(0b00000);
-    zghz3459.zcl = UINT64_C(0b0);
-    zghz3459.zinternal_exponent = false;
-    zghz3459.zreserved_0 = UINT64_C(0b00);
-    zghz3459.zreserved_1 = UINT64_C(0b0);
-    zghz3459.zsd_perms = UINT64_C(0b00);
-    zghz3459.zsealed = false;
-    zghz3459.ztag = false;
-    zTestCap = zghz3459;
-    unit zgsz3813;
-    zgsz3813 = UNIT;
-  }
-  {
-    zTestAddr = UINT64_C(0x00000000);
-    unit zgsz3812;
-    zgsz3812 = UNIT;
-  }
+  unit z8zE83;
+  struct zCapability zghz3396;
+  zghz3396.zB = UINT64_C(0b0000000000);
+  RECREATE(sail_int)(&zghz3397);
+  CONVERT_OF(sail_int, mach_int)(&zghz3397, INT64_C(-7));
+  zghz3396.zE = CONVERT_OF(mach_int, sail_int)(zghz3397);
+  zghz3396.zT = UINT64_C(0b0000000000);
+  zghz3396.zaddress = UINT64_C(0x00000000);
+  zghz3396.zap_m = UINT64_C(0b00000);
+  zghz3396.zcl = UINT64_C(0b0);
+  zghz3396.zinternal_exponent = false;
+  zghz3396.zreserved_0 = UINT64_C(0b00);
+  zghz3396.zreserved_1 = UINT64_C(0b0);
+  zghz3396.zsd_perms = UINT64_C(0b00);
+  zghz3396.zsealed = false;
+  zghz3396.ztag = false;
+  zTestCap = zghz3396;
+  unit z3zE34;
+  z3zE34 = UNIT;
+  zTestAddr = UINT64_C(0x00000000);
+  unit z3zE33;
+  z3zE33 = UNIT;
   zTestLen = UINT64_C(0b000000000000000000000000000000000);
-  zcbz385 = UNIT;
-end_function_665: ;
-  return zcbz385;
-end_block_exception_666: ;
+  z8zE83 = UNIT;
+end_function_103: ;
+  return z8zE83;
+end_block_exception_104: ;
 
   return UNIT;
 }
 
 
 
-static void finish_sailgen_initializze_registers(void)
-{    KILL(sail_int)(&zghz3460);
+void finish_sailgen_initializze_registers(void)
+{    KILL(sail_int)(&zghz3397);
 }
 
-
-
-static void model_init(void)
+void model_init(void)
 {
   setup_rts();
   current_exception = sail_new(struct zexception);
@@ -12095,7 +11262,7 @@ static void model_init(void)
   sailgen_initializze_registers(UNIT);
 }
 
-static void model_fini(void)
+void model_fini(void)
 {
   kill_letbind_26();
   kill_letbind_25();
@@ -12177,11 +11344,13 @@ static void model_fini(void)
   if (have_exception) {exit(EXIT_FAILURE);}
 }
 
+
+
 void model_pre_exit()
 {
 }
 
-static int model_main(int argc, char *argv[])
+int model_main(int argc, char *argv[])
 {
   model_init();
   if (process_arguments(argc, argv)) exit(EXIT_FAILURE);
@@ -12191,16 +11360,9 @@ static int model_main(int argc, char *argv[])
   return EXIT_SUCCESS;
 }
 
-unit (*const SAIL_TESTS[])(unit) = {
-  NULL
-};
-
-const char* const SAIL_TEST_NAMES[] = {
-};
-
-static void model_test(void)
+void model_test(void)
 {
-  for (size_t i = 0; SAIL_TESTS[i] != NULL; ++i) {
+  for (size_t i = 0; i < SAIL_TEST_COUNT; ++i) {
     model_init();
     printf("Testing %s\n", SAIL_TEST_NAMES[i]);
     SAIL_TESTS[i](UNIT);
