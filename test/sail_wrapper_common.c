@@ -167,11 +167,6 @@ static _cc_addr_t _compress_sailcap_raw(struct zCapability sailcap);
 #include "sail_wrapper_common_v9.c"
 #endif
 
-bool _cc_sail(precise_is_representable)(const _cc_cap_t* cap, _cc_addr_t new_addr) {
-    struct zCapability sailcap = cap_t_to_sail_cap(cap);
-    return sailgen_setCapAddr(sailcap, new_addr).ztup0;
-}
-
 _cc_addr_t _cc_sail(null_pesbt)(void) { return _compress_sailcap_raw(znull_cap); }
 
 _cc_addr_t _cc_sail(reset_pesbt)(void) { return _compress_sailcap_raw(SAIL_INFINITE_CAP); }

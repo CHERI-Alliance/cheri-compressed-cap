@@ -110,6 +110,11 @@ static _cc_addr_t sail_compress_common_mem(const _cc_cap_t* csp) {
     return result;
 }
 
+bool _cc_sail(precise_is_representable)(const _cc_cap_t* cap, _cc_addr_t new_addr) {
+    struct zCapability sailcap = cap_t_to_sail_cap(cap);
+    return sailgen_setCapAddr(sailcap, new_addr).ztup0;
+}
+
 bool _cc_sail(fast_is_representable)(const _cc_cap_t* cap, _cc_addr_t new_addr) {
     struct zCapability sailcap = cap_t_to_sail_cap(cap);
     uint64_t increment = new_addr - cap->_cr_cursor;
