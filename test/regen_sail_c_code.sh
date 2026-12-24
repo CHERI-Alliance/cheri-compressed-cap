@@ -18,7 +18,7 @@ if [ ! -d "$SAIL_RISCV_V9_DIR" ]; then
   echo "Must set SAIL_RISCV_V9_DIR"
   exit 1
 fi
-SAIL_RISCV_093_DIR=${SAIL_RISCV_093_DIR:-${HOME}/cheri/sail-cheri-riscv-093/}
+SAIL_RISCV_093_DIR=${SAIL_RISCV_093_DIR:-${HOME}/cheri/sail-riscv-093/}
 if [ ! -d "$SAIL_RISCV_093_DIR" ]; then
   echo "Must set SAIL_RISCV_093_DIR"
   exit 1
@@ -55,8 +55,6 @@ keep_required_functions_std=(-c_preserve bitsToCap
 	-c_preserve boundsMalformed
 	-c_preserve permsMalformed
 	-c_preserve capReservedValid
-	-c_preserve capIsMalformed
-	-c_preserve ap_p_valid_bits
 	-c_preserve getCapBoundsBits
 	-c_preserve getCapBounds
 	-c_preserve getCapPermsAndMode
@@ -70,19 +68,17 @@ keep_required_functions_std=(-c_preserve bitsToCap
 	-c_preserve getRepresentableAlignmentMask)
 
 sail_args=(-c -c_no_main -c_prefix sailgen_ -c_specialize -O -Oconstant_fold -verbose=2)
+std_srcs="model/prelude.sail model/riscv_errors.sail model/range_util.sail model/riscv_xlen.sail model/cheri/cheri_prelude.sail model/cheri/cheri_types.sail model/cheri/cheri_prelude_64.sail model/cheri/cheri_prelude_128.sail model/cheri/cheri_prelude_xlen.sail model/cheri/cheri_cap_common.sail"
 cd "$SAIL_RISCV_V9_DIR"
 # -c_no_rts
 sail "${sail_args[@]}" "${keep_required_functions_v9[@]}" -o "$output_dir/sail_compression_128" $sail_pre_srcs $xlen64_srcs $sail128_srcs "${SCRIPT_DIR}/compression_test_v9.sail"
 sail "${sail_args[@]}" "${keep_required_functions_v9[@]}" -o "$output_dir/sail_compression_64" $sail_pre_srcs $xlen32_srcs $sail64_srcs "${SCRIPT_DIR}/compression_test_v9.sail"
 cd "$SAIL_RISCV_093_DIR"
-xlen64_srcs="$xlen64_srcs sail-riscv/model/riscv_xlen.sail"
-xlen32_srcs="$xlen32_srcs sail-riscv/model/riscv_xlen.sail"
-sail "${sail_args[@]}" "${keep_required_functions_v9[@]}" -o "$output_dir/sail_compression_128r093" $sail_pre_srcs $xlen64_srcs $sail128_srcs "${SCRIPT_DIR}/compression_test_rvy093.sail"
-sail "${sail_args[@]}" "${keep_required_functions_v9[@]}" -o "$output_dir/sail_compression_64r093" $sail_pre_srcs $xlen32_srcs $sail64_srcs "${SCRIPT_DIR}/compression_test_rvy093.sail"
+sail "${sail_args[@]}" --config config/rv64d.json "${keep_required_functions_std[@]}" -c_preserve ap_m_valid_bits -o "$output_dir/sail_compression_128r093" $std_srcs "${SCRIPT_DIR}/compression_test_rvy093.sail"
+sail "${sail_args[@]}" --config config/rv32d.json "${keep_required_functions_std[@]}" -c_preserve ap_m_valid_bits -o "$output_dir/sail_compression_64r093" $std_srcs "${SCRIPT_DIR}/compression_test_rvy093.sail"
 cd "$SAIL_RISCV_STD_DIR"
-std_srcs="model/prelude.sail model/riscv_errors.sail model/range_util.sail model/riscv_xlen.sail model/cheri/cheri_prelude.sail model/cheri/cheri_types.sail model/cheri/cheri_prelude_64.sail model/cheri/cheri_prelude_128.sail model/cheri/cheri_prelude_xlen.sail model/cheri/cheri_cap_common.sail"
-sail "${sail_args[@]}" --config config/rv64d.json "${keep_required_functions_std[@]}" -o "$output_dir/sail_compression_128r" $std_srcs "${SCRIPT_DIR}/compression_test_std.sail"
-sail "${sail_args[@]}" --config config/rv32d.json "${keep_required_functions_std[@]}" -o "$output_dir/sail_compression_64r" $std_srcs "${SCRIPT_DIR}/compression_test_std.sail"
+sail "${sail_args[@]}" --config config/rv64d.json "${keep_required_functions_std[@]}" -c_preserve capIsMalformed -c_preserve ap_p_valid_bits -o "$output_dir/sail_compression_128r" $std_srcs "${SCRIPT_DIR}/compression_test_std.sail"
+sail "${sail_args[@]}" --config config/rv32d.json "${keep_required_functions_std[@]}" -c_preserve capIsMalformed -c_preserve ap_p_valid_bits -o "$output_dir/sail_compression_64r" $std_srcs "${SCRIPT_DIR}/compression_test_std.sail"
 cd "$output_dir"
 
 for i in sail.h sail.c sail_failure.c sail_failure.h elf.h rts.h; do

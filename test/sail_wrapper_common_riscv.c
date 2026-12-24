@@ -90,13 +90,7 @@ static inline void set_top_base_from_sail(const struct zCapability* sail, _cc_ca
     _CC_CONCAT(kill_, sail_bounds_tuple)(&base_top);
 }
 
-static _cc_addr_t _compress_sailcap_raw(struct zCapability sailcap) {
-#ifdef SAIL_WRAPPER_CC_IS_RVY093
-    return sailgen_capToMetadataBits(sailcap).zbits;
-#else
-    return sailgen_capToMetadataBits(sailcap);
-#endif
-}
+static _cc_addr_t _compress_sailcap_raw(struct zCapability sailcap) { return sailgen_capToMetadataBits(sailcap); }
 
 static struct zCapability cap_t_to_sail_cap(const _cc_cap_t* c) {
     struct zCapability result;

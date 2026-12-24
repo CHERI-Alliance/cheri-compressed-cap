@@ -4,11 +4,10 @@ function doCSetBounds(input: Capability, req_len: CapLenBits) -> (bool, Capabili
   // inCapBoundsNoWrap returns false if the input bounds are malformed.
   let inBounds = inCapBoundsNoWrap(input, newBase, unsigned(req_len));
   let (exact, newCap) : (bool, Capability) = setCapBounds(input, newBase, newTop);
-  let cond = not(inBounds & exact) |
+  let cond = not(inBounds) |
              boundsMalformed(newCap) |
              not(capReservedValid(newCap)) |
              capIsSealed(newCap);
-  let (exact, newCap) = setCapBounds(input, newBase, newTop);
   (exact, clearTagIf(newCap, cond))
 }
 
@@ -18,15 +17,22 @@ register TestLen : CapLenBits
 
 function main () : unit -> unit = {
   TestCap = null_cap;
+  let _inf = infinite_cap;
   let cap = bitsToCap(TestCap.tag, TestAddr @ TestAddr);
-  let cap_bits = capToMetadataBits(cap).bits;
+  let cap_bits = capToMetadataBits(cap);
   let (exact, cap) = doCSetBounds(TestCap, TestLen);
   let (representable, cap) = setCapAddr(TestCap, TestAddr);
+  let bounds_bits = getCapBoundsBits(TestCap);
   let bounds = getCapBounds(TestCap);
   let mode = getCapMode(TestCap);
   let cap_str = capToString(TestCap);
-  let new_cap = setCapPermsAndMode(TestCap, (getArchPermsLegalized(TestCap), getCapMode(TestCap)));
   let perms_mode = getCapPermsAndMode(TestCap);
+  let legalized = legalizePermsAndMode(getArchPermsLegalized(TestCap), getCapMode(TestCap));
+  let new_cap = setCapPermsAndMode(TestCap, legalized);
+  let bm = boundsMalformed(TestCap);
+  let pm = permsMalformed(TestCap);
+  let rv = capReservedValid(TestCap);
+  let ap_valid = ap_m_valid_bits(TestCap.ap_m);
   let len = getRepresentableLength(TestAddr);
   let mask = getRepresentableAlignmentMask(TestAddr);
 }
